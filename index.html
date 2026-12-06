@@ -5738,6 +5738,40 @@ const need=()=>{try{return !window.__noWz&&!U.imp&&!isCoach()&&C.user&&C.profile
 {const o=vSet;vSet=function(){let h=o.apply(this,arguments);try{if(!isCoach())h+='<div class="card"><button class="btn alt block" data-act="guideopen">📖 '+esc(_('شرح التطبيق'))+'</button></div>'}catch(e){}return h}}
 })();
 
+/* ===== build 77: طباعة / حفظ PDF لأي شاشة (عميل / مدرب / أدمن) ===== */
+(function(){
+const st=document.createElement('style');
+st.textContent='#prbtn{background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:14px;min-height:32px;min-width:36px;cursor:pointer}#prhead{display:none}'
++'@media print{'
++':root:root:root{--bg:#fff!important;--surface:#fff!important;--surface2:#f1f1f1!important;--fg:#111!important;--muted:#444!important;--line:#bbb!important;--accent:#111!important;--accent-fg:#fff!important;--flame:#0369a1!important;--ok:#0F8F58!important;--danger:#C93A3A!important;color-scheme:light!important}'
++'@page{size:A4;margin:14mm}html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important}'
++'header.top,#nav,.tabs,#toast,#prbtn,#ob3,.fab,.fabs,.no-print,.btn,.x,.back,.chip,.chips,.linkbtn,.langbtn,video,iframe{display:none!important}'
++'#main{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;max-width:none!important}'
++'.card,.stat,.day{box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;border:1px solid #bbb!important;background:#fff!important}'
++'*{-webkit-print-color-adjust:exact;print-color-adjust:exact}input,select,textarea{border:1px solid #bbb!important;background:#fff!important;color:#111!important}'
++'#prhead{display:block!important;border-bottom:2px solid #111;margin-bottom:10px;padding-bottom:6px;font-size:13px}#prhead b{font-size:16px}'
++'body.prmodal #main{display:none!important}body.prmodal .modal{position:static!important;background:none!important;display:block!important;padding:0!important}body.prmodal .modal .sheet{position:static!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;width:auto!important;transform:none!important}'
++'body.prmodal .modal button{display:none!important}'
++'}';
+document.head.appendChild(st);
+const head=document.createElement('div');head.id='prhead';
+const main=document.getElementById('main');if(main&&main.parentNode)main.parentNode.insertBefore(head,main);
+const b=document.createElement('button');b.id='prbtn';b.type='button';b.textContent='🖨️';b.hidden=true;
+const lb=document.getElementById('langbtn');if(lb&&lb.parentNode)lb.parentNode.insertBefore(b,lb);
+function lab(){b.setAttribute('aria-label',_('طباعة / حفظ PDF'));b.title=_('طباعة / حفظ PDF')}lab();
+function fill(){
+  let who='';try{who=(C.profile&&C.profile.name)||(S.profile&&S.profile.name)||''}catch(e){}
+  let sec='';try{const a=document.querySelector('#nav button.on,#nav button[aria-current],#nav .on');sec=a?a.textContent.replace(/[^\p{L} ]/gu,'').trim():''}catch(e){}
+  head.innerHTML='<b>99 RYZE</b> · '+esc(who)+(sec?' · '+esc(sec):'')+' · '+esc(new Date().toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{year:'numeric',month:'long',day:'numeric'}))}
+function doPrint(){
+  fill();const md=document.querySelector('.modal');document.body.classList.toggle('prmodal',!!md);
+  try{window.print()}catch(e){toast(_('الطباعة مش مدعومة هنا. افتح التطبيق من المتصفح.'))}}
+b.addEventListener('click',doPrint);
+window.addEventListener('beforeprint',()=>{fill();document.body.classList.toggle('prmodal',!!document.querySelector('.modal'))});
+window.addEventListener('afterprint',()=>document.body.classList.remove('prmodal'));
+{const r0=render;render=function(){const r=r0.apply(this,arguments);try{b.hidden=!C.user;lab()}catch(e){}return r}}
+})();
+
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
 applyTheme();

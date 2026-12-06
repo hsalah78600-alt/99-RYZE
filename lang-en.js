@@ -1702,5 +1702,7 @@ window.EN={
 "بياناتك وحاسبة السعرات واللغة والمظهر والنسخ الاحتياطي. وتقدر تفتح الشرح ده تاني من الإعدادات.": "Your details, calorie calculator, language, theme and backup. You can reopen this guide from Settings.",
 "سعرات وماكروز أيام التمرين. سيب الخانة فاضية والتطبيق يحسبها تلقائي (الحالي ": "Training-day calories and macros. Leave blank and the app calculates them (currently ",
 " سعر).": " kcal).",
-"<div class=\"card\"><h3>المياه والتمارين</h3><div class=\"grid2\">": "<div class=\"card\"><h3>Water & workouts</h3><div class=\"grid2\">"
+"<div class=\"card\"><h3>المياه والتمارين</h3><div class=\"grid2\">": "<div class=\"card\"><h3>Water & workouts</h3><div class=\"grid2\">",
+"طباعة / حفظ PDF": "Print / Save as PDF",
+"الطباعة مش مدعومة هنا. افتح التطبيق من المتصفح.": "Printing isn't supported here. Open the app in your browser."
 };
