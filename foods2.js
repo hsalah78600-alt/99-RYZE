@@ -147,8 +147,8 @@ meat|لحمة بقري نيئة قطع طبيخ|Beef stew meat, raw|150|21.0|0|7
 meat|لحمة بقري مسلوقة قطع|Beef chuck, boiled|250|29.0|0|14.0|حصة:1 serving:100,قطعة:1 piece:60
 meat|لحمة ورك بقري مشوية|Beef round (top round), roasted|184|29.0|0|7.0|شريحة:1 slice:80,حصة:1 serving:150
 meat|لحمة موزة بقري مسلوقة|Beef shank, boiled|210|32.0|0|9.0|حصة:1 serving:120
-meat|لحمة ورقة نيئة شرائح رفيعة|Thin-sliced beef (ورق لحمة), raw|190|19.0|0|12.0|حصة:1 serving:100
-meat|لحمة ورقة شرائح رفيعة مطبوخة|Thin-sliced beef (ورق لحمة), cooked|250|25.0|0|16.0|حصة:1 serving:100
+meat|لحمة ورقة نيئة شرائح رفيعة|Thin-sliced beef (warak lahma), raw|190|19.0|0|12.0|حصة:1 serving:100
+meat|لحمة ورقة شرائح رفيعة مطبوخة|Thin-sliced beef (warak lahma), cooked|250|25.0|0|16.0|حصة:1 serving:100
 meat|لحمة مفرومة بقري نيئة 90% خالية الدهن|Ground beef, raw, 90% lean|176|20.0|0|10.0|حصة:1 serving:100
 meat|لحمة مفرومة بقري نيئة 80% خالية الدهن|Ground beef, raw, 80% lean|254|17.2|0|20.0|حصة:1 serving:100
 meat|لحمة مفرومة بقري نيئة 70% خالية الدهن|Ground beef, raw, 70% lean|332|14.0|0|30.0|حصة:1 serving:100
@@ -344,7 +344,7 @@ leg|فاصوليا بيضاء مسلوقة|White beans boiled|139|9.7|25.1|0.4|�
 leg|فاصوليا حمراء مسلوقة|Kidney beans boiled|127|8.7|22.8|0.5|كوب:1 cup:175
 leg|بسلة خضراء مسلوقة|Green peas boiled|84|5.4|15.6|0.2|كوب:1 cup:160
 leg|بسلة معلبة|Canned green peas drained|70|4.1|12.5|0.4|نص كوب:half cup:85
-leg|حمص بالطحينة (هummus)|Hummus|166|7.9|14.3|9.6|معلقة كبيرة:1 tbsp:15
+leg|حمص بالطحينة (هموس)|Hummus|166|7.9|14.3|9.6|معلقة كبيرة:1 tbsp:15
 leg|فول صويا مسلوق|Soybeans boiled|172|18.2|8.4|9.0|كوب:1 cup:170
 leg|ترمس مسلوق|Lupini beans boiled|119|15.6|9.9|2.9|حصة:1 serving:100
 veg|طماطم طازجة|Tomato raw|18|0.9|3.9|0.2|حبة وسط:1 medium:120
