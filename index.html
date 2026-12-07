@@ -2955,7 +2955,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='78';
+const APP_BUILD='79';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4226,11 +4226,6 @@ function proUi(){
     const l=document.createElement('button');l.className='linkbtn';l.dataset.act='legal';l.textContent=_('الشروط وسياسة الخصوصية');
     go.parentNode.appendChild(l);
   }
-  if(!isCoach()&&!isAdminUser())document.querySelectorAll('[data-act="signout"]').forEach(b=>{
-    const host=b.parentNode;if(!host||host.querySelector('[data-act="export"]'))return;
-    const x=document.createElement('button');x.className='btn line block';x.style.marginTop='10px';x.dataset.act='export';x.textContent='⬇ '+_('تنزيل نسخة من بياناتي');
-    const d=host.querySelector('[data-act="delacct"]');if(d)host.insertBefore(x,d);else host.appendChild(x);
-  });
 }
 {const r0=render;render=function(){const x=r0.apply(this,arguments);try{proUi()}catch(e){}return x};
  const a0=renderCoachApp;renderCoachApp=function(){const x=a0.apply(this,arguments);try{proUi()}catch(e){}return x}}
@@ -5773,12 +5768,12 @@ const RULES=[
  ['.prmodal .modal','position:static!important;background:none!important;display:block!important;padding:0!important'],
  ['.prmodal .modal .sheet','position:static!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;width:auto!important;transform:none!important'],
  ['.prmodal .modal button','display:none!important']];
+const CAPR=[RULES[0],RULES[1],RULES[4],RULES[5],RULES[6],RULES[7],RULES[8]];
 const st=document.createElement('style');
 st.textContent='#prbtn{background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:14px;min-height:32px;min-width:36px;cursor:pointer}#prhead{display:none}.card.hascp{position:relative}.cpb{position:absolute;top:-14px;inset-inline-end:14px;z-index:2;background:var(--surface2);color:var(--muted);border:1px solid var(--line);border-radius:999px;font-size:13px;line-height:1;min-width:32px;min-height:32px;padding:0;cursor:pointer;opacity:.85}.cpb:disabled{opacity:.4}'
  +'@media print{:root:root:root{'+PV.replace(/;/g,'!important;')+'}@page{size:A4;margin:14mm}html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
  +RULES.map(r=>r[0].split(',').map(s=>s.replace(/^\.prmodal /,'body.prmodal ')).join(',')+'{'+r[1]+'}').join('')+'}'
- +'body.pdfcap{'+PV+';background:#fff!important}'
- +RULES.map(r=>r[0].split(',').map(s=>s.startsWith('.prmodal')?'body.pdfcap'+s:'body.pdfcap '+s).join(',')+'{'+r[1]+'}').join('');
+ +CAPR.map(r=>r[0].split(',').map(s=>s.startsWith('.prmodal')?'body.pdfcap'+s:'body.pdfcap '+s).join(',')+'{'+r[1]+'}').join('');
 document.head.appendChild(st);
 const head=document.createElement('div');head.id='prhead';
 const main=document.getElementById('main');if(main&&main.parentNode)main.parentNode.insertBefore(head,main);
@@ -5804,7 +5799,7 @@ function buildPdf(pages){ // pages:[{jpg:Uint8Array,w,h}] ; A4 points
   obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+pages.map((x,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
   pages.forEach((p,i)=>{const pn=3+i*3,cn=pn+1,im=pn+2,cw=PW-2*M,ch=cw*p.h/p.w;
     obj(pn,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+cn+' 0 R >>');
-    const cs='q '+cw.toFixed(2)+' 0 0 '+ch.toFixed(2)+' '+M+' '+(PH-M-ch).toFixed(2)+' cm /Im0 Do Q';
+    const cs=(p.bg?p.bg.join(' ')+' rg 0 0 '+PW+' '+PH+' re f ':'')+'q '+cw.toFixed(2)+' 0 0 '+ch.toFixed(2)+' '+M+' '+(PH-M-ch).toFixed(2)+' cm /Im0 Do Q';
     obj(cn,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
     offs[im]=len;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpg.length+' >>\nstream\n');push(p.jpg);push('\nendstream\nendobj\n')});
   const total=3+n*3,xr=len;let x='xref\n0 '+total+'\n0000000000 65535 f \n';
@@ -5825,10 +5820,10 @@ async function capture(card){
     await new Promise(r=>setTimeout(r,60));
     const w=Math.ceil(tgt.scrollWidth),h=Math.ceil(tgt.scrollHeight);
     let pr=Math.min(2,Math.sqrt(12e6/(w*h)));if(pr<0.5)pr=0.5;
-    const o={backgroundColor:'#ffffff',pixelRatio:pr,width:w,height:h,skipFonts:true,cacheBust:false,style:{margin:'0'}};
-    let cv=await H.toCanvas(tgt,o);cv=await H.toCanvas(tgt,o); // الرسمة التانية بتحل مشكلة سفاري
+    const o={backgroundColor:getComputedStyle(document.body).backgroundColor||'#ffffff',pixelRatio:pr,width:w,height:h,skipFonts:true,cacheBust:false,style:{margin:'0'}};
+    let cv=await H.toCanvas(tgt,o);cv=await H.toCanvas(tgt,o);cv.__bgc=o.backgroundColor; // الرسمة التانية بتحل مشكلة سفاري
     const r0=tgt.getBoundingClientRect(),bd=Array.from(tgt.children).map(e=>Math.round((e.getBoundingClientRect().bottom-r0.top)*pr)).filter(v=>v>0);
-    cv.__bd=bd;return cv}
+    cv.__bd=bd;cv.__bgc=o.backgroundColor;return cv}
   finally{if(card)card.classList.remove('cpcap');fixed.forEach(x=>{if(x[1]==null)x[0].removeAttribute('style');else x[0].setAttribute('style',x[1])});body.classList.remove('pdfcap','prmodal');if(hdEl&&hdEl.parentNode)hdEl.parentNode.removeChild(hdEl);head.style.display=''}}
 function slice(cv){
   const W=cv.width,sh=Math.floor(W*(841.89-56)/(595.28-56)),pages=[];
@@ -5836,8 +5831,8 @@ function slice(cv){
   while(y<cv.height){let e=Math.min(y+sh,cv.height);
     if(e<cv.height){const ok=bd.filter(v=>v<=e&&v>y+sh*0.5);if(ok.length)e=Math.max.apply(null,ok)}
     const hh=e-y,c=document.createElement('canvas');c.width=W;c.height=hh;
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,hh);g.drawImage(cv,0,y,W,hh,0,0,W,hh);
-    pages.push({jpg:b64bytes(c.toDataURL('image/jpeg',0.9)),w:W,h:hh});c.width=c.height=0;y=e}
+    const g=c.getContext('2d');g.fillStyle=cv.__bgc||'#fff';g.fillRect(0,0,W,hh);g.drawImage(cv,0,y,W,hh,0,0,W,hh);
+    pages.push({jpg:b64bytes(c.toDataURL('image/jpeg',0.9)),w:W,h:hh,bg:(String(cv.__bgc).match(/\d+(\.\d+)?/g)||[255,255,255]).slice(0,3).map(v=>(+v/255).toFixed(3))});c.width=c.height=0;y=e}
   return pages}
 async function deliver(bytes,name){
   const blob=new Blob([bytes],{type:'application/pdf'});
