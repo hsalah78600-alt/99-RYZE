@@ -210,6 +210,7 @@ nav.tabs svg{width:22px;height:22px}
 <script src="firebase-config.js"></script>
 <script type="module" src="cloud.js"></script>
 <script src="foods.js"></script>
+<script src="foods2.js"></script>
 <script src="lang-en.js"></script>
 <script src="exercises.js"></script>
 <script src="push-config.js"></script>
@@ -294,12 +295,12 @@ const PROGRAMS={
 /*I18N-PLACEHOLDER*/
 
 const norm=s=>String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').trim();
-const FOODS=(window.FOODDB||'').split('\n').map(l=>l.trim()).filter(l=>l&&l[0]!=='#').map(l=>{
+const FOODS=((window.FOODDB||'')+'\n'+(window.FOODDB2||'')).split('\n').map(l=>l.trim()).filter(l=>l&&l[0]!=='#').map(l=>{
   const a=l.split('|');
   const f={cat:a[0],n:a[1],e:a[2],k:+a[3],p:+a[4],c:+a[5],f:+a[6],u:a[0]==='drk'?'ml':'g',
     s:(a[7]||'').split(',').filter(Boolean).map(x=>{const q=x.split(':');return{a:q[0],e:q[1],g:+q[2]}})};
   f.q=norm(f.n+' '+f.e);return f;
-});
+}).filter((f,i,a)=>a.findIndex(x=>norm(x.n)===norm(f.n))===i);
 const CATS=[['all','الكل'],['fav',_('المفضلة')],['mine',_('أصنافي')],['egy',_('أكلات مصرية')],['meat',_('لحوم')],['poul',_('دواجن')],['fish',_('أسماك ومأكولات بحرية')],['egg',_('بيض')],['dairy',_('ألبان وأجبان')],['grain',_('نشويات وخبز')],['leg',_('بقوليات')],['veg',_('خضار')],['fruit',_('فاكهة')],['nut',_('مكسرات وبذور')],['oil',_('زيوت ودهون')],['swt',_('حلويات وسناكس')],['fast',_('وجبات سريعة')],['drk',_('مشروبات')],['sup',_('مكملات')],['misc',_('صلصات وإضافات')]];
 const MEALS=['فطار','غدا','عشا','سناكس'];
 const CARDIO=[['walk',_('مشي'),3.5],['run',_('جري'),9.8],['bike',_('عجلة'),7.5],['swim',_('سباحة'),6],['rope',_('نط حبل'),11],['ell',_('إليبتيكال'),5],['hike',_('مشي صاعد'),6],['hiit','HIIT',8],['foot',_('كرة قدم'),7.5],['yoga',_('يوجا'),2.5],['rowm',_('تجديف'),7]];
@@ -1763,9 +1764,9 @@ const sumDay=(M,k)=>(M[k]||[]).reduce((a,m)=>({k:a.k+m.k,p:a.p+m.p}),{k:0,p:0});
 function renderCoachApp(){
   {const g=gate();if(g){renderGate(g);return}}
   const t=U.cc.tab;
-  const h=t==='clients'?(U.cc.sel?(U.cc.edit?vPlanEditor():vClientDetail()):vClients()):(t==='code'?vMyCode():(t==='ai'?vAi():(t==='admin'&&isAdminUser()?vAdmin():vCoachAcct())));
+  const h=t==='clients'?(U.cc.sel?(U.cc.edit?vPlanEditor():vClientDetail()):vClients()):(t==='code'?vMyCode():(t==='ai'?vAi():(t==='admin'&&isAdminUser()?vAdmin():(t==='tools'?vTools():vCoachAcct()))));
   $('#main').innerHTML=h;
-  const nav=$('#nav');const CT=[['clients',_('العملاء'),'coach'],['code',_('كودي'),'key'],['ai',_('المساعد'),'ai']].concat(isAdminUser()?[['admin',_('المدربين'),'coaches']]:[]).concat([['acct',_('حسابي'),'acct']]);nav.style.gridTemplateColumns='repeat('+CT.length+',1fr)';
+  const nav=$('#nav');const CT=[['clients',_('العملاء'),'coach'],['code',_('كودي'),'key'],['ai',_('المساعد'),'ai'],['tools',_('أدواتي'),'tools']].concat(isAdminUser()?[['admin',_('المدربين'),'coaches']]:[]).concat([['acct',_('حسابي'),'acct']]);nav.style.gridTemplateColumns='repeat('+CT.length+',1fr)';
   nav.innerHTML=CT.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="ctab" data-v="'+x[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[x[2]]+'</svg>'+x[1]+'</button>').join('');
   renderLayer();setSync();paintBadges();
 }
@@ -2955,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='79';
+const APP_BUILD='80';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5866,6 +5867,161 @@ sched();
 
 {const r0=render;render=function(){const r=r0.apply(this,arguments);try{b.hidden=!C.user;lab()}catch(e){}return r}}
 })();
+
+window.__foods=()=>FOODS;
+
+/* ===== أدوات المدرب: قوالب خطط + رسايل جاهزة/جماعية + المنقطعين (كله قابل للتعديل) ===== */
+IC.tools='<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>';
+const CTD={tpl:[],msgs:null,idle:3,aud:'all',pick:{},free:'',btpl:'',conf:0,loaded:'',updated:0,busy:false};
+const CT_DEF=()=>[{id:'m1',t:_('تشجيع'),x:_('{name} ما شاء الله عليك، كمّل على نفس الحال 💪')},{id:'m2',t:_('لسه ماسجلتش'),x:_('أهلاً {name}، لاحظت إنك ماسجلتش من كام يوم. محتاج مساعدة في حاجة؟')},{id:'m3',t:_('تذكير المياه'),x:_('{name} متنساش المياه النهاردة 💧')},{id:'m4',t:_('مبروك'),x:_('مبروك يا {name} على التزامك الأسبوع ده 👏')}];
+const ctKey=()=>'ctools.'+((C.user&&C.user.uid)||'');
+function ctApply(d){if(!d)return;if(Array.isArray(d.tpl))CTD.tpl=d.tpl.slice(0,60);if(Array.isArray(d.msgs))CTD.msgs=d.msgs.slice(0,40);if(+d.idle>0)CTD.idle=Math.min(60,Math.max(1,+d.idle|0));CTD.updated=+d.updated||0}
+function ctLoad(){
+  if(!C.user||CTD.loaded===C.user.uid)return;CTD.loaded=C.user.uid;
+  try{ctApply(JSON.parse(localStorage.getItem(ctKey())||'null'))}catch(e){}
+  if(CLOUD&&CLOUD.readChunks)CLOUD.readChunks(C.user.uid).then(c=>{const d=c&&c.ctools;if(d&&(+d.updated||0)>=CTD.updated){ctApply(d);try{localStorage.setItem(ctKey(),JSON.stringify(d))}catch(e){}if(isCoach()&&U.cc.tab==='tools'&&!document.activeElement.dataset.ct)renderCoachApp()}}).catch(()=>{})}
+let ctT=0;
+function ctSave(){
+  CTD.updated=Date.now();const d={tpl:CTD.tpl,msgs:CTD.msgs,idle:CTD.idle,updated:CTD.updated};
+  try{localStorage.setItem(ctKey(),JSON.stringify(d))}catch(e){}
+  clearTimeout(ctT);ctT=setTimeout(()=>{try{if(C.user&&CLOUD&&CLOUD.writeChunk)CLOUD.writeChunk(C.user.uid,'ctools',d).catch(()=>toast(_('تعذر حفظ الأدوات على السيرفر. محفوظة على جهازك.')))}catch(e){}},1200)}
+const ctMsgs=()=>{if(!CTD.msgs)CTD.msgs=CT_DEF();return CTD.msgs};
+const ctIdle=c=>{const la=(c.summary||{}).lastActive;return la?Math.round((parseKey(dkey())-parseKey(la))/864e5):null};
+const ctFirst=c=>String(c.name||'').trim().split(/\s+/)[0]||'';
+function ctAud(){
+  const L=(C.clients||[]).filter(c=>!c.blocked);
+  if(CTD.aud==='idle')return L.filter(c=>{const d=ctIdle(c);return d===null||d>=CTD.idle});
+  if(CTD.aud==='pick')return L.filter(c=>CTD.pick[c.uid]);
+  return L}
+function vTools(){
+  ctLoad();const msgs=ctMsgs(),L=(C.clients||[]).filter(c=>!c.blocked);
+  const idle=L.filter(c=>{const d=ctIdle(c);return d===null||d>=CTD.idle}).sort((a,b)=>(ctIdle(b)===null?999:ctIdle(b))-(ctIdle(a)===null?999:ctIdle(a)));
+  const opt=(list,sel)=>list.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.t)+'</option>').join('');
+  let h='<h2>'+esc(_('أدواتي'))+'</h2>';
+  // 1) المنقطعين
+  h+='<div class="card"><h3>'+esc(_('عملاء محتاجين متابعة'))+'</h3><div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><label class="f" for="ct_idle" style="margin:0">'+esc(_('ينبّه لو العميل ماسجلش من (أيام)'))+'</label><input id="ct_idle" data-ct="idle" inputmode="numeric" maxlength="2" style="width:70px;text-align:center" value="'+CTD.idle+'"></div>';
+  if(!idle.length)h+='<div class="muted">'+esc(_('كل عملائك نشطين 👏'))+'</div>';
+  idle.slice(0,30).forEach(c=>{const d=ctIdle(c);
+    h+='<div class="item"><div class="row sp" style="gap:8px"><div style="min-width:0"><b>'+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(d===null?esc(_('لسه مبدأش')):esc(_('من '))+d+esc(_(' يوم')))+'</div></div>'
+     +'<div class="row" style="gap:6px"><select id="ctm_'+esc(c.uid)+'" aria-label="'+esc(_('رسالة جاهزة'))+'" style="max-width:130px">'+opt(msgs,'')+'</select><button class="btn sm" data-act="ctsendone" data-id="'+esc(c.uid)+'">'+esc(_('ابعت'))+'</button><button class="btn alt sm" data-act="ctopen" data-id="'+esc(c.uid)+'">'+esc(_('افتح'))+'</button></div></div></div>'});
+  h+='</div>';
+  // 2) رسايل جاهزة
+  h+='<div class="card"><h3>'+esc(_('رسايل جاهزة'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('عدّل أي رسالة زي ما تحب. اكتب {name} وهيتبدّل باسم العميل.'))+'</div>';
+  msgs.forEach((m,i)=>{h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="mt" data-i="'+i+'" aria-label="'+esc(_('عنوان الرسالة'))+'" maxlength="40" value="'+esc(m.t)+'"><button class="x" data-act="ctdelmsg" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><textarea data-ct="mx" data-i="'+i+'" aria-label="'+esc(_('نص الرسالة'))+'" maxlength="600" style="margin-top:6px">'+esc(m.x)+'</textarea></div>'});
+  h+='<button class="btn line block" data-act="ctaddmsg" style="margin-top:8px">+ '+esc(_('رسالة جديدة'))+'</button></div>';
+  // 3) رسالة جماعية
+  const aud=ctAud(),bt=CTD.btpl||'';
+  h+='<div class="card"><h3>'+esc(_('رسالة جماعية'))+'</h3><label class="f" for="ct_btpl">'+esc(_('اختار رسالة جاهزة (أو اكتب تحت)'))+'</label><select id="ct_btpl" data-ct="btpl"><option value="">—</option>'+opt(msgs,bt)+'</select>'
+   +'<textarea data-ct="free" aria-label="'+esc(_('نص الرسالة'))+'" maxlength="600" placeholder="'+esc(_('أو اكتب رسالة هنا'))+'" style="margin-top:8px">'+esc(CTD.free)+'</textarea>'
+   +'<label class="f" for="ct_aud" style="margin-top:8px">'+esc(_('ابعت لـ'))+'</label><select id="ct_aud" data-ct="aud"><option value="all"'+(CTD.aud==='all'?' selected':'')+'>'+esc(_('كل العملاء'))+'</option><option value="idle"'+(CTD.aud==='idle'?' selected':'')+'>'+esc(_('المحتاجين متابعة'))+'</option><option value="pick"'+(CTD.aud==='pick'?' selected':'')+'>'+esc(_('أحدد بنفسي'))+'</option></select>';
+  if(CTD.aud==='pick')h+='<div style="margin-top:8px;max-height:220px;overflow-y:auto">'+L.map(c=>'<label class="row" style="gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-ct="pk" data-id="'+esc(c.uid)+'"'+(CTD.pick[c.uid]?' checked':'')+'> '+esc(c.name||_('عميل'))+'</label>').join('')+'</div>';
+  h+='<button class="btn block" data-act="ctsend" style="margin-top:10px"'+(CTD.busy?' disabled':'')+'>'+(CTD.conf?esc(_('تأكيد الإرسال لـ '))+aud.length+esc(_(' عميل')):esc(_('ابعت'))+' ('+aud.length+')')+'</button></div>';
+  // 4) قوالب الخطط
+  h+='<div class="card"><h3>'+esc(_('قوالب الخطط'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('احفظ خطة أي عميل كقالب من صفحة العميل، وطبّقها على عملاء تانيين. تقدر تعدّل الاسم هنا.'))+'</div>';
+  if(!CTD.tpl.length)h+='<div class="muted">'+esc(_('لسه معندكش قوالب.'))+'</div>';
+  CTD.tpl.forEach((t,i)=>{const p=t.plan||{};h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="tn" data-i="'+i+'" aria-label="'+esc(_('اسم القالب'))+'" maxlength="50" value="'+esc(t.name)+'"><button class="x" data-act="cttpldel" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><div class="muted" style="font-size:12px;margin-top:4px">'+((p.meals||[]).length)+esc(_(' صنف أكل'))+' · '+(((p.program||{}).days||[]).length)+esc(_(' أيام تمرين'))+'</div></div>'});
+  return h+'</div>'}
+document.addEventListener('input',e=>{
+  const t=e.target,k=t&&t.dataset&&t.dataset.ct;if(!k)return;const i=+t.dataset.i;
+  if(k==='idle'){const n=parseInt(t.value,10);if(n>=1&&n<=60){CTD.idle=n;ctSave()}}
+  else if(k==='mt'&&CTD.msgs&&CTD.msgs[i]){CTD.msgs[i].t=t.value;ctSave()}
+  else if(k==='mx'&&CTD.msgs&&CTD.msgs[i]){CTD.msgs[i].x=t.value;ctSave()}
+  else if(k==='tn'&&CTD.tpl[i]){CTD.tpl[i].name=t.value;ctSave()}
+  else if(k==='free'){CTD.free=t.value;CTD.conf=0}});
+document.addEventListener('change',e=>{
+  const t=e.target,k=t&&t.dataset&&t.dataset.ct;if(!k)return;
+  if(k==='idle'){renderCoachApp()}
+  else if(k==='aud'){CTD.aud=t.value;CTD.conf=0;renderCoachApp()}
+  else if(k==='btpl'){CTD.btpl=t.value;const m=ctMsgs().find(x=>x.id===t.value);if(m){CTD.free=m.x}CTD.conf=0;renderCoachApp()}
+  else if(k==='pk'){CTD.pick[t.dataset.id]=t.checked;CTD.conf=0;const b=document.querySelector('[data-act="ctsend"]');if(b)renderCoachApp()}});
+FX.ctaddmsg=function(){ctMsgs().push({id:uid(),t:_('رسالة جديدة'),x:''});ctSave();renderCoachApp()};
+FX.ctdelmsg=function(d){ctMsgs().splice(+d.i,1);ctSave();renderCoachApp()};
+FX.cttpldel=function(d){CTD.tpl.splice(+d.i,1);ctSave();renderCoachApp()};
+FX.ctopen=function(d){U.cc.tab='clients';U.cc.sel=null;U.cc.detail=null;renderCoachApp();const b=document.querySelector('[data-act="copen"][data-id="'+d.id+'"]');if(b)b.click()};
+async function ctSendTo(c,txt){
+  const msg={from:'coach',txt:String(txt).replace(/\{name\}/g,ctFirst(c)).slice(0,1500),ts:Date.now()};
+  await CLOUD.sendMessage(c.uid,msg);try{pushNotify(c.uid,(C.profile&&C.profile.name)||'99 RYZE',msg.txt.slice(0,100),'msg')}catch(e){}}
+FX.ctsendone=async function(d){
+  const c=(C.clients||[]).find(x=>x.uid===d.id),sel=document.getElementById('ctm_'+d.id),m=sel&&ctMsgs().find(x=>x.id===sel.value);
+  if(!c||!m||!m.x.trim()){toast(_('اختار رسالة فيها نص'));return}
+  try{await ctSendTo(c,m.x);toast(_('اتبعتت ✓'))}catch(e){toast(_('تعذر إرسال الرسالة'))}};
+FX.ctsend=async function(){
+  const txt=(CTD.free||'').trim(),aud=ctAud();
+  if(!txt){toast(_('اكتب أو اختار رسالة'));return}
+  if(!aud.length){toast(_('مفيش عملاء في الاختيار ده'));return}
+  if(!CTD.conf){CTD.conf=1;renderCoachApp();return}
+  CTD.conf=0;CTD.busy=true;renderCoachApp();let ok=0,bad=0;
+  for(const c of aud){try{await ctSendTo(c,txt);ok++}catch(e){bad++}await new Promise(r=>setTimeout(r,120))}
+  CTD.busy=false;renderCoachApp();toast(_('اتبعتت لـ ')+ok+_(' عميل')+(bad?' · '+_('فشل ')+bad:''))};
+/* قوالب الخطط في صفحة العميل */
+{const o=vClientDetail;vClientDetail=function(){let h=o.apply(this,arguments);
+  try{ctLoad();const d=U.cc&&U.cc.detail,c=U.cc&&U.cc.sel;if(!d||!d.T||!c||d.loading)return h;
+    const pl=d.plan,has=pl&&Object.keys(pl).length>0;
+    h+='<div class="card"><h3>'+esc(_('قوالب الخطط'))+'</h3>'
+     +(has?'<div class="row" style="gap:8px"><input id="ctplname" aria-label="'+esc(_('اسم القالب'))+'" maxlength="50" value="'+esc((c.name||'')+' - '+fmtD(dkey()))+'"><button class="btn sm" data-act="ctplsave">'+esc(_('احفظ كقالب'))+'</button></div>':'<div class="muted" style="font-size:12px">'+esc(_('اعمل خطة للعميل الأول عشان تقدر تحفظها كقالب.'))+'</div>')
+     +(CTD.tpl.length?'<label class="f" for="ctplpick" style="margin-top:10px">'+esc(_('طبّق قالب على العميل'))+'</label><select id="ctplpick">'+CTD.tpl.map((t,i)=>'<option value="'+i+'">'+esc(t.name)+'</option>').join('')+'</select><label class="row" style="gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="ctplnum"> '+esc(_('خد أرقام السعرات من القالب كمان'))+'</label><button class="btn alt block" data-act="ctplapply">'+esc(_('طبّق (هتراجع قبل الحفظ)'))+'</button>':'')
+     +'</div>'}catch(e){}
+  return h}}
+FX.ctplsave=function(){
+  const d=U.cc&&U.cc.detail;if(!d||!d.plan)return;const el=document.getElementById('ctplname'),name=((el&&el.value)||'').trim()||_('قالب');
+  const p=JSON.parse(JSON.stringify(d.plan));['updated','adj','wkx'].forEach(k=>delete p[k]);
+  CTD.tpl.unshift({id:uid(),name:name.slice(0,50),plan:p,ts:Date.now()});ctSave();toast(_('اتحفظ القالب ✓'));renderCoachApp()};
+FX.ctplapply=function(){
+  const d0=U.cc&&U.cc.detail,sel=document.getElementById('ctplpick'),t=sel&&CTD.tpl[+sel.value];if(!d0||!d0.T||!t)return;
+  const keepNum=!(document.getElementById('ctplnum')||{}).checked;
+  const mine=d0.plan?JSON.parse(JSON.stringify(d0.plan)):{},tp=JSON.parse(JSON.stringify(t.plan));
+  const pl=Object.assign({},mine,tp);
+  if(keepNum){pl.targets=mine.targets||{};if(mine.restTargets)pl.restTargets=mine.restTargets;else delete pl.restTargets}
+  pl.targets=pl.targets||{};pl.trainDays=pl.trainDays||[];pl.meals=pl.meals||[];pl.program=pl.program||null;pl.note=pl.note||'';pl.weekGoal=pl.weekGoal||'';
+  U.cc.edit=pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);toast(_('اتحمّل القالب. راجعه وبعدين دوس حفظ الخطة'))};
+
+/* ===== تحفيز العميل: تحديات الأسبوع + مستوى/XP + تقرير الأسبوع اللي فات + جملة اليوم ===== */
+const MV_Q=[_('الاستمرار أهم من الكمال.'),_('كل تمرين بتخلصه خطوة قدام.'),_('مش لازم يكون يوم مثالي، المهم يكون يوم متسجل.'),_('جسمك بيتغير بالعادة مش بالحماس.'),_('النهاردة أسهل من بكرة. ابدأ.'),_('وجبة واحدة صح بتفرق.'),_('اشرب مياه، اتحرك، سجّل. الباقي بييجي.'),_('اللي بتعمله كل يوم أهم من اللي بتعمله أحياناً.'),_('تعبك النهاردة هو فرق شكلك بعد شهرين.'),_('متقارنش نفسك بغيرك، قارن نفسك بنفسك الأسبوع اللي فات.'),_('لو مش قادر على التمرين كله، اعمل نصه. صفر هو العدو.'),_('النوم الكويس جزء من الخطة.'),_('البروتين النهاردة = عضلات بكرة.'),_('اتعب دلوقتي وارتاح بنتيجتك.'),_('أسبوع تاني من الالتزام، فخور بيك.')];
+const mvDays=(ws,n)=>{const a=[],d=parseKey(ws);for(let i=0;i<(n||7);i++){a.push(dkey(d));d.setDate(d.getDate()+1)}return a};
+function mvStats(days){
+  const T=targets(),wg=waterGoalMl();let tr=0,logged=0,wat=0,prot=0,kc=0,kn=0;
+  const act=new Set();S.workouts.forEach(w=>{if(days.includes(w.date)){tr++;act.add(w.date)}});S.cardio.forEach(w=>{if(days.includes(w.date)){tr++;act.add(w.date)}});
+  days.forEach(k=>{const m=dayMeals(k);if(m.length){logged++;const t=dayTotals(k);kc+=t.k;kn++;if(T.p>0&&t.p>=T.p*0.9)prot++}if((S.water[k]||0)>=wg)wat++});
+  return{tr,logged,wat,prot,act:act.size,kcal:kn?Math.round(kc/kn):0,T};
+}
+const mvPool=[
+ {id:'tr',t:n=>_('تمرّن ')+n+_(' مرات'),f:'tr',v:[3,4,3]},
+ {id:'lg',t:n=>_('سجّل أكلك ')+n+_(' أيام'),f:'logged',v:[5,6,5]},
+ {id:'wt',t:n=>_('وصّل هدف المياه ')+n+_(' أيام'),f:'wat',v:[4,5,4]},
+ {id:'pr',t:n=>_('حقق ٩٠٪ من البروتين ')+n+_(' أيام'),f:'prot',v:[3,4,4]}];
+const mvWeekNo=ws=>Math.floor(parseKey(ws)/6048e5);
+function mvChallenges(ws){
+  const w=mvWeekNo(ws),a=[0,1,2,3].map(i=>(i+w)%4);a.pop();
+  const st=mvStats(mvDays(ws));
+  return a.map(i=>{const c=mvPool[i],g=c.v[w%3];return{id:c.id,t:c.t(g),g,v:Math.min(g,st[c.f]),done:st[c.f]>=g}})}
+function mvXp(){
+  let x=S.workouts.length*50+S.cardio.length*30;
+  Object.keys(S.meals||{}).forEach(k=>{if((S.meals[k]||[]).length)x+=10});
+  const wg=waterGoalMl();Object.keys(S.water||{}).forEach(k=>{if(S.water[k]>=wg)x+=10});
+  return x}
+const mvLvl=x=>{const l=Math.floor(Math.sqrt(x/100))+1,a=(l-1)*(l-1)*100,b=l*l*100;return{l,a,b,pct:Math.round((x-a)/(b-a)*100)}};
+function mvCard(){
+  const ws=dkey(weekStart(new Date())),ch=mvChallenges(ws),xp=mvXp(),L=mvLvl(xp),q=MV_Q[Math.floor(Date.now()/864e5)%MV_Q.length];
+  const lw=parseKey(ws);lw.setDate(lw.getDate()-7);const lws=dkey(lw),ld=mvDays(lws),has=S.workouts.some(w=>ld.includes(w.date))||S.cardio.some(w=>ld.includes(w.date))||ld.some(k=>dayMeals(k).length);
+  let h='<div class="card mvc"><div class="row sp" style="gap:8px"><h3 style="margin:0">'+esc(_('تحدي الأسبوع'))+'</h3><span class="chip on" style="pointer-events:none">'+esc(_('مستوى '))+L.l+'</span></div>'
+   +'<div class="muted" style="font-size:13px;margin:6px 0 10px">«'+esc(q)+'»</div>'
+   +'<div class="bar" role="progressbar" aria-label="'+esc(_('التقدم للمستوى التالي'))+'" aria-valuenow="'+L.pct+'" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:6px;background:var(--line,#2a2a2a);overflow:hidden"><i style="display:block;height:100%;width:'+L.pct+'%;background:var(--ac,#e8c13a)"></i></div>'
+   +'<div class="muted" style="font-size:11px;margin:4px 0 10px">'+xp+' / '+L.b+' XP</div>';
+  ch.forEach(c=>{const p=Math.round(c.v/c.g*100);
+   h+='<div style="margin:8px 0"><div class="row sp"><span>'+(c.done?'✅ ':'🎯 ')+esc(c.t)+'</span><b>'+c.v+'/'+c.g+'</b></div><div style="height:6px;border-radius:5px;background:var(--line,#2a2a2a);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+p+'%;background:'+(c.done?'var(--ok,#4caf50)':'var(--ac,#e8c13a)')+'"></i></div></div>'});
+  if(ch.every(c=>c.done))h+='<div style="margin-top:8px;font-weight:700">'+esc(_('خلصت كل تحديات الأسبوع! 🔥'))+'</div>';
+  if(has)h+='<button class="btn alt block" data-act="mvrep" style="margin-top:10px">'+esc(_('تقرير الأسبوع اللي فات'))+'</button>';
+  return h+'</div>'}
+function mvReport(){
+  const lw=parseKey(dkey(weekStart(new Date())));lw.setDate(lw.getDate()-7);const lws=dkey(lw),st=mvStats(mvDays(lws));
+  const r=(a,b)=>'<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line,#2a2a2a)"><span>'+esc(a)+'</span><b>'+b+'</b></div>';
+  return '<div class="card mvr"><h3>'+esc(_('تقرير الأسبوع اللي فات'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:6px">'+esc(fmtD(lws))+'</div>'
+   +r(_('عدد التمارين'),st.tr)+r(_('أيام نشاط'),st.act+'/7')+r(_('أيام سجلت فيها أكل'),st.logged+'/7')
+   +r(_('متوسط السعرات'),(st.kcal||'—')+(st.kcal?' / '+st.T.kcal:''))+r(_('أيام وصلت فيها هدف المياه'),st.wat+'/7')+r(_('أيام حققت فيها البروتين'),st.prot+'/7')
+   +'<button class="btn alt block" data-act="mvclose" style="margin-top:10px">'+esc(_('إغلاق'))+'</button></div>'}
+FX.mvrep=function(){U.mvrep=1;render()};
+FX.mvclose=function(){U.mvrep=0;render()};
+{const h0=vHome;vHome=function(){let h=h0.apply(this,arguments);try{if(!isCoach())h+=(U.mvrep?mvReport():'')+mvCard()}catch(e){}return h}}
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
