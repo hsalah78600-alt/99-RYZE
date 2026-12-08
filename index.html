@@ -2956,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='81';
+const APP_BUILD='82';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5872,17 +5872,17 @@ window.__foods=()=>FOODS;
 
 /* ===== أدوات المدرب: قوالب خطط + رسايل جاهزة/جماعية + المنقطعين (كله قابل للتعديل) ===== */
 IC.tools='<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>';
-const CTD={tpl:[],msgs:null,idle:3,aud:'all',pick:{},free:'',btpl:'',conf:0,loaded:'',updated:0,busy:false};
+const CTD={rwDone:{},tpl:[],msgs:null,idle:3,aud:'all',pick:{},free:'',btpl:'',conf:0,loaded:'',updated:0,busy:false};
 const CT_DEF=()=>[{id:'m1',t:_('تشجيع'),x:_('{name} ما شاء الله عليك، كمّل على نفس الحال 💪')},{id:'m2',t:_('لسه ماسجلتش'),x:_('أهلاً {name}، لاحظت إنك ماسجلتش من كام يوم. محتاج مساعدة في حاجة؟')},{id:'m3',t:_('تذكير المياه'),x:_('{name} متنساش المياه النهاردة 💧')},{id:'m4',t:_('مبروك'),x:_('مبروك يا {name} على التزامك الأسبوع ده 👏')}];
 const ctKey=()=>'ctools.'+((C.user&&C.user.uid)||'');
-function ctApply(d){if(!d)return;if(Array.isArray(d.tpl))CTD.tpl=d.tpl.slice(0,60);if(Array.isArray(d.msgs))CTD.msgs=d.msgs.slice(0,40);if(+d.idle>0)CTD.idle=Math.min(60,Math.max(1,+d.idle|0));CTD.updated=+d.updated||0}
+function ctApply(d){if(!d)return;if(Array.isArray(d.tpl))CTD.tpl=d.tpl.slice(0,60);if(Array.isArray(d.msgs))CTD.msgs=d.msgs.slice(0,40);if(d.rwDone&&typeof d.rwDone==='object')CTD.rwDone=d.rwDone;if(+d.idle>0)CTD.idle=Math.min(60,Math.max(1,+d.idle|0));CTD.updated=+d.updated||0}
 function ctLoad(){
   if(!C.user||CTD.loaded===C.user.uid)return;CTD.loaded=C.user.uid;
   try{ctApply(JSON.parse(localStorage.getItem(ctKey())||'null'))}catch(e){}
   if(CLOUD&&CLOUD.readChunks)CLOUD.readChunks(C.user.uid).then(c=>{const d=c&&c.ctools;if(d&&(+d.updated||0)>=CTD.updated){ctApply(d);try{localStorage.setItem(ctKey(),JSON.stringify(d))}catch(e){}if(isCoach()&&U.cc.tab==='tools'&&!document.activeElement.dataset.ct)renderCoachApp()}}).catch(()=>{})}
 let ctT=0;
 function ctSave(){
-  CTD.updated=Date.now();const d={tpl:CTD.tpl,msgs:CTD.msgs,idle:CTD.idle,updated:CTD.updated};
+  CTD.updated=Date.now();const d={tpl:CTD.tpl,msgs:CTD.msgs,idle:CTD.idle,rwDone:CTD.rwDone,updated:CTD.updated};
   try{localStorage.setItem(ctKey(),JSON.stringify(d))}catch(e){}
   clearTimeout(ctT);ctT=setTimeout(()=>{try{if(C.user&&CLOUD&&CLOUD.writeChunk)CLOUD.writeChunk(C.user.uid,'ctools',d).catch(()=>toast(_('تعذر حفظ الأدوات على السيرفر. محفوظة على جهازك.')))}catch(e){}},1200)}
 const ctMsgs=()=>{if(!CTD.msgs)CTD.msgs=CT_DEF();return CTD.msgs};
@@ -5903,9 +5903,10 @@ function vCoachTools(){
   h+='<div class="card"><h3>'+esc(_('عملاء محتاجين متابعة'))+'</h3><div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><label class="f" for="ct_idle" style="margin:0">'+esc(_('ينبّه لو العميل ماسجلش من (أيام)'))+'</label><input id="ct_idle" data-ct="idle" inputmode="numeric" maxlength="2" style="width:70px;text-align:center" value="'+CTD.idle+'"></div>';
   if(!idle.length)h+='<div class="muted">'+esc(_('كل عملائك نشطين 👏'))+'</div>';
   idle.slice(0,30).forEach(c=>{const d=ctIdle(c);
-    h+='<div class="item"><div class="row sp" style="gap:8px"><div style="min-width:0"><b>'+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(d===null?esc(_('لسه مبدأش')):esc(_('من '))+d+esc(_(' يوم')))+'</div></div>'
+    h+='<div class="item"><div class="row sp" style="gap:8px"><div style="min-width:0"><b>'+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(d===null?esc(_('لسه مبدأش')):esc(_('من {n} يوم').replace('{n}',d)))+'</div></div>'
      +'<div class="row" style="gap:6px"><select id="ctm_'+esc(c.uid)+'" aria-label="'+esc(_('رسالة جاهزة'))+'" style="max-width:130px">'+opt(msgs,'')+'</select><button class="btn sm" data-act="ctsendone" data-id="'+esc(c.uid)+'">'+esc(_('ابعت'))+'</button><button class="btn alt sm" data-act="ctopen" data-id="'+esc(c.uid)+'">'+esc(_('افتح'))+'</button></div></div></div>'});
   h+='</div>';
+  h+=rwCoachHtml();
   // 2) رسايل جاهزة
   h+='<div class="card"><h3>'+esc(_('رسايل جاهزة'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('عدّل أي رسالة زي ما تحب. اكتب {name} وهيتبدّل باسم العميل.'))+'</div>';
   msgs.forEach((m,i)=>{h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="mt" data-i="'+i+'" aria-label="'+esc(_('عنوان الرسالة'))+'" maxlength="40" value="'+esc(m.t)+'"><button class="x" data-act="ctdelmsg" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><textarea data-ct="mx" data-i="'+i+'" aria-label="'+esc(_('نص الرسالة'))+'" maxlength="600" style="margin-top:6px">'+esc(m.x)+'</textarea></div>'});
@@ -6017,7 +6018,7 @@ function mvCard(){
   let h='<div class="card mvc"><div class="row sp" style="gap:8px"><h3 style="margin:0">'+esc(_('تحدي الأسبوع'))+'</h3><span class="chip on" style="pointer-events:none">'+esc(_('مستوى '))+L.l+'</span></div>'
    +'<div class="muted" style="font-size:13px;margin:6px 0 10px">«'+esc(q)+'»</div>'
    +'<div class="bar" role="progressbar" aria-label="'+esc(_('التقدم للمستوى التالي'))+'" aria-valuenow="'+L.pct+'" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:6px;background:var(--line,#2a2a2a);overflow:hidden"><i style="display:block;height:100%;width:'+L.pct+'%;background:var(--ac,#e8c13a)"></i></div>'
-   +'<div class="muted" style="font-size:11px;margin:4px 0 10px">'+xp+' / '+L.b+' XP</div>';
+   +'<div class="muted" style="font-size:11px;margin:4px 0 10px">'+xp+' / '+L.b+' XP</div>'+mvRewards(xp);
   ch.forEach(c=>{const p=Math.round(c.v/c.g*100);
    h+='<div style="margin:8px 0"><div class="row sp"><span>'+(c.done?'✅ ':'🎯 ')+esc(c.t)+'</span><b>'+c.v+'/'+c.g+'</b></div><div style="height:6px;border-radius:5px;background:var(--line,#2a2a2a);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+p+'%;background:'+(c.done?'var(--ok,#4caf50)':'var(--ac,#e8c13a)')+'"></i></div></div>'});
   if(ch.every(c=>c.done))h+='<div style="margin-top:8px;font-weight:700">'+esc(_('خلصت كل تحديات الأسبوع! 🔥'))+'</div>';
@@ -6033,6 +6034,71 @@ function mvReport(){
 FX.mvrep=function(){U.mvrep=1;render()};
 FX.mvclose=function(){U.mvrep=0;render()};
 {const h0=vHome;vHome=function(){let h=h0.apply(this,arguments);try{if(!isCoach())h+=(U.mvrep?mvReport():'')+mvCard()}catch(e){}return h}}
+
+/* ===== جوايز XP: تهنئة كل 1000 + جايزة كبيرة عند 4000 + متابعة المدرب ===== */
+const RW_STEP=1000,RW_BIG=4000;
+const rwTexts=()=>{const src=isCoach()?C.profile:C.coach,L=(src&&Array.isArray(src.rwL))?src.rwL:[];return[String(L[0]||''),String(L[1]||'')]};
+const rwKey=()=>'hassanfit.xpseen.'+((C.user&&C.user.uid)||'');
+function mvRewards(xp){
+  const rw=rwTexts(),ns=(Math.floor(xp/RW_STEP)+1)*RW_STEP,nb=(Math.floor(xp/RW_BIG)+1)*RW_BIG;
+  const pS=Math.round((xp-(ns-RW_STEP))/RW_STEP*100),pB=Math.round((xp-(nb-RW_BIG))/RW_BIG*100);
+  const bar=(p,c)=>'<div style="height:6px;border-radius:5px;background:var(--line,#2a2a2a);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:'+p+'%;background:'+c+'"></i></div>';
+  return '<div style="margin:10px 0"><div class="row sp"><span>🎁 '+esc(_('الجايزة الجاية عند '))+ns+' XP</span><b>'+esc(_('باقي '))+(ns-xp)+'</b></div>'+bar(pS,'var(--ac,#e8c13a)')
+   +'<div class="muted" style="font-size:12px;margin-top:4px">'+esc(rw[0]||_('جايزة من مدربك 🎁'))+'</div></div>'
+   +'<div style="margin:10px 0"><div class="row sp"><span>🏆 '+esc(_('الجايزة الكبيرة عند '))+nb+' XP</span><b>'+esc(_('باقي '))+(nb-xp)+'</b></div>'+bar(pB,'var(--ok,#4caf50)')
+   +'<div class="muted" style="font-size:12px;margin-top:4px">'+esc(rw[1]||_('جايزة كبيرة من مدربك 🏆'))+'</div></div>'}
+/* الملخص اللي المدرب بيشوفه */
+{const m0=makeSummary;makeSummary=function(){const o=m0.apply(this,arguments);try{o.xp=mvXp();let h=null;try{h=JSON.parse(localStorage.getItem(rwKey()+'.hit')||'null')}catch(e){}if(h&&h.n)o.xpHit=h}catch(e){}return o}}
+let rwBusy=false;
+function xpCheck(){
+  if(rwBusy||isCoach()||!C.user||!C.profile||document.getElementById('xpcg'))return;
+  const xp=mvXp(),lv=Math.floor(xp/RW_STEP);let seen=null;
+  try{const v=localStorage.getItem(rwKey());seen=v===null?null:+v}catch(e){return}
+  if(seen===null){try{localStorage.setItem(rwKey(),String(lv))}catch(e){}return}
+  if(lv<=seen){if(lv<seen){try{localStorage.setItem(rwKey(),String(lv))}catch(e){}}return}
+  rwBusy=true;
+  try{localStorage.setItem(rwKey(),String(lv));localStorage.setItem(rwKey()+'.hit',JSON.stringify({n:lv,ts:Date.now()}))}catch(e){}
+  try{schedSync()}catch(e){}
+  const big=lv%(RW_BIG/RW_STEP)===0,rw=rwTexts(),txt=big?(rw[1]||_('جايزة كبيرة من مدربك 🏆')):(rw[0]||_('جايزة من مدربك 🎁')),nb=(Math.floor(xp/RW_BIG)+1)*RW_BIG;
+  try{const to=C.profile.coachId;if(to)pushNotify(to,(C.profile.name||_('عميل')),_('وصل ')+(lv*RW_STEP)+_(' نقطة XP 🎉'),'xp')}catch(e){}
+  const d=document.createElement('div');d.id='xpcg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div class="card" style="max-width:380px;width:100%;text-align:center;margin:0"><div style="font-size:54px">'+(big?'🏆':'🎉')+'</div><h2 style="margin:6px 0">'+esc(big?_('إنجاز كبير!'):_('مبروك!'))+'</h2><p>'+esc(_('وصلت '))+'<b>'+(lv*RW_STEP)+'</b> '+esc(_('نقطة XP'))+'</p><div class="card" style="margin:10px 0">🎁 '+esc(txt)+'</div>'
+   +(big?'':'<div class="muted" style="font-size:13px;margin-bottom:10px">'+esc(_('باقي '))+(nb-xp)+esc(_(' نقطة على الجايزة الكبيرة عند '))+nb+' XP</div>')
+   +(C.profile.coachId?'<button class="btn block" data-act="xpcoach" style="margin-bottom:8px">'+esc(_('كلّم مدربك'))+'</button>':'')+'<button class="btn alt block" data-act="xpclose">'+esc(_('تمام'))+'</button></div>';
+  document.body.appendChild(d);
+}
+FX.xpclose=function(){const d=document.getElementById('xpcg');if(d)d.remove();rwBusy=false};
+FX.xpcoach=function(){FX.xpclose();S.tab='coach';S.sub=null;render()};
+{const r0=render;render=function(){const x=r0.apply(this,arguments);try{xpCheck()}catch(e){}return x}}
+/* ----- المدرب: نصوص الجوايز + اللي وصلوا + تقدّم الكل ----- */
+const rwDone=()=>(CTD.rwDone=CTD.rwDone||{});
+const rwEarned=c=>{const h=(c.summary||{}).xpHit;return h&&h.n>0?+h.n:0};
+function rwCoachHtml(){
+  const rw=rwTexts(),L=(C.clients||[]).filter(c=>!c.blocked);
+  const pend=L.filter(c=>rwEarned(c)>(rwDone()[c.uid]||0)).sort((a,b)=>((b.summary.xpHit||{}).ts||0)-((a.summary.xpHit||{}).ts||0));
+  let h='<div class="card"><h3>'+esc(_('جوايز XP'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('كل 1000 نقطة جايزة صغيرة، وكل 4000 جايزة كبيرة. اكتب نص الجايزة وهو اللي هيظهر للعميل.'))+'</div>'
+   +'<label class="f" for="rw_s">🎁 '+esc(_('الجايزة الصغيرة (كل 1000)'))+'</label><input id="rw_s" maxlength="120" placeholder="'+esc(_('مثال: مكالمة 10 دقايق معايا'))+'" value="'+esc(rw[0])+'">'
+   +'<label class="f" for="rw_b" style="margin-top:8px">🏆 '+esc(_('الجايزة الكبيرة (كل 4000)'))+'</label><input id="rw_b" maxlength="120" placeholder="'+esc(_('مثال: أسبوع اشتراك مجاني'))+'" value="'+esc(rw[1])+'">'
+   +'<button class="btn block" data-act="rwsave" style="margin-top:10px">'+esc(_('احفظ الجوايز'))+'</button>';
+  h+='<h4 style="margin:14px 0 6px">'+esc(_('وصلوا لجايزة'))+'</h4>';
+  if(!pend.length)h+='<div class="muted">'+esc(_('مفيش حد مستني جايزة دلوقتي.'))+'</div>';
+  pend.slice(0,30).forEach(c=>{const n=rwEarned(c),big=n%4===0,xp=(n*RW_STEP);
+    h+='<div class="item"><div class="row sp" style="gap:8px;flex-wrap:wrap"><div style="min-width:0"><b>'+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(big?'🏆 ':'🎁 ')+xp+' XP</div></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="rwmsg" data-id="'+esc(c.uid)+'">'+esc(_('ابعت تهنئة'))+'</button><button class="btn alt sm" data-act="rwtalk" data-id="'+esc(c.uid)+'">'+esc(_('كلّمه'))+'</button><button class="btn line sm" data-act="rwdone" data-id="'+esc(c.uid)+'">'+esc(_('تم التسليم'))+'</button></div></div></div>'});
+  const all=L.filter(c=>(c.summary||{}).xp>0).sort((a,b)=>b.summary.xp-a.summary.xp);
+  h+='<h4 style="margin:14px 0 6px">'+esc(_('نقاط العملاء'))+'</h4>';
+  if(!all.length)h+='<div class="muted">'+esc(_('هتظهر هنا لما العملاء يحدّثوا التطبيق.'))+'</div>';
+  all.slice(0,30).forEach(c=>{const xp=c.summary.xp,nb=(Math.floor(xp/RW_BIG)+1)*RW_BIG;
+    h+='<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line,#2a2a2a);gap:8px"><span>'+esc(c.name||_('عميل'))+'</span><span class="muted" style="font-size:12px"><b>'+xp+'</b> XP · '+esc(_('باقي '))+(nb-xp)+esc(_(' للجايزة الكبيرة'))+'</span></div>'});
+  return h+'</div>'}
+FX.rwsave=async function(){
+  const a=(document.getElementById('rw_s')||{}).value||'',b=(document.getElementById('rw_b')||{}).value||'';
+  try{await CLOUD.setProfile(C.user.uid,{rwL:[a.trim().slice(0,120),b.trim().slice(0,120)]});C.profile=Object.assign(C.profile||{},{rwL:[a.trim(),b.trim()]});toast(_('اتحفظت الجوايز ✓'));renderCoachApp()}catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
+const rwMsgFor=c=>{const n=rwEarned(c),big=n%4===0,rw=(C.profile&&Array.isArray(C.profile.rwL))?C.profile.rwL:[],r=(big?rw[1]:rw[0])||'';
+  return '🎉 '+_('مبروك يا ')+ctFirst(c)+'! '+_('وصلت ')+(n*RW_STEP)+_(' نقطة XP')+(r?'. '+_('جايزتك: ')+r:'')+' 💪'};
+FX.rwmsg=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;try{await ctSendTo(c,rwMsgFor(c));toast(_('اتبعتت ✓'))}catch(e){toast(_('تعذر إرسال الرسالة'))}};
+FX.rwtalk=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;U.cc.tab='clients';await openClient(d.id);const el=document.getElementById('cmsg');if(el){el.value=rwMsgFor(c);try{el.scrollIntoView({block:'center'});el.focus()}catch(e){}}};
+FX.rwdone=function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;rwDone()[d.id]=rwEarned(c);ctSave();renderCoachApp()};
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
