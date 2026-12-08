@@ -2316,7 +2316,7 @@ document.addEventListener('click',function(ev){
    case 'unblk':unblockAccess(d.id);break;
    case 'regate':regate();break;
    case 'ntclear':ntRead();refreshInbox();break;
-   case 'ntperm':try{Notification.requestPermission().then(r=>{if(r==='granted')pushRegister();toast(r==='granted'?_('التنبيهات اتفعّلت'):_('التنبيهات مش متاحة على الجهاز ده'));refreshInbox();if(S.tab==='home'||isCoach())render()})}catch(e){toast(_('التنبيهات مش متاحة على الجهاز ده'))}break;
+   case 'ntperm':try{Notification.requestPermission().then(async r=>{const ok=r==='granted'?await pushEnsure(true):false;toast(r!=='granted'?_('التنبيهات مش متاحة على الجهاز ده'):ok?_('التنبيهات اتفعّلت'):(pushOn()?_('اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني'):_('افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل')));refreshInbox();if(S.tab==='home'||isCoach())render()})}catch(e){toast(_('التنبيهات مش متاحة على الجهاز ده'))}break;
    case 'cplanedit':{const d0=U.cc.detail;if(!d0||!d0.T)break;const pl=normPlan(d0.plan),dr=getDraft(U.cc.sel.uid);U.cc.edit=dr?Object.assign(normPlan(null),dr.edit):pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);break}
    case 'cplancancel':if(!discardDraft())break;U.cc.edit=null;U.modal=null;renderCoachApp();window.scrollTo(0,0);break;
    case 'cplansave':saveClientPlan();break;
@@ -2956,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='84';
+const APP_BUILD='85';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4556,7 +4556,7 @@ function remCard(){
 }
 FX.remsave=function(){
   const L=[];RT.forEach(r=>{const on=$('#rem_on_'+r[0]),t=$('#rem_t_'+r[0]);if(on&&on.checked&&t&&/^\d\d:\d\d$/.test(t.value))L.push(r[0]+'@'+t.value)});
-  try{if(L.length&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(r=>{if(r==='granted')pushRegister()})}catch(e){}
+  try{if(L.length&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(r=>{if(r==='granted')pushEnsure(true)})}catch(e){}
   const c=remCompute(L);
   CLOUD.setProfile(C.user.uid,Object.assign({remL:L},c)).then(()=>{Object.assign(C.profile,{remL:L},c);toast(L.length?_('اتحفظت التذكيرات'):_('اتقفلت التذكيرات'));render()}).catch(bad);
 };
@@ -6157,12 +6157,34 @@ FX.ptest=async function(){
   U.pd={res:R};render();
 };
 function pdCard(){
-  if(isCoach()||!C.user||!C.profile)return '';
+  if(isCoach()||!C.user||!C.profile||!(isAdminUser()||location.hash==='#pushdiag'))return '';
   const pd=U.pd;let h='<div class="card" id="pdcard"><h3>🔔 '+esc(_('فحص الإشعارات'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('لو التذكيرات مش بتوصلك، دوس «افحص» وهيقولك المشكلة فين.'))+'</div>';
   if(pd&&pd.busy)h+='<div class="muted">…</div>';
   else if(pd&&pd.res)h+=pd.res.map(r=>'<div style="margin:6px 0">'+(r[0]?'✅ ':'❌ ')+esc(r[1])+'</div>').join('');
   return h+'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-act="pdiag">'+esc(_('افحص'))+'</button><button class="btn alt sm" data-act="presub">'+esc(_('اشترك من جديد'))+'</button><button class="btn line sm" data-act="ptest">'+esc(_('ابعتلي إشعار تجريبي'))+'</button></div></div>'}
 {const s1=vSet;vSet=function(){return s1.apply(this,arguments)+pdCard()}}
+
+/* تسجيل الجهاز بشكل مضمون: الإذن موجود + الاشتراك موجود على الجهاز والسيرفر */
+let peAt=0,peBusy=null;
+async function pushEnsure(force){
+  if(!pushOn()||!C.user||!window.Notification||Notification.permission!=='granted')return false;
+  if(!force&&Date.now()-peAt<6*3600e3)return true;
+  if(peBusy)return peBusy;
+  peBusy=(async()=>{
+    try{
+      const reg=await pdReady();let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(PUSHCFG.key)});
+      const j=sub.toJSON(),rec={endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth};
+      const L=await CLOUD._pushList(C.user.uid);
+      if(!L.some(x=>x.endpoint===rec.endpoint&&x.p256dh===rec.p256dh&&x.auth===rec.auth))await CLOUD.addPushSub(C.user.uid,rec);
+      try{localStorage.setItem('hassanfit.pushreg',C.user.uid+'|'+rec.endpoint)}catch(e){}
+      peAt=Date.now();return true;
+    }catch(e){return false}
+    finally{peBusy=null}
+  })();
+  return peBusy;
+}
+pushRegister=function(){return pushEnsure(false)};
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});

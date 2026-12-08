@@ -1870,5 +1870,7 @@ window.EN={
 "افحص": "Check",
 "اشترك من جديد": "Re-subscribe",
 "ابعتلي إشعار تجريبي": "Send me a test notification",
-"الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again"
+"الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again",
+"اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني": "Permission is on but the device couldn't be registered. Refresh and try again",
+"افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل": "Open the app from its home-screen icon so notifications can work"
 };
