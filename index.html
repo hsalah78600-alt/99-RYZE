@@ -2956,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='82';
+const APP_BUILD='83';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -6037,6 +6037,7 @@ FX.mvclose=function(){U.mvrep=0;render()};
 
 /* ===== جوايز XP: تهنئة كل 1000 + جايزة كبيرة عند 4000 + متابعة المدرب ===== */
 const RW_STEP=1000,RW_BIG=4000;
+const RW_PRE=[['مكالمة 10 دقايق معايا','تعديل مجاني على الخطة','وصفة أو يوم أكل مخصص على ذوقك','تحدي خاص بيك لمدة أسبوع','فيديو شرح قصير لتمرين تختاره','أولوية في الرد على رسايلك لأسبوع','شهادة إنجاز باسمك','اسمك في قايمة أبطال الشهر','قايمة تسوّق صحي جاهزة لأسبوع','مراجعة سريعة لتمرينك بالفيديو'].map(x=>_(x)),['أسبوع اشتراك مجاني','خصم 10% على التجديد','جلسة 30 دقيقة معايا','تقييم شامل وخطة جديدة بالكامل','هدية 99 RYZE (شيكر أو تيشيرت)','اشتراك مجاني لصديقك لأسبوع','خصم 20% على التجديد','VIP لمدة شهر'].map(x=>_(x))];
 const rwTexts=()=>{const src=isCoach()?C.profile:C.coach,L=(src&&Array.isArray(src.rwL))?src.rwL:[];return[String(L[0]||''),String(L[1]||'')]};
 const rwKey=()=>'hassanfit.xpseen.'+((C.user&&C.user.uid)||'');
 function mvRewards(xp){
@@ -6074,12 +6075,21 @@ FX.xpcoach=function(){FX.xpclose();S.tab='coach';S.sub=null;render()};
 /* ----- المدرب: نصوص الجوايز + اللي وصلوا + تقدّم الكل ----- */
 const rwDone=()=>(CTD.rwDone=CTD.rwDone||{});
 const rwEarned=c=>{const h=(c.summary||{}).xpHit;return h&&h.n>0?+h.n:0};
+function rwChips(k,cur){
+  return '<div class="muted" style="font-size:12px;margin:6px 0 4px">'+esc(_('اختار من الاقتراحات (تقدر تختار أكتر من واحدة):'))+'</div><div class="row" style="flex-wrap:wrap;gap:6px">'
+   +RW_PRE[k].map((t,i)=>'<button type="button" class="chip'+(cur.indexOf(t)>=0?' on':'')+'" data-act="rwpick" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(cur.indexOf(t)>=0)+'">'+esc(t)+'</button>').join('')+'</div>'}
+FX.rwpick=function(d){
+  const k=+d.k,t=RW_PRE[k][+d.i],el=document.getElementById(k?'rw_b':'rw_s');if(!el)return;
+  const parts=el.value.split(/ (?:أو|or) /).map(x=>x.trim()).filter(Boolean),at=parts.indexOf(t);
+  if(at>=0)parts.splice(at,1);else parts.push(t);
+  const v=parts.join(' '+_('أو')+' ');if(v.length>120){toast(_('النص طويل. شيل اختيار الأول'));return}
+  el.value=v;const b=document.querySelector('[data-act="rwpick"][data-k="'+k+'"][data-i="'+d.i+'"]');if(b){b.classList.toggle('on',at<0);b.setAttribute('aria-pressed',at<0?'true':'false')}};
 function rwCoachHtml(){
   const rw=rwTexts(),L=(C.clients||[]).filter(c=>!c.blocked);
   const pend=L.filter(c=>rwEarned(c)>(rwDone()[c.uid]||0)).sort((a,b)=>((b.summary.xpHit||{}).ts||0)-((a.summary.xpHit||{}).ts||0));
   let h='<div class="card"><h3>'+esc(_('جوايز XP'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('كل 1000 نقطة جايزة صغيرة، وكل 4000 جايزة كبيرة. اكتب نص الجايزة وهو اللي هيظهر للعميل.'))+'</div>'
-   +'<label class="f" for="rw_s">🎁 '+esc(_('الجايزة الصغيرة (كل 1000)'))+'</label><input id="rw_s" maxlength="120" placeholder="'+esc(_('مثال: مكالمة 10 دقايق معايا'))+'" value="'+esc(rw[0])+'">'
-   +'<label class="f" for="rw_b" style="margin-top:8px">🏆 '+esc(_('الجايزة الكبيرة (كل 4000)'))+'</label><input id="rw_b" maxlength="120" placeholder="'+esc(_('مثال: أسبوع اشتراك مجاني'))+'" value="'+esc(rw[1])+'">'
+   +'<label class="f" for="rw_s">🎁 '+esc(_('الجايزة الصغيرة (كل 1000)'))+'</label><input id="rw_s" maxlength="120" placeholder="'+esc(_('مثال: مكالمة 10 دقايق معايا'))+'" value="'+esc(rw[0])+'">'+rwChips(0,rw[0])
+   +'<label class="f" for="rw_b" style="margin-top:8px">🏆 '+esc(_('الجايزة الكبيرة (كل 4000)'))+'</label><input id="rw_b" maxlength="120" placeholder="'+esc(_('مثال: أسبوع اشتراك مجاني'))+'" value="'+esc(rw[1])+'">'+rwChips(1,rw[1])
    +'<button class="btn block" data-act="rwsave" style="margin-top:10px">'+esc(_('احفظ الجوايز'))+'</button>';
   h+='<h4 style="margin:14px 0 6px">'+esc(_('وصلوا لجايزة'))+'</h4>';
   if(!pend.length)h+='<div class="muted">'+esc(_('مفيش حد مستني جايزة دلوقتي.'))+'</div>';
