@@ -1764,7 +1764,7 @@ const sumDay=(M,k)=>(M[k]||[]).reduce((a,m)=>({k:a.k+m.k,p:a.p+m.p}),{k:0,p:0});
 function renderCoachApp(){
   {const g=gate();if(g){renderGate(g);return}}
   const t=U.cc.tab;
-  const h=t==='clients'?(U.cc.sel?(U.cc.edit?vPlanEditor():vClientDetail()):vClients()):(t==='code'?vMyCode():(t==='ai'?vAi():(t==='admin'&&isAdminUser()?vAdmin():(t==='tools'?vTools():vCoachAcct()))));
+  const h=t==='clients'?(U.cc.sel?(U.cc.edit?vPlanEditor():vClientDetail()):vClients()):(t==='code'?vMyCode():(t==='ai'?vAi():(t==='admin'&&isAdminUser()?vAdmin():(t==='tools'?vCoachTools():vCoachAcct()))));
   $('#main').innerHTML=h;
   const nav=$('#nav');const CT=[['clients',_('العملاء'),'coach'],['code',_('كودي'),'key'],['ai',_('المساعد'),'ai'],['tools',_('أدواتي'),'tools']].concat(isAdminUser()?[['admin',_('المدربين'),'coaches']]:[]).concat([['acct',_('حسابي'),'acct']]);nav.style.gridTemplateColumns='repeat('+CT.length+',1fr)';
   nav.innerHTML=CT.map(x=>'<button class="'+(t===x[0]?'on':'')+'" data-act="ctab" data-v="'+x[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[x[2]]+'</svg>'+x[1]+'</button>').join('');
@@ -2956,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='80';
+const APP_BUILD='81';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5893,8 +5893,9 @@ function ctAud(){
   if(CTD.aud==='idle')return L.filter(c=>{const d=ctIdle(c);return d===null||d>=CTD.idle});
   if(CTD.aud==='pick')return L.filter(c=>CTD.pick[c.uid]);
   return L}
-function vTools(){
-  ctLoad();const msgs=ctMsgs(),L=(C.clients||[]).filter(c=>!c.blocked);
+function vCoachTools(){
+  ctLoad();if(C.tpls===undefined&&C.user){C.tpls=null;Promise.resolve(CLOUD.getTpls?CLOUD.getTpls(C.user.uid):[]).then(l=>{C.tpls=l||[];if(isCoach()&&U.cc.tab==='tools')renderCoachApp()}).catch(()=>{C.tpls=[]})}
+  const msgs=ctMsgs(),L=(C.clients||[]).filter(c=>!c.blocked);
   const idle=L.filter(c=>{const d=ctIdle(c);return d===null||d>=CTD.idle}).sort((a,b)=>(ctIdle(b)===null?999:ctIdle(b))-(ctIdle(a)===null?999:ctIdle(a)));
   const opt=(list,sel)=>list.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.t)+'</option>').join('');
   let h='<h2>'+esc(_('أدواتي'))+'</h2>';
@@ -5920,13 +5921,22 @@ function vTools(){
   h+='<div class="card"><h3>'+esc(_('قوالب الخطط'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('احفظ خطة أي عميل كقالب من صفحة العميل، وطبّقها على عملاء تانيين. تقدر تعدّل الاسم هنا.'))+'</div>';
   if(!CTD.tpl.length)h+='<div class="muted">'+esc(_('لسه معندكش قوالب.'))+'</div>';
   CTD.tpl.forEach((t,i)=>{const p=t.plan||{};h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="tn" data-i="'+i+'" aria-label="'+esc(_('اسم القالب'))+'" maxlength="50" value="'+esc(t.name)+'"><button class="x" data-act="cttpldel" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><div class="muted" style="font-size:12px;margin-top:4px">'+((p.meals||[]).length)+esc(_(' صنف أكل'))+' · '+(((p.program||{}).days||[]).length)+esc(_(' أيام تمرين'))+'</div></div>'});
+  h+='</div>';
+  // 5) قوالب البرامج والأكل المحفوظة من محرر الخطة
+  const PT=C.tpls||[];
+  h+='<div class="card"><h3>'+esc(_('قوالب البرامج والأكل'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('بتتحفظ من محرر الخطة داخل صفحة العميل. هنا تقدر تعدّل الاسم أو تمسح.'))+'</div>';
+  if(C.tpls===null)h+='<div class="muted">…</div>';
+  else if(!PT.length)h+='<div class="muted">'+esc(_('لسه معندكش قوالب.'))+'</div>';
+  PT.forEach(t=>{h+='<div class="pmeal"><div class="row" style="gap:8px;align-items:center"><span>'+(t.diet?'🍽':'🏋️')+'</span><input data-ct="pn" data-id="'+esc(t.id)+'" aria-label="'+esc(_('اسم القالب'))+'" maxlength="40" value="'+esc(t.name)+'"><button class="x" data-act="ctptdel" data-id="'+esc(t.id)+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div></div>'});
   return h+'</div>'}
+let ctPT=0;
 document.addEventListener('input',e=>{
   const t=e.target,k=t&&t.dataset&&t.dataset.ct;if(!k)return;const i=+t.dataset.i;
   if(k==='idle'){const n=parseInt(t.value,10);if(n>=1&&n<=60){CTD.idle=n;ctSave()}}
   else if(k==='mt'&&CTD.msgs&&CTD.msgs[i]){CTD.msgs[i].t=t.value;ctSave()}
   else if(k==='mx'&&CTD.msgs&&CTD.msgs[i]){CTD.msgs[i].x=t.value;ctSave()}
   else if(k==='tn'&&CTD.tpl[i]){CTD.tpl[i].name=t.value;ctSave()}
+  else if(k==='pn'){const x=(C.tpls||[]).find(y=>y.id===t.dataset.id);if(x){x.name=t.value.slice(0,40);clearTimeout(ctPT);ctPT=setTimeout(()=>{CLOUD.setTpls(C.user.uid,C.tpls).catch(()=>toast(_('تعذر الحفظ، جرّب تاني')))},900)}}
   else if(k==='free'){CTD.free=t.value;CTD.conf=0}});
 document.addEventListener('change',e=>{
   const t=e.target,k=t&&t.dataset&&t.dataset.ct;if(!k)return;
@@ -5934,6 +5944,7 @@ document.addEventListener('change',e=>{
   else if(k==='aud'){CTD.aud=t.value;CTD.conf=0;renderCoachApp()}
   else if(k==='btpl'){CTD.btpl=t.value;const m=ctMsgs().find(x=>x.id===t.value);if(m){CTD.free=m.x}CTD.conf=0;renderCoachApp()}
   else if(k==='pk'){CTD.pick[t.dataset.id]=t.checked;CTD.conf=0;const b=document.querySelector('[data-act="ctsend"]');if(b)renderCoachApp()}});
+FX.ctptdel=async function(d){const L=(C.tpls||[]).filter(t=>t.id!==d.id);try{await CLOUD.setTpls(C.user.uid,L);C.tpls=L;renderCoachApp()}catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
 FX.ctaddmsg=function(){ctMsgs().push({id:uid(),t:_('رسالة جديدة'),x:''});ctSave();renderCoachApp()};
 FX.ctdelmsg=function(d){ctMsgs().splice(+d.i,1);ctSave();renderCoachApp()};
 FX.cttpldel=function(d){CTD.tpl.splice(+d.i,1);ctSave();renderCoachApp()};

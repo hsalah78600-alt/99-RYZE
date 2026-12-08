@@ -1752,6 +1752,8 @@ window.EN={
 "اكتب أو اختار رسالة": "Type or pick a message",
 "مفيش عملاء في الاختيار ده": "No clients in this selection",
 "فشل ": "Failed ",
+"قوالب البرامج والأكل": "Program & diet templates",
+"بتتحفظ من محرر الخطة داخل صفحة العميل. هنا تقدر تعدّل الاسم أو تمسح.": "Saved from the plan editor on a client's page. Rename or delete them here.",
 "الاستمرار أهم من الكمال.": "Consistency beats perfection.",
 "كل تمرين بتخلصه خطوة قدام.": "Every workout you finish is a step forward.",
 "مش لازم يكون يوم مثالي، المهم يكون يوم متسجل.": "It doesn't have to be a perfect day, just a logged one.",
