@@ -2956,7 +2956,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='85';
+const APP_BUILD='86';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -6110,60 +6110,9 @@ FX.rwmsg=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)r
 FX.rwtalk=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;U.cc.tab='clients';await openClient(d.id);const el=document.getElementById('cmsg');if(el){el.value=rwMsgFor(c);try{el.scrollIntoView({block:'center'});el.focus()}catch(e){}}};
 FX.rwdone=function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;rwDone()[d.id]=rwEarned(c);ctSave();renderCoachApp()};
 
-/* ===== فحص الإشعارات: بيوري كل خطوة + اشتراك من جديد + إشعار تجريبي حقيقي ===== */
+/* ===== تسجيل الإشعارات المضمون (من غير أي كارت ظاهر) ===== */
 const pdReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_r,rej)=>setTimeout(()=>rej(new Error(_('الـ service worker مش شغال. حدّث الصفحة وجرّب تاني'))),4000))]);
 const pdErr=e=>String((e&&e.message)||e||'').slice(0,140);
-async function pdRun(){
-  const R=[],add=(ok,t)=>R.push([ok,t]);
-  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const standalone=!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  add(!!(PUSHCFG.url&&PUSHCFG.key),PUSHCFG.url&&PUSHCFG.key?_('إعدادات الإشعارات موجودة في التطبيق'):_('إعدادات الإشعارات ناقصة (ملف push-config.js)'));
-  if(ios)add(standalone,standalone?_('التطبيق مثبّت على الشاشة الرئيسية'):_('على الآيفون لازم تفتح التطبيق من الأيقونة على الشاشة الرئيسية، مش من سفاري'));
-  add('serviceWorker' in navigator&&'PushManager' in window,('serviceWorker' in navigator&&'PushManager' in window)?_('الجهاز بيدعم الإشعارات'):_('الجهاز أو المتصفح مبيدعمش الإشعارات'));
-  const perm=window.Notification?Notification.permission:'denied';
-  add(perm==='granted',perm==='granted'?_('إذن الإشعارات متفعّل'):_('إذن الإشعارات مش متفعّل (من إعدادات الجهاز)'));
-  let sub=null;
-  try{const reg=await pdReady();sub=await reg.pushManager.getSubscription();add(!!sub,sub?_('الجهاز مشترك في الإشعارات'):_('الجهاز مش مشترك. دوس «اشترك من جديد»'))}catch(e){add(false,_('خطأ في الاشتراك: ')+pdErr(e))}
-  try{const L=await CLOUD._pushList(C.user.uid);const has=!!(sub&&L.some(x=>x.endpoint===sub.endpoint));add(has,has?_('الاشتراك محفوظ على السيرفر'):(L.length?_('الاشتراك على السيرفر لجهاز تاني. دوس «اشترك من جديد»'):_('مفيش اشتراك محفوظ على السيرفر. دوس «اشترك من جديد»')))}catch(e){add(false,_('تعذر فحص السيرفر: ')+pdErr(e))}
-  const rem=C.profile&&Array.isArray(C.profile.rem)?C.profile.rem:[];
-  add(rem.length>0,rem.length?_('التذكيرات محفوظة على السيرفر (')+rem.length+')':_('مفيش تذكيرات محفوظة. اختار وقت ودوس «حفظ التذكيرات»'));
-  return R;
-}
-FX.pdiag=async function(){U.pd={busy:1};render();try{U.pd={res:await pdRun()}}catch(e){U.pd={res:[[false,pdErr(e)]]}}render()};
-FX.presub=async function(){
-  U.pd={busy:1};render();const R=[];
-  try{
-    if(!pushOn())throw new Error(_('الإشعارات مش مفعّلة في التطبيق'));
-    if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')throw new Error(_('الإذن اترفض'))}
-    const reg=await pdReady();const old=await reg.pushManager.getSubscription();if(old){try{await old.unsubscribe()}catch(e){}}
-    try{localStorage.removeItem('hassanfit.pushreg')}catch(e){}
-    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(PUSHCFG.key)});
-    const j=sub.toJSON();await CLOUD.addPushSub(C.user.uid,{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
-    try{localStorage.setItem('hassanfit.pushreg',C.user.uid+'|'+j.endpoint)}catch(e){}
-    R.push([true,_('اتسجّل الاشتراك على السيرفر ✓')]);
-  }catch(e){R.push([false,_('فشل الاشتراك: ')+pdErr(e)])}
-  U.pd={res:R};render();
-};
-FX.ptest=async function(){
-  U.pd={busy:1};render();const R=[];
-  try{
-    const t=await CLOUD.idToken();if(!t)throw new Error(_('مش مسجّل دخول'));
-    const r=await fetch(PUSHCFG.url.replace(/\/$/,'')+'/notify',{method:'POST',headers:{Authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({to:C.user.uid,title:'99 RYZE',body:_('إشعار تجريبي ✓'),tag:'test'})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok)R.push([false,_('السيرفر رفض الطلب (')+r.status+')'+(j.error?' '+j.error:'')]);
-    else if(j.sent>0)R.push([true,_('السيرفر بعت الإشعار. لو مظهرش على الجهاز كمان دقيقة، المشكلة في الجهاز نفسه.')]);
-    else R.push([false,_('السيرفر مالقاش اشتراك ليك. دوس «اشترك من جديد»')+(j.reason?' ('+j.reason+')':'')]);
-  }catch(e){R.push([false,_('تعذر الوصول للسيرفر: ')+pdErr(e)])}
-  U.pd={res:R};render();
-};
-function pdCard(){
-  if(isCoach()||!C.user||!C.profile||!(isAdminUser()||location.hash==='#pushdiag'))return '';
-  const pd=U.pd;let h='<div class="card" id="pdcard"><h3>🔔 '+esc(_('فحص الإشعارات'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('لو التذكيرات مش بتوصلك، دوس «افحص» وهيقولك المشكلة فين.'))+'</div>';
-  if(pd&&pd.busy)h+='<div class="muted">…</div>';
-  else if(pd&&pd.res)h+=pd.res.map(r=>'<div style="margin:6px 0">'+(r[0]?'✅ ':'❌ ')+esc(r[1])+'</div>').join('');
-  return h+'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-act="pdiag">'+esc(_('افحص'))+'</button><button class="btn alt sm" data-act="presub">'+esc(_('اشترك من جديد'))+'</button><button class="btn line sm" data-act="ptest">'+esc(_('ابعتلي إشعار تجريبي'))+'</button></div></div>'}
-{const s1=vSet;vSet=function(){return s1.apply(this,arguments)+pdCard()}}
-
 /* تسجيل الجهاز بشكل مضمون: الإذن موجود + الاشتراك موجود على الجهاز والسيرفر */
 let peAt=0,peBusy=null;
 async function pushEnsure(force){
