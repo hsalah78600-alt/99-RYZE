@@ -1705,9 +1705,10 @@ async function doAuth(){
     if(!phOk(ph)){U.authErr=_('اكتب رقم تليفونك صح');render();return}
     U.pending={role:U.signRole,name,phone:ph,sex:sx};U.joinAfter=U.signRole==='client'?String(U.aCode||(($('#a_code')||{}).value)||'').trim().toUpperCase().slice(0,12):'';if(U.pAv)U.pending.avatar=U.pAv;S.profile.name=name;(S.profile.tch=S.profile.tch||{}).name=1;saveLocal();
   }
+  if(!up){const w=lkWait(email);if(w>0){U.authErr=_('محاولات كتير غلط. جرّب بعد {n} دقيقة').replace('{n}',Math.ceil(w/60000));render();return}}
   U.authBusy=true;U.authErr='';render();
-  try{if(up)await CLOUD.signUp(email,pw);else await CLOUD.signIn(email,pw)}
-  catch(e){U.authErr=AUTHERR[e&&e.code]||_('حصلت مشكلة، جرّب تاني');U.pending=null;U.joinAfter=''}
+  try{if(up)await CLOUD.signUp(email,pw);else{await CLOUD.signIn(email,pw);lkClear(email)}}
+  catch(e){U.authErr=AUTHERR[e&&e.code]||_('حصلت مشكلة، جرّب تاني');U.pending=null;U.joinAfter='';if(!up){if(e&&/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e.code||''))lkFail(email);const w=lkWait(email);if(w>0)U.authErr=_('محاولات كتير غلط. جرّب بعد {n} دقيقة').replace('{n}',Math.ceil(w/60000))}}
   U.authBusy=false;render();
 }
 async function resetPw(){
@@ -2956,7 +2957,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='86';
+const APP_BUILD='87';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5907,6 +5908,7 @@ function vCoachTools(){
      +'<div class="row" style="gap:6px"><select id="ctm_'+esc(c.uid)+'" aria-label="'+esc(_('رسالة جاهزة'))+'" style="max-width:130px">'+opt(msgs,'')+'</select><button class="btn sm" data-act="ctsendone" data-id="'+esc(c.uid)+'">'+esc(_('ابعت'))+'</button><button class="btn alt sm" data-act="ctopen" data-id="'+esc(c.uid)+'">'+esc(_('افتح'))+'</button></div></div></div>'});
   h+='</div>';
   h+=rwCoachHtml();
+  h+=wrHtml();
   // 2) رسايل جاهزة
   h+='<div class="card"><h3>'+esc(_('رسايل جاهزة'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('عدّل أي رسالة زي ما تحب. اكتب {name} وهيتبدّل باسم العميل.'))+'</div>';
   msgs.forEach((m,i)=>{h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="mt" data-i="'+i+'" aria-label="'+esc(_('عنوان الرسالة'))+'" maxlength="40" value="'+esc(m.t)+'"><button class="x" data-act="ctdelmsg" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><textarea data-ct="mx" data-i="'+i+'" aria-label="'+esc(_('نص الرسالة'))+'" maxlength="600" style="margin-top:6px">'+esc(m.x)+'</textarea></div>'});
@@ -5929,7 +5931,7 @@ function vCoachTools(){
   if(C.tpls===null)h+='<div class="muted">…</div>';
   else if(!PT.length)h+='<div class="muted">'+esc(_('لسه معندكش قوالب.'))+'</div>';
   PT.forEach(t=>{h+='<div class="pmeal"><div class="row" style="gap:8px;align-items:center"><span>'+(t.diet?'🍽':'🏋️')+'</span><input data-ct="pn" data-id="'+esc(t.id)+'" aria-label="'+esc(_('اسم القالب'))+'" maxlength="40" value="'+esc(t.name)+'"><button class="x" data-act="ctptdel" data-id="'+esc(t.id)+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div></div>'});
-  return h+'</div>'}
+  return h+'</div>'+bkHtml()}
 let ctPT=0;
 document.addEventListener('input',e=>{
   const t=e.target,k=t&&t.dataset&&t.dataset.ct;if(!k)return;const i=+t.dataset.i;
@@ -5986,6 +5988,44 @@ FX.ctplapply=function(){
   if(keepNum){pl.targets=mine.targets||{};if(mine.restTargets)pl.restTargets=mine.restTargets;else delete pl.restTargets}
   pl.targets=pl.targets||{};pl.trainDays=pl.trainDays||[];pl.meals=pl.meals||[];pl.program=pl.program||null;pl.note=pl.note||'';pl.weekGoal=pl.weekGoal||'';
   U.cc.edit=pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);toast(_('اتحمّل القالب. راجعه وبعدين دوس حفظ الخطة'))};
+
+/* ===== تقرير الأسبوع + نسخة احتياطية لأدواتك (للمدرب) ===== */
+function wrOf(c){
+  const s=c.summary||{},ws=dkey(weekStart(new Date())),fresh=!!(s.ts&&dkey(new Date(s.ts))>=ws),n=fresh?(+s.weekN||0):0,goal=+s.weekGoal||4,idle=ctIdle(c);
+  let st='low';if(idle===null||idle>=CTD.idle)st='out';else if(n>=goal)st='ok';else if(n>=Math.ceil(goal/2))st='mid';
+  return{c,n,goal,idle,st,streak:+s.streak||0,kcal:+s.kcalAvg||0}}
+const WR_ICON={ok:'✅',mid:'🟡',low:'🔴',out:'⚫'};
+const WR_ORD={out:0,low:1,mid:2,ok:3};
+function wrList(){return (C.clients||[]).filter(c=>!c.blocked).map(wrOf).sort((a,b)=>WR_ORD[a.st]-WR_ORD[b.st]||(b.idle||999)-(a.idle||999))}
+function wrText(L){
+  const cnt=k=>L.filter(x=>x.st===k).length;
+  let t=_('تقرير الأسبوع')+' · '+fmtD(dkey())+'\n'+WR_ICON.ok+' '+_('ملتزم')+': '+cnt('ok')+'  '+WR_ICON.mid+' '+_('نص الطريق')+': '+cnt('mid')+'  '+WR_ICON.low+' '+_('متأخر')+': '+cnt('low')+'  '+WR_ICON.out+' '+_('منقطع')+': '+cnt('out')+'\n';
+  L.forEach(x=>{t+='\n'+WR_ICON[x.st]+' '+(x.c.name||_('عميل'))+' — '+x.n+'/'+x.goal+(x.idle===null?'':' · '+_('آخر نشاط من {n} يوم').replace('{n}',x.idle))});
+  return t}
+function wrHtml(){
+  const L=wrList(),cnt=k=>L.filter(x=>x.st===k).length;
+  let h='<div class="card"><h3>'+esc(_('تقرير الأسبوع'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('عدد تمارين كل عميل هذا الأسبوع مقابل هدفه. بيتحدّث لما العميل يفتح التطبيق.'))+'</div>'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="chip on" style="pointer-events:none">'+WR_ICON.ok+' '+esc(_('ملتزم'))+' '+cnt('ok')+'</span><span class="chip on" style="pointer-events:none">'+WR_ICON.mid+' '+esc(_('نص الطريق'))+' '+cnt('mid')+'</span><span class="chip on" style="pointer-events:none">'+WR_ICON.low+' '+esc(_('متأخر'))+' '+cnt('low')+'</span><span class="chip on" style="pointer-events:none">'+WR_ICON.out+' '+esc(_('منقطع'))+' '+cnt('out')+'</span></div>';
+  if(!L.length)h+='<div class="muted">'+esc(_('مفيش عملاء لسه.'))+'</div>';
+  L.slice(0,60).forEach(x=>{h+='<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line,#2a2a2a);gap:8px"><span style="min-width:0">'+WR_ICON[x.st]+' '+esc(x.c.name||_('عميل'))+'</span><span class="muted" style="font-size:12px;white-space:nowrap">'+x.n+'/'+x.goal+(x.streak?' · 🔥'+x.streak:'')+(x.kcal?' · '+x.kcal+' kcal':'')+'</span></div>'});
+  return h+'<button class="btn alt block" data-act="wrcopy" style="margin-top:10px">'+esc(_('انسخ الملخص'))+'</button></div>'}
+FX.wrcopy=function(){const t=wrText(wrList());
+  const ok=()=>toast(_('اتنسخ ✓')),fb=()=>{try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){toast(_('تعذر النسخ'))}};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
+/* نسخة احتياطية لأدواتك */
+function bkHtml(){return '<div class="card"><h3>'+esc(_('نسخة احتياطية لأدواتي'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('بتحفظ الرسايل الجاهزة وقوالب الخطط والبرامج ونصوص الجوايز وإعداداتك. احتفظ بيها في مكان آمن.'))+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="ctbkdl">'+esc(_('نزّل النسخة'))+'</button><label class="btn alt sm" style="cursor:pointer;margin:0">'+esc(_('استرجع من ملف'))+'<input type="file" accept=".json,application/json" data-ct="bkf" style="display:none"></label></div></div>'}
+FX.ctbkdl=function(){
+  ctLoad();const o={app:'99ryze',v:1,date:dkey(),ctools:{tpl:CTD.tpl,msgs:CTD.msgs,idle:CTD.idle,rwDone:CTD.rwDone},rwL:rwTexts(),programTpls:C.tpls||[]};
+  download('99ryze-coach-backup-'+dkey()+'.json',JSON.stringify(o,null,1))};
+async function ctRestore(file){
+  try{
+    if(!file||file.size>2e6)throw 0;const o=JSON.parse(await file.text());if(!o||o.app!=='99ryze'||!o.ctools)throw 0;
+    ctApply(Object.assign({},o.ctools,{updated:Date.now()}));if(o.ctools.rwDone&&typeof o.ctools.rwDone==='object')CTD.rwDone=o.ctools.rwDone;ctSave();
+    if(Array.isArray(o.rwL)&&C.user){try{await CLOUD.setProfile(C.user.uid,{rwL:o.rwL.slice(0,2).map(x=>String(x||'').slice(0,120))});C.profile=Object.assign(C.profile||{},{rwL:o.rwL})}catch(e){}}
+    if(Array.isArray(o.programTpls)&&o.programTpls.length&&C.user){try{const m=new Map((C.tpls||[]).map(t=>[t.id,t]));o.programTpls.forEach(t=>{if(t&&t.id&&t.name)m.set(t.id,t)});const L=[...m.values()].slice(0,100);await CLOUD.setTpls(C.user.uid,L);C.tpls=L}catch(e){}}
+    toast(_('اتسترجعت النسخة ✓'));renderCoachApp();
+  }catch(e){toast(_('الملف مش نسخة صالحة'))}}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ct==='bkf'){ctRestore(t.files&&t.files[0]);t.value=''}});
 
 /* ===== تحفيز العميل: تحديات الأسبوع + مستوى/XP + تقرير الأسبوع اللي فات + جملة اليوم ===== */
 const MV_Q=[_('الاستمرار أهم من الكمال.'),_('كل تمرين بتخلصه خطوة قدام.'),_('مش لازم يكون يوم مثالي، المهم يكون يوم متسجل.'),_('جسمك بيتغير بالعادة مش بالحماس.'),_('النهاردة أسهل من بكرة. ابدأ.'),_('وجبة واحدة صح بتفرق.'),_('اشرب مياه، اتحرك، سجّل. الباقي بييجي.'),_('اللي بتعمله كل يوم أهم من اللي بتعمله أحياناً.'),_('تعبك النهاردة هو فرق شكلك بعد شهرين.'),_('متقارنش نفسك بغيرك، قارن نفسك بنفسك الأسبوع اللي فات.'),_('لو مش قادر على التمرين كله، اعمل نصه. صفر هو العدو.'),_('النوم الكويس جزء من الخطة.'),_('البروتين النهاردة = عضلات بكرة.'),_('اتعب دلوقتي وارتاح بنتيجتك.'),_('أسبوع تاني من الالتزام، فخور بيك.')];
@@ -6134,6 +6174,14 @@ async function pushEnsure(force){
   return peBusy;
 }
 pushRegister=function(){return pushEnsure(false)};
+
+/* قفل مؤقت بعد 5 محاولات دخول غلط (على نفس الجهاز) */
+const LK_MAX=5,LK_MS=5*60000;
+function lkKey(e){return 'lk.'+String(e||'').trim().toLowerCase().slice(0,80)}
+function lkGet(e){try{return JSON.parse(localStorage.getItem(lkKey(e)))||{n:0,t:0}}catch(x){return{n:0,t:0}}}
+function lkWait(e){const o=lkGet(e);if(o.n>=LK_MAX){const w=o.t+LK_MS-Date.now();if(w>0)return w;lkClear(e)}return 0}
+function lkFail(e){const o=lkGet(e);o.n=(o.n||0)+1;o.t=Date.now();try{localStorage.setItem(lkKey(e),JSON.stringify(o))}catch(x){}}
+function lkClear(e){try{localStorage.removeItem(lkKey(e))}catch(x){}}
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});

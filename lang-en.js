@@ -1755,6 +1755,20 @@ window.EN={
 "قوالب البرامج والأكل": "Program & diet templates",
 "بتتحفظ من محرر الخطة داخل صفحة العميل. هنا تقدر تعدّل الاسم أو تمسح.": "Saved from the plan editor on a client's page. Rename or delete them here.",
 "من {n} يوم": "For {n} days",
+"ملتزم": "On track",
+"نص الطريق": "Halfway",
+"متأخر": "Behind",
+"منقطع": "Inactive",
+"عدد تمارين كل عميل هذا الأسبوع مقابل هدفه. بيتحدّث لما العميل يفتح التطبيق.": "Each client's workouts this week vs their goal. Updates when the client opens the app.",
+"مفيش عملاء لسه.": "No clients yet.",
+"انسخ الملخص": "Copy summary",
+"آخر نشاط من {n} يوم": "Last active {n} days ago",
+"نسخة احتياطية لأدواتي": "Backup of my tools",
+"بتحفظ الرسايل الجاهزة وقوالب الخطط والبرامج ونصوص الجوايز وإعداداتك. احتفظ بيها في مكان آمن.": "Saves your saved messages, plan and program templates, reward texts and settings. Keep it somewhere safe.",
+"نزّل النسخة": "Download backup",
+"استرجع من ملف": "Restore from file",
+"اتسترجعت النسخة ✓": "Backup restored ✓",
+"الملف مش نسخة صالحة": "That file isn't a valid backup",
 "الاستمرار أهم من الكمال.": "Consistency beats perfection.",
 "كل تمرين بتخلصه خطوة قدام.": "Every workout you finish is a step forward.",
 "مش لازم يكون يوم مثالي، المهم يكون يوم متسجل.": "It doesn't have to be a perfect day, just a logged one.",
@@ -1840,5 +1854,6 @@ window.EN={
 "أو": "or",
 "اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني": "Permission is on but the device couldn't be registered. Refresh and try again",
 "افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل": "Open the app from its home-screen icon so notifications can work",
-"الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again"
+"الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again",
+"محاولات كتير غلط. جرّب بعد {n} دقيقة": "Too many wrong attempts. Try again in {n} min"
 };
