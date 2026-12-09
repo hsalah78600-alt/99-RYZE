@@ -1,0 +1,7 @@
+# 99 RYZE
+
+> 99 RYZE is a fitness coaching app (PWA) that connects a coach with their clients: workout programs, nutrition plans and food logging, progress tracking (weight, body measurements, photos, InBody), habits, weekly check-ins and in-app messaging. Available in Arabic (Egyptian) and English.
+
+## Pages
+- [App](https://99ryze.pages.dev/): the installable web app (sign in as a client or a coach).
+- [Privacy Policy & Terms](https://99ryze.pages.dev/privacy.html): how data is handled.

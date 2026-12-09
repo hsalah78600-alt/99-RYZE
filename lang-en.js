@@ -1860,5 +1860,6 @@ window.EN={
 "ارفع صورة ورقة InBody بتاعتك. مدربك بس هو اللي بيشوفها.": "Upload a photo of your InBody sheet. Only your coach can see it.",
 "العميل لسه ما أضافش صور InBody.": "The client hasn't added InBody photos yet.",
 "لسه مفيش صور InBody.": "No InBody photos yet.",
-"وصلت للحد الأقصى. امسح صور قديمة الأول": "Limit reached. Delete old photos first"
+"وصلت للحد الأقصى. امسح صور قديمة الأول": "Limit reached. Delete old photos first",
+"ابحث وأضف أكل": "Search & add food"
 };
