@@ -2957,7 +2957,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='88';
+const APP_BUILD='89';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4267,29 +4267,37 @@ function perfCard(){
 /* ===== حسابي: كروت قابلة للطي علشان الصفحة متبقاش طويلة ===== */
 (function(){
   const st=document.createElement('style');
-  st.textContent='.card.fold>h3.fh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0;-webkit-tap-highlight-color:transparent}.card.fold>h3.fh::after{content:"▾";font-size:15px;opacity:.6;transition:transform .2s}.card.fold:not(.open)>*:not(h3.fh){display:none!important}.card.fold.open>h3.fh{margin-bottom:10px}.card.fold.open>h3.fh::after{transform:rotate(180deg)}';
+  st.textContent='.card.fold>.fh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0;-webkit-tap-highlight-color:transparent}.card.fold>.fh::after{content:"▾";font-size:15px;opacity:.6;transition:transform .2s}.card.fold:not(.open)>*:not(.fh){display:none!important}.card.fold.open>.fh{margin-bottom:10px}.card.fold.open>.fh::after{transform:rotate(180deg)}';
   document.head.appendChild(st);
 })();
 U.accOpen=U.accOpen||{};
+U.foldSet=U.foldSet||{};
 function foldUi(){
   if(window.__noFold)return;
   const m=document.getElementById('main');if(!m)return;
-  const h=m.querySelector(':scope > h2');if(!h||[_('حسابي'),_('أدواتي'),_('تقدمك')].indexOf(h.textContent.trim())<0)return;
+  const h=m.querySelector(':scope > h2'),ht=h?h.textContent.trim():'';
+  const all=[_('حسابي'),_('أدواتي'),_('تقدمك')].indexOf(ht)>=0;
+  /* باقي الصفحات: بنطوي بس الكروت الطويلة (الأكل، المزيد، صفحة العميل عند المدرب...) ومنطويش الرئيسية ولا التمرين الشغّال */
+  if(!all&&(m.querySelector('.greet,.dgrid')||m.querySelector('#chatbox,.chat')))return;
+  const act=!!(typeof S!=='undefined'&&S&&S.active);let first=true;
   m.querySelectorAll(':scope > .card').forEach(c=>{
     if(c.classList.contains('fold'))return;
-    const t=c.querySelector(':scope > h3');if(!t)return;
-    const k=t.textContent.trim();
-    c.classList.add('fold');t.classList.add('fh');t.setAttribute('role','button');t.tabIndex=0;
+    const h3=c.querySelector('h3');if(!h3)return;
+    let t=h3;while(t.parentNode&&t.parentNode!==c)t=t.parentNode;if(t.parentNode!==c)return;
+    const k=h3.textContent.trim();if(!k)return;
+    if(act){if(!c.querySelector('[data-act="addset"]'))return;if(first&&U.accOpen[k]===undefined)U.accOpen[k]=true;first=false}
+    else if(!all&&!U.foldSet[k]){if(c.getBoundingClientRect().height<150&&c.querySelectorAll('*').length<40)return;U.foldSet[k]=1}
+    c.classList.add('fold');t.classList.add('fh');t.dataset.fk=k;t.setAttribute('role','button');t.tabIndex=0;
     if(U.accOpen[k])c.classList.add('open');
     t.setAttribute('aria-expanded',c.classList.contains('open')?'true':'false');
   });
 }
 function foldTog(t){
   const c=t.parentNode;c.classList.toggle('open');
-  const o=c.classList.contains('open');U.accOpen[t.textContent.trim()]=o;t.setAttribute('aria-expanded',o?'true':'false');
+  const o=c.classList.contains('open');U.accOpen[t.dataset.fk||t.textContent.trim()]=o;t.setAttribute('aria-expanded',o?'true':'false');
 }
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('h3.fh');if(t)foldTog(t)});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('h3.fh')){e.preventDefault();foldTog(e.target)}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.fh');if(!t)return;const x=e.target.closest('button,a,label,input,select,textarea');if(x&&t.contains(x)&&x!==t)return;foldTog(t)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.fh')){e.preventDefault();foldTog(e.target)}});
 {const r0=render;render=function(){const x=r0.apply(this,arguments);try{foldUi()}catch(e){}return x};
  const a0=renderCoachApp;renderCoachApp=function(){const x=a0.apply(this,arguments);try{foldUi()}catch(e){}return x}}
 {let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{foldUi()}catch(e){}},60)}).observe(document.body,{childList:true,subtree:true})}
