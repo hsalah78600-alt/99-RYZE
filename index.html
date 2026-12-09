@@ -2966,7 +2966,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='90';
+const APP_BUILD='91';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5927,7 +5927,7 @@ function vCoachTools(){
      +'<div class="row" style="gap:6px"><select id="ctm_'+esc(c.uid)+'" aria-label="'+esc(_('رسالة جاهزة'))+'" style="max-width:130px">'+opt(msgs,'')+'</select><button class="btn sm" data-act="ctsendone" data-id="'+esc(c.uid)+'">'+esc(_('ابعت'))+'</button><button class="btn alt sm" data-act="ctopen" data-id="'+esc(c.uid)+'">'+esc(_('افتح'))+'</button></div></div></div>'});
   h+='</div>';
   h+=rwCoachHtml();
-  h+=wrHtml();
+  h+=wrHtml();h+=usCoachHtml();
   // 2) رسايل جاهزة
   h+='<div class="card"><h3>'+esc(_('رسايل جاهزة'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('عدّل أي رسالة زي ما تحب. اكتب {name} وهيتبدّل باسم العميل.'))+'</div>';
   msgs.forEach((m,i)=>{h+='<div class="pmeal"><div class="row" style="gap:8px"><input data-ct="mt" data-i="'+i+'" aria-label="'+esc(_('عنوان الرسالة'))+'" maxlength="40" value="'+esc(m.t)+'"><button class="x" data-act="ctdelmsg" data-i="'+i+'" aria-label="'+esc(_('مسح'))+'">🗑</button></div><textarea data-ct="mx" data-i="'+i+'" aria-label="'+esc(_('نص الرسالة'))+'" maxlength="600" style="margin-top:6px">'+esc(m.x)+'</textarea></div>'});
@@ -6240,6 +6240,128 @@ document.addEventListener('change',async function(ev){
 FX.ibdel=async function(d){
   if(!confirm(_('تمسح الصورة دي؟')))return;
   try{await CLOUD.delPhoto(C.user.uid,d.id);U.ib=(U.ib||[]).filter(p=>p.id!==d.id);render()}catch(e){toast(_('تعذر المسح'))}};
+
+/* ===== قياس الاستخدام (مدرب/أدمن) + التقرير الشهري (عميل/مدرب) ===== */
+const usDayInt=d=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+const usToday=()=>usDayInt(new Date());
+/* --- تسجيل أيام فتح التطبيق عند العميل (محلي + بيتبعت في الملخص) --- */
+function usOpsLocal(){try{const a=JSON.parse(localStorage.getItem('ryze.opens')||'[]');return Array.isArray(a)?a.map(Number).filter(n=>n>0):[]}catch(e){return[]}}
+let usDone=0;
+function usTouch(){
+  if(!C.user||isCoach()||usDone===usToday())return;
+  usDone=usToday();
+  const a=usOpsLocal();if(a.indexOf(usDone)<0){a.push(usDone);try{localStorage.setItem('ryze.opens',JSON.stringify(a.slice(-60)))}catch(e){}
+    try{schedSync()}catch(e){}}}
+{const m0=makeSummary;makeSummary=function(){const o=m0.apply(this,arguments);try{const t=usToday();o.op=usOpsLocal().filter(n=>n>t-45&&n<=t).slice(-45)}catch(e){}return o}}
+{const r0=render;render=function(){const x=r0.apply(this,arguments);try{usTouch()}catch(e){}return x}}
+/* --- حسابات الإحصائيات --- */
+function usOps(c){const s=c.summary||{},set=new Set((s.op||[]).map(Number));
+  if(s.lastActive){const p=String(s.lastActive).split('-');if(p.length===3)set.add(usDayInt(new Date(+p[0],+p[1]-1,+p[2])))}return set}
+function usCalc(list){
+  const t=usToday(),ws=dkey(weekStart(new Date())),now=Date.now();
+  const L=(list||[]).filter(c=>c&&!c.blocked&&c.role!=='coach').map(c=>{const ops=usOps(c);let n30=0;for(let i=0;i<30;i++)if(ops.has(t-i))n30++;
+    let last=-1;ops.forEach(v=>{if(v>last)last=v});return{c,ops,n30,last,w7:last>=t-6,m30:n30>0}});
+  const dau=L.filter(x=>x.ops.has(t)).length,wau=L.filter(x=>x.w7).length,mau=L.filter(x=>x.m30).length;
+  const trend=[],labels=[];for(let i=13;i>=0;i--){trend.push(L.filter(x=>x.ops.has(t-i)).length);const d=new Date();d.setDate(d.getDate()-i);labels.push(String(d.getDate()))}
+  const act=L.filter(x=>x.m30),avgOpens=act.length?Math.round(act.reduce((a,x)=>a+x.n30,0)/act.length*10)/10:0;
+  const logging=L.filter(x=>x.w7&&(+(x.c.summary||{}).kcalAvg||0)>0).length;
+  let wk=0;L.forEach(x=>{const s=x.c.summary||{};if(s.ts&&dkey(new Date(s.ts))>=ws)wk+=(+s.weekN||0)});
+  return{total:L.length,dau,wau,mau,stick:mau?Math.round(dau/mau*100):0,new30:L.filter(x=>(+x.c.createdAt||0)>=now-30*864e5).length,
+    dead:L.length-mau,avgOpens,logPct:wau?Math.round(logging/wau*100):0,wk,trend,labels,
+    top:L.filter(x=>x.n30>0).sort((a,b)=>b.n30-a.n30).slice(0,5).map(x=>({name:x.c.name||_('عميل'),n:x.n30})),L}}
+function usTiles(r){
+  const T=[[r.total,_('عميل')],[r.dau,_('نشطين النهاردة')],[r.wau,_('نشطين آخر 7 أيام')],[r.mau,_('نشطين آخر 30 يوم')],[r.new30,_('جداد آخر 30 يوم')],[r.dead,_('منقطعين 30 يوم+')]];
+  return '<div class="grid3" style="margin:8px 0">'+T.map(t=>'<div class="stat"><b>'+t[0]+'</b><span>'+esc(t[1])+'</span></div>').join('')+'</div>'}
+function usBody(r){
+  if(!r.total)return '<div class="muted">'+esc(_('مفيش عملاء لسه.'))+'</div>';
+  let h=usTiles(r);
+  h+='<div class="muted" style="font-size:13px;margin:6px 0">'+esc(_('عدد العملاء اللي فتحوا التطبيق كل يوم (آخر 14 يوم)'))+'</div>'+bars(r.trend,r.labels,13);
+  h+='<div class="row sp" style="margin-top:10px"><span>'+esc(_('متوسط أيام الفتح للعميل النشط (شهر)'))+'</span><b class="num">'+r.avgOpens+'</b></div>'
+   +'<div class="row sp" style="margin-top:6px"><span>'+esc(_('بيسجّلوا أكلهم (من النشطين)'))+'</span><b class="num">'+r.logPct+'%</b></div>'
+   +'<div class="row sp" style="margin-top:6px"><span>'+esc(_('تمارين الأسبوع ده (الكل)'))+'</span><b class="num">'+r.wk+'</b></div>'
+   +'<div class="row sp" style="margin-top:6px"><span>'+esc(_('نسبة الدخول اليومي للشهري'))+'</span><b class="num">'+r.stick+'%</b></div>';
+  if(r.top.length)h+='<div style="margin-top:12px"><b>'+esc(_('الأكتر استخدامًا'))+'</b>'+r.top.map((x,i)=>'<div class="row sp" style="padding:5px 0;border-bottom:1px solid var(--line,#2a2a2a)"><span>'+(i+1)+'. '+esc(x.name)+'</span><span class="muted">'+x.n+'/30</span></div>').join('')+'</div>';
+  return h+'<div class="muted" style="font-size:12px;margin-top:10px">'+esc(_('الأرقام بتبقى دقيقة أكتر كل ما العملاء يفتحوا التطبيق بعد التحديث الجديد.'))+'</div>'}
+function usCoachHtml(){
+  const L=(C.clients||[]).filter(c=>!c.blocked);
+  return '<div class="card"><h3>'+esc(_('إحصائيات الاستخدام'))+'</h3>'+usBody(usCalc(L))+'</div>'}
+/* --- الأدمن: كل المنصة --- */
+function usAdminHtml(){
+  const A=U.usAdm;let h='<div class="card"><h3>'+esc(_('إحصائيات المنصة'))+'</h3>';
+  if(!A)return h+'<div class="muted" style="margin-bottom:8px">'+esc(_('بيحمّل بيانات كل العملاء مرة واحدة لما تدوس الزرار.'))+'</div><button class="btn block" data-act="usload">'+esc(_('اعرض الإحصائيات'))+'</button></div>';
+  if(A.busy)return h+'<div class="muted">'+esc(_('جاري التحميل…'))+'</div></div>';
+  const r=usCalc(A.list);h+=usBody(r);
+  const g={};r.L.forEach(x=>{const k=x.c.coachId||'-';(g[k]=g[k]||{n:x.c.coachName||_('بدون مدرب'),t:0,w:0});g[k].t++;if(x.w7)g[k].w++});
+  const rows=Object.values(g).sort((a,b)=>b.t-a.t).slice(0,25);
+  if(rows.length)h+='<div style="margin-top:12px"><b>'+esc(_('حسب المدرب (نشطين / الكل)'))+'</b>'+rows.map(x=>'<div class="row sp" style="padding:5px 0;border-bottom:1px solid var(--line,#2a2a2a)"><span>'+esc(x.n)+'</span><span class="muted">'+x.w+' / '+x.t+'</span></div>').join('')+'</div>';
+  return h+'<button class="btn alt block" style="margin-top:10px" data-act="usload">'+esc(_('حدّث'))+'</button></div>'}
+FX.usload=async function(){
+  U.usAdm={busy:true,list:[]};renderCoachApp();
+  try{const l=CLOUD.allClients?await CLOUD.allClients(2000):[];U.usAdm={list:l||[],ts:Date.now()}}catch(e){U.usAdm=null;toast(_('تعذر تحميل الإحصائيات'))}
+  renderCoachApp()};
+{const o=vAdmin;vAdmin=function(){let h=o.apply(this,arguments);try{const i=h.indexOf('</h2>');if(i>-1)h=h.slice(0,i+5)+usAdminHtml()+h.slice(i+5)}catch(e){}return h}}
+
+/* ===== التقرير الشهري ===== */
+function mrCalc(T){
+  const t=new Date(),k=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return dkey(d)},a=k(29),pa=k(59),pb=k(30);
+  const inR=(d,x,y)=>d>=x&&d<=y,end=dkey(t);
+  const wo=(T.workouts||[]),ca=(T.cardio||[]);
+  const cw=wo.filter(w=>inR(w.date,a,end)),cc=ca.filter(w=>inR(w.date,a,end)),pw=wo.filter(w=>inR(w.date,pa,pb)),pc=ca.filter(w=>inR(w.date,pa,pb));
+  const days=new Set();cw.forEach(w=>days.add(w.date));cc.forEach(w=>days.add(w.date));
+  const M=T.meals||{};let md=0,kc=0,pr=0;Object.keys(M).forEach(d=>{if(!inR(d,a,end)||!(M[d]||[]).length)return;md++;const s=sumDay(M,d);kc+=s.k;pr+=s.p});
+  const W=(T.weights||[]).slice().sort((x,y)=>x.date<y.date?-1:1),inW=W.filter(w=>inR(w.date,a,end));
+  const before=W.filter(w=>w.date<a).pop(),w0=inW.length?(before||inW[0]):null,w1=inW.length?inW[inW.length-1]:null;
+  return{from:a,to:end,n:cw.length+cc.length,prevN:pw.length+pc.length,wo:cw.length,cardio:cc.length,days:days.size,
+    vol:Math.round(cw.reduce((s,w)=>s+(+w.volume||0),0)),prs:cw.reduce((s,w)=>s+(+w.prs||0),0),
+    md,kcal:md?Math.round(kc/md):0,prot:md?Math.round(pr/md):0,
+    w0:w0?w0.kg:null,w1:w1?w1.kg:null,dw:(w0&&w1)?Math.round((w1.kg-w0.kg)*10)/10:null}}
+const mrSign=n=>n==null?'—':(n>0?'+':'')+n;
+function mrTiles(m,ar){
+  const d=m.n-m.prevN;
+  return [
+   [ar?'تمارين الشهر':'Workouts',m.n,(ar?'مقارنة بالشهر اللي قبله: ':'vs previous: ')+mrSign(d)],
+   [ar?'أيام نشاط':'Active days',m.days+' / 30',''],
+   [ar?'حجم التمرين':'Volume',(m.vol>=1000?Math.round(m.vol/100)/10+'k':m.vol)+' kg',''],
+   [ar?'أرقام قياسية':'Personal records',m.prs,''],
+   [ar?'متوسط السعرات':'Avg calories',m.kcal||'—',m.md?(ar?'في ':'over ')+m.md+(ar?' يوم تسجيل':' logged days'):''],
+   [ar?'متوسط البروتين':'Avg protein',m.prot?m.prot+' g':'—',''],
+   [ar?'تغيّر الوزن':'Weight change',m.dw==null?'—':mrSign(m.dw)+' kg',m.w0!=null&&m.w1!=null?m.w0+' → '+m.w1:''],
+   [ar?'أيام تسجيل الأكل':'Meal-log days',m.md+' / 30','']]}
+function mrCard(){
+  if(isCoach()||!C.user)return '';
+  const m=mrCalc({workouts:S.workouts,cardio:S.cardio,meals:S.meals,weights:S.weights}),ar=LANG==='ar';
+  return '<div class="card"><h3>'+esc(_('تقريري الشهري'))+'</h3><div class="muted" style="font-size:12px;margin-bottom:8px">'+esc(_('آخر 30 يوم'))+' · '+esc(m.from)+' → '+esc(m.to)+'</div>'
+   +'<div class="grid2">'+mrTiles(m,ar).map(t=>'<div class="stat"><b>'+esc(String(t[1]))+'</b><span>'+esc(t[0])+'</span>'+(t[2]?'<span class="muted" style="font-size:11px;display:block">'+esc(t[2])+'</span>':'')+'</div>').join('')+'</div>'
+   +'<button class="btn block" style="margin-top:10px" data-act="mrshare">📤 '+esc(_('شارك تقريري (صورة)'))+'</button></div>'}
+(function(){const o=vProg;vProg=function(){return o.apply(this,arguments)+mrCard()}})();
+async function mrDraw(T,name){
+  const ar=LANG==='ar',W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),m=mrCalc(T);
+  try{await Promise.race([Promise.all([document.fonts.load('700 40px "Exo 2"'),document.fonts.load('700 40px Cairo')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const F=(px,w)=>(w||700)+' '+px+'px "Exo 2","Cairo",sans-serif';
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10151B');g.addColorStop(1,'#0A0D11');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const X=ar?W-80:80;x.fillStyle='#F4F7FA';x.font='italic 900 54px Kanit,"Exo 2",sans-serif';x.textAlign='left';x.direction='ltr';x.fillText('99 RYZE',80,120);
+  x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';
+  x.fillStyle='#9AA3B2';x.font=F(34,600);x.fillText((ar?'التقرير الشهري':'Monthly report')+' · '+m.from+' → '+m.to,X,200);
+  x.fillStyle='#F4F7FA';x.font=F(74,800);x.fillText(String(name||_('العميل')).slice(0,22),X,290);
+  mrTiles(m,ar).forEach((t,i)=>{const col=i%2,row=Math.floor(i/2),bw=450,bh=205,bx=80+col*(bw+20),by=340+row*(bh+18);
+    x.fillStyle='#191D23';x.beginPath();x.roundRect(bx,by,bw,bh,28);x.fill();x.strokeStyle='#2E343D';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.direction='ltr';x.fillStyle='#F4F7FA';x.font=F(String(t[1]).length>9?48:62,800);x.fillText(String(t[1]),bx+bw/2,by+88);
+    x.fillStyle='#9AA3B2';x.font=F(28,600);x.direction=ar?'rtl':'ltr';x.fillText(t[0],bx+bw/2,by+136);
+    if(t[2]){x.font=F(23,500);x.fillStyle='#6F7886';x.fillText(t[2],bx+bw/2,by+175)}});
+  x.textAlign='center';x.direction='ltr';x.fillStyle='#4F8CFF';x.font=F(32,700);x.fillText(ar?'كمّل على نفس المستوى 💪':'Keep going 💪',W/2,1300);
+  return cv}
+async function mrSend(cv){
+  return new Promise(res=>cv.toBlob(async b=>{
+    if(!b){toast(_('تعذر إنشاء التقرير'));return res()}
+    const f=new File([b],'99ryze-monthly-'+dkey()+'.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'99 RYZE'});return res()}}catch(e){if(e&&e.name==='AbortError')return res()}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(_('اتنزّل التقرير ✓'));res()
+  },'image/png'))}
+FX.mrshare=async function(){const cv=await mrDraw({workouts:S.workouts,cardio:S.cardio,meals:S.meals,weights:S.weights},S.profile&&S.profile.name);await mrSend(cv)};
+FX.mrcoach=async function(){const c=U.cc&&U.cc.sel,d=U.cc&&U.cc.detail;if(!c||!d||!d.T)return;const cv=await mrDraw(d.T,c.name||(d.T.profile&&d.T.profile.name));await mrSend(cv)};
+(function(){const o=vClientDetail;vClientDetail=function(){let h=o.apply(this,arguments);
+  try{const d=U.cc&&U.cc.detail;if(d&&d.T){const m='<button class="btn line block" style="margin-bottom:10px" data-act="creport">';const k=h.indexOf(m);const b='<button class="btn line block" style="margin-bottom:10px" data-act="mrcoach">🖼 '+esc(_('تقرير شهري للعميل (صورة)'))+'</button>';
+    h=k>-1?h.slice(0,k)+b+h.slice(k):h}}catch(e){}return h}})();
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
