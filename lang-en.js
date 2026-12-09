@@ -1855,5 +1855,10 @@ window.EN={
 "اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني": "Permission is on but the device couldn't be registered. Refresh and try again",
 "افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل": "Open the app from its home-screen icon so notifications can work",
 "الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again",
-"محاولات كتير غلط. جرّب بعد {n} دقيقة": "Too many wrong attempts. Try again in {n} min"
+"محاولات كتير غلط. جرّب بعد {n} دقيقة": "Too many wrong attempts. Try again in {n} min",
+"تحليل InBody": "InBody analysis",
+"ارفع صورة ورقة InBody بتاعتك. مدربك بس هو اللي بيشوفها.": "Upload a photo of your InBody sheet. Only your coach can see it.",
+"العميل لسه ما أضافش صور InBody.": "The client hasn't added InBody photos yet.",
+"لسه مفيش صور InBody.": "No InBody photos yet.",
+"وصلت للحد الأقصى. امسح صور قديمة الأول": "Limit reached. Delete old photos first"
 };

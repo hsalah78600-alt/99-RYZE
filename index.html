@@ -1830,7 +1830,7 @@ function vClientDetail(){
   h+=adhCard(c);
   const m=T.measures[T.measures.length-1];
   if(m)h+=_('<div class="card"><h3>آخر قياسات · ')+esc(fmtDate(m.date))+'</h3>'+MS.filter(f=>m[f[0]]).map(f=>'<div class="item"><div class="grow">'+f[1]+'</div><b class="num">'+m[f[0]]+_(' سم</b></div>')).join('')+'</div>';
-  h+=photosCoachCard(c);
+  h+=photosCoachCard(c);h+=ibCoachCard(c);
   h+=_('<div class="card"><h3>رسايل مع ')+esc(c.name||_('العميل'))+'</h3><div class="stack msgs" id="cmsgs">'+msgsHtml(U.cc.msgs,'coach')+'</div>'+composerHtml('csend',_('اكتب رسالة أو ملاحظة'))+'</div>';
   return h;
 }
@@ -2768,7 +2768,7 @@ function phGrid(L,del){
 }
 function photosCard(){
   if(!C.user||!CLOUD||!CLOUD.listPhotos||isCoach())return '';
-  if(U.ph===undefined){U.ph=null;CLOUD.listPhotos(C.user.uid).then(l=>{U.ph=l.filter(p=>safeImg(p.img));if(S.tab==='prog')render()}).catch(()=>{U.ph=[]})}
+  if(U.ph===undefined){U.ph=null;CLOUD.listPhotos(C.user.uid).then(l=>{U.ph=l.filter(p=>safeImg(p.img)&&p.note!=='inbody');if(S.tab==='prog')render()}).catch(()=>{U.ph=[]})}
   const L=U.ph;
   let h='<div class="card"><div class="row sp"><h3 style="margin:0">'+_('صور التقدم')+'</h3><label class="btn sm" style="cursor:pointer">📷 '+_('أضف صورة')+'<input type="file" id="phf" accept="image/*" hidden></label></div>';
   h+='<div class="muted" style="font-size:12px;margin:6px 0 8px">'+_('مدربك بس هو اللي بيشوفها، وتقدر تمسحها في أي وقت.')+'</div>';
@@ -2779,7 +2779,7 @@ function photosCard(){
 }
 function photosCoachCard(c){
   if(!CLOUD||!CLOUD.listPhotos)return '';
-  if(!U.ccph||U.ccph.uid!==c.uid){U.ccph={uid:c.uid,list:null};const id=c.uid;CLOUD.listPhotos(id).then(l=>{if(U.ccph&&U.ccph.uid===id){U.ccph.list=l.filter(p=>safeImg(p.img));if(U.cc.sel&&U.cc.sel.uid===id&&!U.cc.edit)renderCoachApp()}}).catch(()=>{if(U.ccph&&U.ccph.uid===id)U.ccph.list=[]})}
+  if(!U.ccph||U.ccph.uid!==c.uid){U.ccph={uid:c.uid,list:null};const id=c.uid;CLOUD.listPhotos(id).then(l=>{if(U.ccph&&U.ccph.uid===id){U.ccph.list=l.filter(p=>safeImg(p.img)&&p.note!=='inbody');if(U.cc.sel&&U.cc.sel.uid===id&&!U.cc.edit)renderCoachApp()}}).catch(()=>{if(U.ccph&&U.ccph.uid===id)U.ccph.list=[]})}
   const L=U.ccph.list;
   let h='<div class="card"><h3>'+_('صور التقدم')+'</h3>';
   if(L===null)h+='<div class="muted">'+_('جاري التحميل…')+'</div>';
@@ -2957,7 +2957,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='87';
+const APP_BUILD='88';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4274,7 +4274,7 @@ U.accOpen=U.accOpen||{};
 function foldUi(){
   if(window.__noFold)return;
   const m=document.getElementById('main');if(!m)return;
-  const h=m.querySelector(':scope > h2');if(!h||h.textContent.trim()!==_('حسابي'))return;
+  const h=m.querySelector(':scope > h2');if(!h||[_('حسابي'),_('أدواتي'),_('تقدمك')].indexOf(h.textContent.trim())<0)return;
   m.querySelectorAll(':scope > .card').forEach(c=>{
     if(c.classList.contains('fold'))return;
     const t=c.querySelector(':scope > h3');if(!t)return;
@@ -4579,8 +4579,9 @@ function vidFind(e){
     const nm=exName(e.ex),tag='<h3 style="margin:0">'+esc(nm)+'</h3>';
     if(h.indexOf(tag)<0)return;
     const u=vidFind(e);let b='';
-    if(u&&/^https:\/\//i.test(u))b='<button class="vidb" data-act="exvid" data-u="'+esc(u)+'">🎥 '+esc(_('فيديو المدرب'))+'</button>';
-    else if(!exLib(e.ex))b='<button class="vidb" data-act="exvid" data-q="'+esc(nm)+'">🔎 '+esc(_('شرح التمرين على يوتيوب'))+'</button>';
+    const lb=exLib(e.ex),yq=encodeURIComponent(((lb&&lb.en)||nm)+' exercise proper form tutorial');
+    const ah=(u&&/^https:\/\//i.test(u))?u:'https://www.youtube.com/results?search_query='+yq;
+    b='<a class="vidb" target="_blank" rel="noopener noreferrer" href="'+esc(ah)+'" style="display:inline-block;text-decoration:none">'+((u&&/^https:\/\//i.test(u))?'🎥 '+esc(_('فيديو المدرب')):'▶ '+esc(_('شرح التمرين على يوتيوب')))+'</a>';
     if(b)h=h.split(tag).join(tag+b);
   })}catch(x){}
   return h;
@@ -6077,8 +6078,12 @@ FX.mvclose=function(){U.mvrep=0;render()};
 
 /* ===== جوايز XP: تهنئة كل 1000 + جايزة كبيرة عند 4000 + متابعة المدرب ===== */
 const RW_STEP=1000,RW_BIG=4000;
-const RW_PRE=[['مكالمة 10 دقايق معايا','تعديل مجاني على الخطة','وصفة أو يوم أكل مخصص على ذوقك','تحدي خاص بيك لمدة أسبوع','فيديو شرح قصير لتمرين تختاره','أولوية في الرد على رسايلك لأسبوع','شهادة إنجاز باسمك','اسمك في قايمة أبطال الشهر','قايمة تسوّق صحي جاهزة لأسبوع','مراجعة سريعة لتمرينك بالفيديو'].map(x=>_(x)),['أسبوع اشتراك مجاني','خصم 10% على التجديد','جلسة 30 دقيقة معايا','تقييم شامل وخطة جديدة بالكامل','هدية 99 RYZE (شيكر أو تيشيرت)','اشتراك مجاني لصديقك لأسبوع','خصم 20% على التجديد','VIP لمدة شهر'].map(x=>_(x))];
-const rwTexts=()=>{const src=isCoach()?C.profile:C.coach,L=(src&&Array.isArray(src.rwL))?src.rwL:[];return[String(L[0]||''),String(L[1]||'')]};
+const RW_RAW=[['مكالمة 10 دقايق معايا','تعديل مجاني على الخطة','وصفة أو يوم أكل مخصص على ذوقك','تحدي خاص بيك لمدة أسبوع','فيديو شرح قصير لتمرين تختاره','أولوية في الرد على رسايلك لأسبوع','شهادة إنجاز باسمك','اسمك في قايمة أبطال الشهر','قايمة تسوّق صحي جاهزة لأسبوع','مراجعة سريعة لتمرينك بالفيديو'].map(x=>_(x)),['أسبوع اشتراك مجاني','خصم 10% على التجديد','جلسة 30 دقيقة معايا','تقييم شامل وخطة جديدة بالكامل','هدية 99 RYZE (شيكر أو تيشيرت)','اشتراك مجاني لصديقك لأسبوع','خصم 20% على التجديد','VIP لمدة شهر']];
+const rwPre=k=>RW_RAW[k].map(x=>_(x));
+const RW_SEP=/ (?:أو|or) /;
+function rwView(t){return String(t||'').split(RW_SEP).map(x=>x.trim()).filter(Boolean).map(x=>_(x)).join(' '+_('أو')+' ')}
+function rwCanon(t){const en=window.EN||{},rev={};RW_RAW.forEach(a=>a.forEach(x=>{if(en[x])rev[en[x]]=x}));return String(t||'').split(RW_SEP).map(x=>x.trim()).filter(Boolean).map(x=>rev[x]||x).join(' أو ')}
+const rwTexts=()=>{const src=isCoach()?C.profile:C.coach,L=(src&&Array.isArray(src.rwL))?src.rwL:[];return[rwView(L[0]),rwView(L[1])]};
 const rwKey=()=>'hassanfit.xpseen.'+((C.user&&C.user.uid)||'');
 function mvRewards(xp){
   const rw=rwTexts(),ns=(Math.floor(xp/RW_STEP)+1)*RW_STEP,nb=(Math.floor(xp/RW_BIG)+1)*RW_BIG;
@@ -6117,9 +6122,9 @@ const rwDone=()=>(CTD.rwDone=CTD.rwDone||{});
 const rwEarned=c=>{const h=(c.summary||{}).xpHit;return h&&h.n>0?+h.n:0};
 function rwChips(k,cur){
   return '<div class="muted" style="font-size:12px;margin:6px 0 4px">'+esc(_('اختار من الاقتراحات (تقدر تختار أكتر من واحدة):'))+'</div><div class="row" style="flex-wrap:wrap;gap:6px">'
-   +RW_PRE[k].map((t,i)=>'<button type="button" class="chip'+(cur.indexOf(t)>=0?' on':'')+'" data-act="rwpick" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(cur.indexOf(t)>=0)+'">'+esc(t)+'</button>').join('')+'</div>'}
+   +rwPre(k).map((t,i)=>'<button type="button" class="chip'+(cur.indexOf(t)>=0?' on':'')+'" data-act="rwpick" data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(cur.indexOf(t)>=0)+'">'+esc(t)+'</button>').join('')+'</div>'}
 FX.rwpick=function(d){
-  const k=+d.k,t=RW_PRE[k][+d.i],el=document.getElementById(k?'rw_b':'rw_s');if(!el)return;
+  const k=+d.k,t=rwPre(k)[+d.i],el=document.getElementById(k?'rw_b':'rw_s');if(!el)return;
   const parts=el.value.split(/ (?:أو|or) /).map(x=>x.trim()).filter(Boolean),at=parts.indexOf(t);
   if(at>=0)parts.splice(at,1);else parts.push(t);
   const v=parts.join(' '+_('أو')+' ');if(v.length>120){toast(_('النص طويل. شيل اختيار الأول'));return}
@@ -6143,8 +6148,8 @@ function rwCoachHtml(){
   return h+'</div>'}
 FX.rwsave=async function(){
   const a=(document.getElementById('rw_s')||{}).value||'',b=(document.getElementById('rw_b')||{}).value||'';
-  try{await CLOUD.setProfile(C.user.uid,{rwL:[a.trim().slice(0,120),b.trim().slice(0,120)]});C.profile=Object.assign(C.profile||{},{rwL:[a.trim(),b.trim()]});toast(_('اتحفظت الجوايز ✓'));renderCoachApp()}catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
-const rwMsgFor=c=>{const n=rwEarned(c),big=n%4===0,rw=(C.profile&&Array.isArray(C.profile.rwL))?C.profile.rwL:[],r=(big?rw[1]:rw[0])||'';
+  try{await CLOUD.setProfile(C.user.uid,{rwL:[rwCanon(a).slice(0,120),rwCanon(b).slice(0,120)]});C.profile=Object.assign(C.profile||{},{rwL:[rwCanon(a),rwCanon(b)]});toast(_('اتحفظت الجوايز ✓'));renderCoachApp()}catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
+const rwMsgFor=c=>{const n=rwEarned(c),big=n%4===0,rw=(C.profile&&Array.isArray(C.profile.rwL))?C.profile.rwL:[],r=rwView(big?rw[1]:rw[0]);
   return '🎉 '+_('مبروك يا ')+ctFirst(c)+'! '+_('وصلت ')+(n*RW_STEP)+_(' نقطة XP')+(r?'. '+_('جايزتك: ')+r:'')+' 💪'};
 FX.rwmsg=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;try{await ctSendTo(c,rwMsgFor(c));toast(_('اتبعتت ✓'))}catch(e){toast(_('تعذر إرسال الرسالة'))}};
 FX.rwtalk=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;U.cc.tab='clients';await openClient(d.id);const el=document.getElementById('cmsg');if(el){el.value=rwMsgFor(c);try{el.scrollIntoView({block:'center'});el.focus()}catch(e){}}};
@@ -6182,6 +6187,41 @@ function lkGet(e){try{return JSON.parse(localStorage.getItem(lkKey(e)))||{n:0,t:
 function lkWait(e){const o=lkGet(e);if(o.n>=LK_MAX){const w=o.t+LK_MS-Date.now();if(w>0)return w;lkClear(e)}return 0}
 function lkFail(e){const o=lkGet(e);o.n=(o.n||0)+1;o.t=Date.now();try{localStorage.setItem(lkKey(e),JSON.stringify(o))}catch(x){}}
 function lkClear(e){try{localStorage.removeItem(lkKey(e))}catch(x){}}
+
+/* ===== InBody: صور تحليل الجسم في خانة لوحدها (بتتخزن في photos بـ note=inbody) ===== */
+const IB_MAX=24;
+function ibIs(p){return p&&p.note==='inbody'}
+function ibCard(ro,L){
+  let h='<div class="card"><div class="row sp"><h3 style="margin:0">'+esc(_('تحليل InBody'))+'</h3>'+(ro?'':'<label class="btn sm" style="cursor:pointer">📷 '+esc(_('أضف صورة'))+'<input type="file" id="ibf" accept="image/*" style="display:none"></label>')+'</div>';
+  if(!ro)h+='<div class="muted" style="font-size:12px;margin:6px 0 8px">'+esc(_('ارفع صورة ورقة InBody بتاعتك. مدربك بس هو اللي بيشوفها.'))+'</div>';
+  if(L===null)h+='<div class="muted">'+esc(_('جاري التحميل…'))+'</div>';
+  else if(!L.length)h+='<div class="muted">'+esc(ro?_('العميل لسه ما أضافش صور InBody.'):_('لسه مفيش صور InBody.'))+'</div>';
+  else h+=L.slice().reverse().map(p=>'<div style="margin-top:10px;position:relative"><div class="muted" style="font-size:12px;margin-bottom:4px">'+esc(fmtDate(p.date))+'</div><img class="mimg" alt="InBody" src="'+p.img+'" style="width:100%;border-radius:10px;cursor:zoom-in">'+(ro?'':'<button class="x" data-act="ibdel" data-id="'+esc(p.id)+'" aria-label="'+esc(_('مسح'))+'" style="position:absolute;top:22px;inset-inline-end:6px">✕</button>')+'</div>').join('');
+  return h+'</div>'}
+function ibClientCard(){
+  if(!C.user||!CLOUD||!CLOUD.listPhotos||isCoach())return '';
+  if(U.ib===undefined){U.ib=null;CLOUD.listPhotos(C.user.uid).then(l=>{U.ib=l.filter(p=>ibIs(p)&&safeImg(p.img));if(S.tab==='prog')render()}).catch(()=>{U.ib=[]})}
+  return ibCard(false,U.ib)}
+function ibCoachCard(c){
+  if(!CLOUD||!CLOUD.listPhotos)return '';
+  if(!U.ccib||U.ccib.uid!==c.uid){U.ccib={uid:c.uid,list:null};const id=c.uid;CLOUD.listPhotos(id).then(l=>{if(U.ccib&&U.ccib.uid===id){U.ccib.list=l.filter(p=>ibIs(p)&&safeImg(p.img));if(U.cc&&U.cc.sel&&U.cc.sel.uid===id)renderCoachApp()}}).catch(()=>{if(U.ccib)U.ccib.list=[]})}
+  return ibCard(true,U.ccib.list)}
+(function(){const o=vProg;vProg=function(){return o.apply(this,arguments)+ibClientCard()}})();
+document.addEventListener('change',async function(ev){
+  const t=ev.target;if(!t||t.id!=='ibf'||!t.files||!t.files[0])return;
+  const f=t.files[0];t.value='';
+  if((U.ib||[]).length>=IB_MAX){toast(_('وصلت للحد الأقصى. امسح صور قديمة الأول'));return}
+  try{
+    let img='';for(const [w,q] of [[1100,.62],[900,.52],[720,.45],[600,.4]]){img=await imgToData(f,w,q);if(img.length<250000)break}
+    if(img.length>=250000)throw new Error('big');
+    const rec={ts:Date.now(),date:dkey(),img,note:'inbody'};
+    rec.id=await CLOUD.addPhoto(C.user.uid,rec);
+    U.ib=(U.ib||[]).concat([rec]);toast(_('اتحفظت الصورة'));render();
+  }catch(e){toast(_('تعذر حفظ الصورة'))}
+});
+FX.ibdel=async function(d){
+  if(!confirm(_('تمسح الصورة دي؟')))return;
+  try{await CLOUD.delPhoto(C.user.uid,d.id);U.ib=(U.ib||[]).filter(p=>p.id!==d.id);render()}catch(e){toast(_('تعذر المسح'))}};
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
