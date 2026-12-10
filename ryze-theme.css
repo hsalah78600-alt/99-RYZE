@@ -1,0 +1,119 @@
+/* ==========================================================================
+   99 RYZE — موحّد الهوية البصرية (Brushed Steel + Dark Glass)
+   ملف ثيم واحد بيتحمّل بعد الستايل الأساسي، وبيغيّر الألوان والخامات من غير ما يلمس أي منطق.
+   كل الألوان هنا متعرّفة كمتغيرات (Design Tokens) في :root.
+   ========================================================================== */
+html:root:root{
+  /* --- الأسطح --- */
+  --ryze-canvas:#171B23;                 /* الشريط العلوي والسفلي (أغمق من الخلفية) */
+  --ryze-bg:#272C36;                     /* خلفية الصفحات: سليت رمادي مزرق زي خلفية اللوجو */
+  --ryze-glass:rgba(15,23,35,.84);       /* كروت زجاجية كحلي زي لوحة اللوجو */
+  --ryze-border:rgba(255,255,255,.11);
+  --ryze-sheen:inset 0 1px 0 0 rgba(255,255,255,.15),0 8px 24px rgba(0,0,0,.6);
+  /* --- الصلب المعدني --- */
+  --ryze-steel:linear-gradient(135deg,#F0F6FC 0%,#8B949E 100%);
+  --ryze-steel-ink:#090C10;
+  /* --- النصوص --- */
+  --ryze-text:#F0F6FC; --ryze-text2:#A3ADBB;
+  /* --- الحالات --- */
+  --ryze-ok:#2EA043; --ryze-warn:#D29922; --ryze-danger:#DA3633;
+  /* --- الخطوط --- */
+  --ryze-font:"Chakra Petch","Reem Kufi",system-ui,-apple-system,"Segoe UI",sans-serif;   /* إنجليزي: Chakra Petch — عربي: Reem Kufi (كوفي هندسي زي اللوجو) */
+  --ryze-num:"Chakra Petch","Reem Kufi",system-ui,sans-serif;
+
+  /* ربط التوكنز القديمة بالجديدة (علشان كل المكونات تتلوّن تلقائي) */
+  --bg:var(--ryze-bg); --surface:#1A212C; --surface2:#222A37; --fg:var(--ryze-text); --muted:var(--ryze-text2); --line:var(--ryze-border);
+  --accent:#E6EDF3; --accent-fg:var(--ryze-steel-ink); --flame:#B6C0CC; --ok:var(--ryze-ok); --danger:var(--ryze-danger);
+  --display:var(--ryze-font); --body:var(--ryze-font);
+  color-scheme:dark;
+}
+
+/* ---------- الخلفية: كحلي مسوّد + لمعة صلب + حبيبات خفيفة (Grunge) ---------- */
+html{background:var(--ryze-canvas)}
+html body{min-height:100vh;min-height:100dvh;font-family:var(--ryze-font);
+  background:radial-gradient(ellipse 130% 55% at 50% -6%,rgba(70,82,98,.55) 0%,rgba(70,82,98,0) 72%),radial-gradient(ellipse 120% 50% at 50% 118%,rgba(6,9,13,.6) 0%,rgba(6,9,13,0) 70%),linear-gradient(180deg,#2B313B 0%,#272C36 55%,#20252E 100%);
+  background-attachment:fixed}
+html body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.075;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#app{position:relative;z-index:1}
+
+/* ---------- القوائم الثابتة (Canvas): الشريط العلوي + شريط التنقل ---------- */
+html header.top{background-color:var(--ryze-canvas);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));padding-inline:max(18px,calc(env(safe-area-inset-left,0px) + 2px)) max(18px,calc(env(safe-area-inset-right,0px) + 2px));
+  margin-bottom:6px;background-image:linear-gradient(90deg,transparent,rgba(240,246,252,.22),transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:bottom}
+  margin-bottom:6px;border-bottom:0;background-image:linear-gradient(90deg,transparent,rgba(240,246,252,.22),transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:bottom}
+html nav.tabs{background:var(--ryze-canvas);border-top:1px solid var(--ryze-border);box-shadow:0 -10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+html nav.tabs button.on{color:#F0F6FC}
+html nav.tabs button.on svg{filter:drop-shadow(0 0 6px rgba(240,246,252,.45))}
+html nav.tabs button.on::after{content:"";position:absolute;top:-7px;left:25%;right:25%;height:2px;border-radius:2px;background:var(--ryze-steel)}
+html .bdg{background:var(--ryze-danger)}
+
+/* ---------- اللوجو ---------- */
+html .logo .le,html .brandhero b,html #splash .spw b{background:var(--ryze-steel);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html .logo .le i,html .brandhero b i,html #splash .spw b i{color:inherit;-webkit-text-fill-color:transparent}
+html .logo .la{color:var(--ryze-text)}
+
+/* ---------- الكروت الزجاجية ---------- */
+html .card,html .tile,html .gbtn,html .payreq,html .sg{background:var(--ryze-glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid var(--ryze-border);box-shadow:var(--ryze-sheen)}
+html .card.muted{box-shadow:none}
+html .stat{background:rgba(255,255,255,.035);border:1px solid var(--ryze-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html .chip{background:rgba(22,27,34,.85);border-color:var(--ryze-border)}
+html .dbell{background:var(--ryze-glass);border-color:var(--ryze-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+html .langbtn{background:rgba(255,255,255,.04);border-color:var(--ryze-border);color:var(--ryze-text)}
+
+/* ---------- الأزرار والعناصر البارزة: صلب معدني ---------- */
+html .btn,html .chip.on,html [style*="background:var(--accent)"]{background:var(--ryze-steel);color:var(--ryze-steel-ink);font-weight:700;border-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 10px rgba(0,0,0,.5)}
+html .btn:active{filter:brightness(.92)}
+html .btn.alt{background:rgba(255,255,255,.05);color:var(--ryze-text);border:1px solid var(--ryze-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html .btn.line{background:transparent;color:var(--ryze-text);border:1px solid var(--ryze-border);box-shadow:none}
+html .btn.danger{background:transparent;color:var(--ryze-danger);border:1px solid var(--ryze-danger);box-shadow:none}
+html .btn.danger:active{background:rgba(218,54,51,.12)}
+html .rest{background:var(--ryze-steel);color:var(--ryze-steel-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(0,0,0,.6)}
+html .rest .btn{background:var(--ryze-steel-ink);color:#F0F6FC;box-shadow:none}
+html .bar>i,html .dtr i{background:var(--ryze-steel)}
+html .bar.ok>i{background:var(--ryze-ok)}
+html .dot.on{background:var(--ryze-steel);color:var(--ryze-steel-ink);font-weight:700}
+html .dot.today{outline-color:#F0F6FC}
+html .chk.on{background:var(--ryze-ok);border-color:var(--ryze-ok)}
+html .linkbtn{color:#C9D1D9}
+html .av{background:var(--ryze-steel);color:var(--ryze-steel-ink)}
+
+/* ---------- حلقات التقدم: فضي لامع ---------- */
+html .ring svg circle:last-of-type{stroke:#E6EDF3;filter:drop-shadow(0 0 6px rgba(240,246,252,.35))}
+html #dgrad stop:first-child{stop-color:#F0F6FC}
+html #dgrad stop:last-child{stop-color:#8B949E}
+html .dprg{filter:drop-shadow(0 0 8px rgba(240,246,252,.35))}
+html .ddon2{filter:drop-shadow(0 0 5px rgba(240,246,252,.3))}
+
+/* ---------- الأرقام: Chakra Petch 700 ---------- */
+html .num,html .code,html .flame,html .setrow .n,html .setrow input,html .stat b,html .ring .mid b,html .big,html .tx,
+html .dn,html .dl,html .dpc,html .cal button,html .dh b.num,html .dnu .r b{font-family:var(--ryze-num);font-weight:700}
+html .flame{color:#E6EDF3}
+
+/* ---------- الحقول ---------- */
+html input,html select,html textarea{background:#1B212B;border-color:var(--ryze-border);color:var(--ryze-text)}
+html input:focus,html select:focus,html textarea:focus{outline:none;border-color:#8B949E;box-shadow:0 0 0 3px rgba(139,148,158,.25)}
+html input::placeholder,html textarea::placeholder{color:#6E7681}
+html :focus-visible{outline-color:#C9D1D9}
+
+/* ---------- الفواصل: خطوط أفقية بس ---------- */
+html .item,html .frow{border-top-color:rgba(48,54,61,.8)}
+
+/* ---------- حالات ---------- */
+html .pill.good{background:var(--ryze-ok);color:#fff}
+html .pill.bad{background:var(--ryze-danger);color:#fff}
+html .pill.warn,html .pill.mid{background:var(--ryze-warn);color:#090C10}
+
+html [style*="border:1px solid var(--accent)"]{border-color:rgba(240,246,252,.4)!important}
+
+/* ---------- هوية اللوجو: إنجليزي Chakra Petch / عربي Reem Kufi، مستقيم (من غير ميل) ---------- */
+html .logo .le,html .brandhero b,html #splash .spw b{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+html .logo .la,html .brandhero span,html #splash .spw span{font-family:"Reem Kufi",sans-serif;font-weight:700;transform:none}
+html body,html button,html input,html select,html textarea{font-family:var(--ryze-font)}
+html h2,html h3{letter-spacing:.2px}
+html .tx{font-family:var(--ryze-font)}
+html #splash{background:radial-gradient(ellipse 120% 70% at 50% 0%,#323A47 0%,#272C36 60%,#1B2029 100%)}
+html .dtrk,html .ddon{stroke:rgba(255,255,255,.1)}
+html .bar,html .dtr{background:rgba(255,255,255,.1)}
+html .dot{background:rgba(255,255,255,.07)}
