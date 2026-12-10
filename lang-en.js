@@ -1884,5 +1884,22 @@ window.EN={
 "نسبة الدخول اليومي للشهري": "Daily-to-monthly active ratio",
 "نشطين آخر 30 يوم": "Active last 30 days",
 "نشطين آخر 7 أيام": "Active last 7 days",
-"نشطين النهاردة": "Active today"
+"نشطين النهاردة": "Active today",
+"أهلاً بك": "Welcome",
+"اتعمل": "Done",
+"الجاي": "Next",
+"السعرات": "Calories",
+"الماء": "Water",
+"المتبقي من هدفك اليوم موزّع على الوجبات اللي فاضلة": "Your remaining daily target split across the meals left",
+"الوجبة القادمة": "Next meal",
+"اليوم": "Today",
+"تسجيل الوجبة": "Log meal",
+"تقدّم التمرين": "Workout progress",
+"تمرين اليوم": "Today's workout",
+"شغّال": "Live",
+"كربوهيدرات": "Carbs",
+"متابعة التمرين الحالي": "Continue current workout",
+"معدل الالتزام اليومي": "Daily compliance",
+"مكتمل": "Completed",
+"يوم التزام": "day streak"
 };

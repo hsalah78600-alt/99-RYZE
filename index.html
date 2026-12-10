@@ -15,7 +15,7 @@
 <meta name="color-scheme" content="light dark">
 <script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171B23">
+<meta name="theme-color" content="#080B0F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2966,7 +2966,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='93';
+const APP_BUILD='95';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3215,7 +3215,7 @@ FX.setlang=function(d){if(d.v===LANG)return;try{localStorage.setItem('hassanfit.
 /* browser / status-bar colour follows the chosen theme */
 function syncThemeColor(){try{const t=(S.settings&&S.settings.theme)||'auto';
   const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content','#171B23')}})}catch(e){}}
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content','#080B0F')}})}catch(e){}}
 (function(){const t0=applyTheme;applyTheme=function(){t0.apply(this,arguments);syncThemeColor()};
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeColor)}catch(e){}
   syncThemeColor()})();
@@ -6359,6 +6359,66 @@ FX.mrcoach=async function(){const c=U.cc&&U.cc.sel,d=U.cc&&U.cc.detail;if(!c||!d
 (function(){const o=vClientDetail;vClientDetail=function(){let h=o.apply(this,arguments);
   try{const d=U.cc&&U.cc.detail;if(d&&d.T){const m='<button class="btn line block" style="margin-bottom:10px" data-act="creport">';const k=h.indexOf(m);const b='<button class="btn line block" style="margin-bottom:10px" data-act="mrcoach">🖼 '+esc(_('تقرير شهري للعميل (صورة)'))+'</button>';
     h=k>-1?h.slice(0,k)+b+h.slice(k):h}}catch(e){}return h}})();
+
+/* ===== الرئيسية بتصميم 99 RYZE: ترحيب + حلقة الالتزام اليومي + تمرين اليوم + الوجبة القادمة ===== */
+function rzFirst(){const n=String((S.profile&&S.profile.name)||(C.profile&&C.profile.name)||'').trim();return n.split(/\s+/)[0]||''}
+function rzDone(){const k=dkey();return S.workouts.some(w=>w.date===k)||S.cardio.some(w=>w.date===k)}
+function rzComp(){
+  const t=targets(),tot=dayTotals(),g=waterGoalMl(),w=S.water[dkey()]||0;
+  const wo=rzDone()?1:0;
+  const kr=t.kcal>0?tot.k/t.kcal:0,kc=Math.max(0,Math.min(1,kr<=1?kr:1-(kr-1)));
+  const wr=g>0?Math.min(1,w/g):0;
+  return{pct:Math.round((wo+kc+wr)/3*100),wo,kc,wr,tot,t,w,g}}
+function rzRing(c){
+  const R=104,C0=2*Math.PI*R,p=Math.max(0,Math.min(100,c.pct));
+  return '<svg viewBox="0 0 280 280" class="rzring" role="img" aria-label="'+p+'%"><defs>'
+   +'<linearGradient id="rzst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F9FC"/><stop offset=".45" stop-color="#9AA4B2"/><stop offset=".7" stop-color="#E9EEF4"/><stop offset="1" stop-color="#7C8794"/></linearGradient>'
+   +'<radialGradient id="rzdisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1B222C"/><stop offset="1" stop-color="#0A0D12"/></radialGradient></defs>'
+   +'<circle cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>'
+   +'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="#10151C" stroke-width="30"/>'
+   +'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="30"/>'
+   +(p>0?'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="url(#rzst)" stroke-width="24" stroke-linecap="round" stroke-dasharray="'+Math.max(2,(C0*p/100-6)).toFixed(1)+' '+C0.toFixed(1)+'" transform="rotate(-88 140 140)" style="filter:drop-shadow(0 0 7px rgba(240,246,252,.45))"/>':'')
+   +'<circle cx="140" cy="140" r="82" fill="url(#rzdisc)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/></svg>'}
+function rzCallouts(c){
+  const kcal=fmt(c.tot.k)+' / '+fmt(c.t.kcal),wl=(Math.round(c.w/100)/10)+'L';
+  return '<div class="rzco rzco1"><b>'+esc(_('تمرين اليوم'))+'</b><span>('+esc(c.wo?_('مكتمل'):_('لسه'))+')</span></div>'
+   +'<div class="rzco rzco2"><b>'+esc(_('السعرات'))+'</b><span class="num">'+kcal+' '+esc(_('سعرة'))+'</span></div>'
+   +'<div class="rzco rzco3"><b>'+esc(_('الماء'))+'</b><span class="num">('+wl+')</span></div>'}
+function rzNextMeal(){
+  const k=dkey(),logged=new Set(dayMeals(k).map(m=>m.meal)),main=['فطار','غدا','عشا'];
+  const left=main.filter(m=>!logged.has(m));
+  const next=left[0]||'سناكس',n=Math.max(1,left.length||1),t=targets(),tot=dayTotals();
+  const rem=x=>Math.max(0,Math.round(x/n));
+  return{next,p:rem(t.p-tot.p),c:rem(t.c-tot.c),f:rem(t.f-tot.f),idx:main.indexOf(next)+1}}
+function rzWorkoutCard(){
+  const {pr,i}=nextDay(),day=pr.days[i],done=rzDone(),act=S.active;
+  const exs=act?act.exercises:day.ex.map(()=>null),total=exs.length;
+  let fin=0;if(act)fin=act.exercises.filter(e=>e.sets.length&&e.sets.every(s=>s.done)).length;else if(done)fin=total;
+  const durs=S.workouts.slice(-5).map(w=>+w.dur||0).filter(Boolean),mins=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length):total*9;
+  const dots=Math.min(total,6);let st='';
+  for(let j=0;j<dots;j++){const on=j<Math.round(fin/total*dots);st+=(j?'<i class="rzln'+(on?' on':'')+'"></i>':'')+'<span class="rzdot'+(on?' on':'')+'">'+(on?'✓':'')+'</span>'}
+  const nm=act?wn(act.name):wn(day.n);
+  return '<div class="card rzwo"><div class="row sp" style="align-items:flex-start;gap:10px"><h3 class="rzt">'+esc(_('تمرين اليوم'))+': '+esc(nm)+'</h3><span class="rzbadge">'+esc(act?_('شغّال'):done?_('اتعمل'):_('الجاي'))+'</span></div>'
+   +'<div class="rzmeta"><span>🏃 '+total+' '+esc(_('تمارين'))+'</span><span>⏱ ~'+mins+' '+esc(_('دقيقة'))+'</span></div>'
+   +'<div class="muted rzst">'+esc(_('تقدّم التمرين'))+'</div><div class="rzsteps">'+st+'</div>'
+   +(act?'<button class="btn block rzbtn" data-act="tab" data-v="train">'+esc(_('متابعة التمرين الحالي'))+'</button>':'<button class="btn block rzbtn" data-act="start" data-i="'+i+'">'+esc(_('ابدأ التمرين'))+'</button>')+'</div>'}
+function rzMealCard(){
+  const m=rzNextMeal();
+  return '<div class="card rzml"><h3 class="rzt">'+esc(_('الوجبة القادمة'))+': '+esc(_(m.next))+'</h3>'
+   +'<div class="rzmac"><div><span class="muted">'+esc(_('بروتين'))+'</span><b class="num">'+m.p+'g</b></div><div><span class="muted">'+esc(_('كربوهيدرات'))+'</span><b class="num">'+m.c+'g</b></div><div><span class="muted">'+esc(_('دهون'))+'</span><b class="num">'+m.f+'g</b></div></div>'
+   +'<div class="muted" style="font-size:11px;text-align:center;margin-bottom:8px">'+esc(_('المتبقي من هدفك اليوم موزّع على الوجبات اللي فاضلة'))+'</div>'
+   +'<button class="btn alt block" data-act="rzmeal" data-v="'+esc(m.next)+'">'+esc(_('تسجيل الوجبة'))+'</button></div>'}
+FX.rzmeal=function(d){U.meal=d.v;const b=document.querySelector('#nav button[data-v="food"]');if(b)b.click()};
+{const d0=dashHtml;dashHtml=function(){
+  const old=d0.apply(this,arguments),j=old.indexOf('<div class="dgrid">'),rest=j>-1?old.slice(j):old;
+  const c=rzComp(),n=streakInfo().n,nm=rzFirst();
+  const bell=(!isCoach()&&C.profile&&C.profile.coachId)?'<button class="dbell" data-act="tab" data-v="coach" aria-label="'+esc(_('مدربي'))+'">'+(dashUnread()?'<i class="nd"></i>':'')+'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></button>':'';
+  const day=AR(new Date(),{weekday:'long'});
+  const top='<div id="rzTop"><div class="rzbar">'+avHtml({name:S.profile&&S.profile.name,avatar:(C.profile&&C.profile.avatar)||''},40)+bell+'</div>'
+   +'<div class="rzgreet"><div><div class="rzday">'+esc(_('اليوم'))+' - '+esc(day)+'</div><h2 class="rzname">'+esc(_('أهلاً بك'))+(nm?'، '+esc(nm):'')+'</h2></div><span class="rzpill"><b class="num">'+n+'</b> '+esc(_('يوم التزام'))+'</span></div>'
+   +'<div class="rzhero">'+rzRing(c)+'<div class="rzmid"><b class="num">'+c.pct+'%</b><span>'+esc(_('معدل الالتزام اليومي'))+'</span></div>'+rzCallouts(c)+'</div>'
+   +rzWorkoutCard()+rzMealCard()+'</div>';
+  return top+rest+'<i id="rzEnd" hidden></i>'}}
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
