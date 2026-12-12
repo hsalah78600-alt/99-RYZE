@@ -15,7 +15,7 @@
 <meta name="color-scheme" content="light dark">
 <script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080B0F">
+<meta name="theme-color" content="#101215">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -26,8 +26,8 @@
 <title>99 RYZE – تطبيق لياقة وتدريب مع مدربك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* Layout: one-column phone app, sticky header with sync status, content cards, fixed 6-tab bar, "المزيد" tab opens a grid of sections. */
 :root{
@@ -2966,7 +2966,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='95';
+const APP_BUILD='97';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3215,7 +3215,7 @@ FX.setlang=function(d){if(d.v===LANG)return;try{localStorage.setItem('hassanfit.
 /* browser / status-bar colour follows the chosen theme */
 function syncThemeColor(){try{const t=(S.settings&&S.settings.theme)||'auto';
   const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content','#080B0F')}})}catch(e){}}
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content','#101215')}})}catch(e){}}
 (function(){const t0=applyTheme;applyTheme=function(){t0.apply(this,arguments);syncThemeColor()};
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeColor)}catch(e){}
   syncThemeColor()})();
@@ -6419,6 +6419,104 @@ FX.rzmeal=function(d){U.meal=d.v;const b=document.querySelector('#nav button[dat
    +'<div class="rzhero">'+rzRing(c)+'<div class="rzmid"><b class="num">'+c.pct+'%</b><span>'+esc(_('معدل الالتزام اليومي'))+'</span></div>'+rzCallouts(c)+'</div>'
    +rzWorkoutCard()+rzMealCard()+'</div>';
   return top+rest+'<i id="rzEnd" hidden></i>'}}
+
+/* ---- build 96: استبدال الإيموجي بأيقونات خطية فضية (#CBD5E1) في الواجهة كلها ---- */
+(function(){
+const EI={
+ mega:'M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6M18 6.5a8 8 0 010 11',
+ clock:'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2.5 2M9 2h6',
+ search:'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+ chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+ pencil:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+ cal:'M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4',
+ food:'M7 3v8a2 2 0 002 2v8M11 3v8a2 2 0 01-2 2M17 21V3c-2 2-3 5-3 8h3',
+ check:'M5 12.5l4.5 4.5L19 7',
+ x:'M6 6l12 12M18 6L6 18',
+ fire:'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',
+ dumb:'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12',
+ drop:'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z',
+ cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',
+ bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',
+ lock:'M7 11h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2zM8 11V8a4 4 0 018 0v3',
+ key:'M8 19a4 4 0 100-8 4 4 0 000 8zM11 12l9-9M16 7l3 3',
+ phone:'M9 2h6a2 2 0 012 2v16a2 2 0 01-2 2H9a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2',
+ mail:'M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 7l9 6 9-6',
+ trophy:'M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8',
+ gift:'M4 9h16v4H4zM5 13v8h14v-8M12 9v12M12 9C9 9 8 5 11 5s1 4 1 4zM12 9c3 0 4-4 1-4',
+ warn:'M12 3l10 18H2zM12 10v5M12 18v.5',
+ info:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.5v.5',
+ doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+ link:'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+ trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
+ down:'M12 4v11M7 11l5 5 5-5M5 20h14',
+ up:'M12 16V4M7 8l5-5 5 5M5 20h14',
+ chat:'M4 5h16v11H9l-5 4z',
+ user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+ users:'M9 12a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20a7 7 0 0114 0M16 5a3.5 3.5 0 010 7M18 14a7 7 0 013 6',
+ money:'M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zM12 15a3 3 0 100-6 3 3 0 000 6z',
+ bolt:'M13 2L4 14h7l-1 8 9-12h-7z',
+ moon:'M20 14A8 8 0 019.5 4 8 8 0 1020 14z',
+ sun:'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ heart:'M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z',
+ target:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12.5v-1',
+ flag:'M5 21V4M5 4h12l-2 4 2 4H5',
+ pin:'M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11zM12 12a2 2 0 100-4 2 2 0 000 4z',
+ play:'M7 4l13 8-13 8z',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+ medal:'M12 21a6 6 0 100-12 6 6 0 000 12zM8 3l4 6 4-6',
+ tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3z',
+ crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
+ eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+ refresh:'M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4'
+};
+const MAP={'📣':'mega','📢':'mega','⏰':'clock','⏱':'clock','⏳':'clock','⌛':'clock','🕐':'clock','🔍':'search','🔎':'search','📊':'chart','📈':'chart','📉':'chart','✏':'pencil','📝':'pencil','🖊':'pencil','⭐':'star','🌟':'star','✨':'star','📆':'cal','📅':'cal','🗓':'cal','🍽':'food','🍴':'food','🍳':'food','🥗':'food','🍎':'food','🥩':'food','🍗':'food','✅':'check','✔':'check','☑':'check','❌':'x','✖':'x','❎':'x','🔥':'fire','💪':'dumb','🏋':'dumb','💧':'drop','🚰':'drop','📷':'cam','📸':'cam','🔔':'bell','🔕':'bell','🔒':'lock','🔓':'lock','🔑':'key','📱':'phone','📲':'phone','✉':'mail','📧':'mail','📩':'mail','🏆':'trophy','🥇':'medal','🏅':'medal','🎖':'medal','🎁':'gift','⚠':'warn','🚨':'warn','ℹ':'info','💡':'info','📄':'doc','📋':'doc','📃':'doc','📑':'doc','🔗':'link','🗑':'trash','⬇':'down','📥':'down','📤':'up','📎':'link','💬':'chat','🗨':'chat','👤':'user','👥':'users','🧑':'user','👨':'user','💰':'money','💳':'money','💵':'money','⚡':'bolt','😴':'moon','🌙':'moon','☀':'sun','🌞':'sun','❤':'heart','💚':'heart','🎯':'target','🏁':'flag','🚩':'flag','📍':'pin','▶':'play','📌':'pin','👑':'crown','🔧':'tools','🛠':'tools','⚙':'tools','👁':'eye','🔄':'refresh','🔁':'refresh','🧾':'doc','📦':'doc','🎉':'star','🎊':'star','👋':'user','🙌':'star','👍':'check','🏃':'dumb','🧘':'dumb','🦵':'dumb','🏠':'pin','🥛':'drop','☕':'drop'};
+const RE=new RegExp('(?:[\\u{1F000}-\\u{1FAFF}\\u{1F900}-\\u{1F9FF}]|[\\u231A\\u231B\\u23E9-\\u23FA\\u2600-\\u2604\\u260E\\u2611\\u2614\\u2615\\u2618\\u261D\\u2620\\u2622\\u2623\\u2626\\u262A\\u262E\\u262F\\u2638-\\u263A\\u2640\\u2642\\u2648-\\u2653\\u265F\\u2660\\u2663\\u2665\\u2666\\u2668\\u267B\\u267E\\u267F\\u2692-\\u2697\\u2699\\u269B\\u269C\\u26A0\\u26A1\\u26AA\\u26AB\\u26BD\\u26BE\\u26C4\\u26C5\\u26CE\\u26D4\\u26EA\\u26F2-\\u26FA\\u26FD\\u2702\\u2705\\u2708-\\u270D\\u270F\\u2712\\u2714\\u2716\\u271D\\u2721\\u2728\\u2733\\u2734\\u2744\\u2747\\u274C\\u274E\\u2753-\\u2755\\u2757\\u2763\\u2764\\u2795-\\u2797\\u2B50\\u2B55\\u2139\\u25B6\\u2B1B\\u2B1C])(?:[\\uFE0E\\uFE0F\\u{1F3FB}-\\u{1F3FF}\\u20E3]|\\u200D(?:[\\u{1F000}-\\u{1FAFF}\\u2600-\\u27BF\\u2B50])\\uFE0F?)*','gu');
+const SKIP='script,style,textarea,input,.bub,[contenteditable],[data-ugc],noscript,title';
+function icon(k){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','eic');s.setAttribute('aria-hidden','true');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',EI[k]);s.appendChild(p);return s}
+function keyOf(m){const c=Array.from(m)[0];return MAP[c]}
+function fixText(t){
+  const v=t.nodeValue;if(!v)return;RE.lastIndex=0;if(!RE.test(v))return;RE.lastIndex=0;
+  const p=t.parentNode;if(!p||(p.closest&&p.closest(SKIP)))return;
+  if(p.tagName==='OPTION'){t.nodeValue=v.replace(RE,'').replace(/\s{2,}/g,' ').trim();return}
+  const fr=document.createDocumentFragment();let last=0,m;
+  while((m=RE.exec(v))){
+    if(m.index>last)fr.appendChild(document.createTextNode(v.slice(last,m.index)));
+    const k=keyOf(m[0]);if(k)fr.appendChild(icon(k));
+    last=m.index+m[0].length;
+  }
+  if(last<v.length)fr.appendChild(document.createTextNode(v.slice(last)));
+  p.replaceChild(fr,t);
+}
+function fixAttrs(e){
+  for(const a of ['placeholder','aria-label','title','alt']){const v=e.getAttribute&&e.getAttribute(a);if(v){RE.lastIndex=0;if(RE.test(v)){RE.lastIndex=0;e.setAttribute(a,v.replace(RE,'').replace(/\s{2,}/g,' ').trim())}}}
+}
+function walk(root){
+  if(!root)return;
+  if(root.nodeType===3){fixText(root);return}
+  if(root.nodeType!==1)return;
+  const tag=root.tagName;if(tag==='SCRIPT'||tag==='STYLE')return;
+  fixAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const arr=[];let n;
+  while((n=w.nextNode())){RE.lastIndex=0;if(RE.test(n.nodeValue))arr.push(n)}
+  arr.forEach(fixText);
+  if(root.querySelectorAll)root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(fixAttrs);
+}
+let q=[],sch=0;
+function flush(){sch=0;const l=q;q=[];l.forEach(walk)}
+function enqueue(n){q.push(n);if(!sch){sch=1;(window.requestAnimationFrame||setTimeout)(flush)}}
+function init(){
+  try{
+    walk(document.body);
+    new MutationObserver(ms=>{for(const m of ms){
+      if(m.type==='childList')m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)enqueue(n)});
+      else if(m.type==='characterData')enqueue(m.target);
+      else if(m.type==='attributes')fixAttrs(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+  }catch(e){}
+}
+window.__rzIcons=walk;
+if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+})();
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
