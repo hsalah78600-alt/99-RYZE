@@ -26,8 +26,8 @@
 <title>99 RYZE – تطبيق لياقة وتدريب مع مدربك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap"></noscript>
 <style>
 /* Layout: one-column phone app, sticky header with sync status, content cards, fixed 6-tab bar, "المزيد" tab opens a grid of sections. */
 :root{
@@ -2966,7 +2966,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='97';
+const APP_BUILD='98';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4086,11 +4086,11 @@ function ckCard(T){
 FX.creport=async function(){
   const c=U.cc&&U.cc.sel,d=U.cc&&U.cc.detail;if(!c||!d||!d.T)return;
   const T=d.T,s=c.summary||{},ar=LANG==='ar',W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  try{await document.fonts.load('700 40px "Chakra Petch"');await document.fonts.load('700 40px "Reem Kufi"')}catch(e){}
-  const F=(px,w)=>(w||700)+' '+px+'px "Chakra Petch","Reem Kufi",sans-serif';
+  try{await document.fonts.load('700 40px "Oxanium"');await document.fonts.load('700 40px "Reem Kufi"')}catch(e){}
+  const F=(px,w)=>(w||700)+' '+px+'px "Oxanium","Reem Kufi",sans-serif';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10151B');g.addColorStop(1,'#0A0D11');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.direction=ar?'rtl':'ltr';const X=ar?W-80:80;x.textAlign=ar?'right':'left';
-  x.fillStyle='#F4F7FA';x.font='700 54px "Chakra Petch",sans-serif';x.textAlign='left';x.direction='ltr';x.fillText('99 RYZE',80,120);
+  x.fillStyle='#F4F7FA';x.font='700 54px "Oxanium",sans-serif';x.textAlign='left';x.direction='ltr';x.fillText('99 RYZE',80,120);
   x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';
   x.fillStyle='#9AA3B2';x.font=F(34,600);x.fillText(ar?'تقرير الأسبوع':'Weekly report',X,205);
   x.fillStyle='#F4F7FA';x.font=F(78,800);x.fillText(String(c.name||(T.profile&&T.profile.name)||_('العميل')).slice(0,22),X,300);
@@ -6333,10 +6333,10 @@ function mrCard(){
 (function(){const o=vProg;vProg=function(){return o.apply(this,arguments)+mrCard()}})();
 async function mrDraw(T,name){
   const ar=LANG==='ar',W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),m=mrCalc(T);
-  try{await Promise.race([Promise.all([document.fonts.load('700 40px "Chakra Petch"'),document.fonts.load('700 40px "Reem Kufi"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
-  const F=(px,w)=>(w||700)+' '+px+'px "Chakra Petch","Reem Kufi",sans-serif';
+  try{await Promise.race([Promise.all([document.fonts.load('700 40px "Oxanium"'),document.fonts.load('700 40px "Reem Kufi"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const F=(px,w)=>(w||700)+' '+px+'px "Oxanium","Reem Kufi",sans-serif';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10151B');g.addColorStop(1,'#0A0D11');x.fillStyle=g;x.fillRect(0,0,W,H);
-  const X=ar?W-80:80;x.fillStyle='#F4F7FA';x.font='700 54px "Chakra Petch",sans-serif';x.textAlign='left';x.direction='ltr';x.fillText('99 RYZE',80,120);
+  const X=ar?W-80:80;x.fillStyle='#F4F7FA';x.font='700 54px "Oxanium",sans-serif';x.textAlign='left';x.direction='ltr';x.fillText('99 RYZE',80,120);
   x.direction=ar?'rtl':'ltr';x.textAlign=ar?'right':'left';
   x.fillStyle='#9AA3B2';x.font=F(34,600);x.fillText((ar?'التقرير الشهري':'Monthly report')+' · '+m.from+' → '+m.to,X,200);
   x.fillStyle='#F4F7FA';x.font=F(74,800);x.fillText(String(name||_('العميل')).slice(0,22),X,290);

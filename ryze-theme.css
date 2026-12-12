@@ -18,8 +18,8 @@ html:root:root{
   /* --- الحالات --- */
   --ryze-ok:#2EA043; --ryze-warn:#D29922; --ryze-danger:#DA3633;
   /* --- الخطوط --- */
-  --ryze-font:"Chakra Petch","Inter","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;   /* إنجليزي: Chakra Petch — عربي: Reem Kufi (كوفي هندسي زي اللوجو) */
-  --ryze-num:"Chakra Petch","Inter","Cairo",system-ui,sans-serif;
+  --ryze-font:"Oxanium","Inter","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;   /* إنجليزي: Oxanium — عربي: Reem Kufi (كوفي هندسي زي اللوجو) */
+  --ryze-num:"Oxanium","Inter","Cairo",system-ui,sans-serif;
 
   /* ربط التوكنز القديمة بالجديدة (علشان كل المكونات تتلوّن تلقائي) */
   --bg:var(--ryze-bg); --surface:#1D2025; --surface2:#262930; --fg:var(--ryze-text); --muted:var(--ryze-text2); --line:var(--ryze-border);
@@ -86,7 +86,7 @@ html #dgrad stop:last-child{stop-color:#8F8B84}
 html .dprg{filter:drop-shadow(0 0 8px rgba(240,246,252,.35))}
 html .ddon2{filter:drop-shadow(0 0 5px rgba(240,246,252,.3))}
 
-/* ---------- الأرقام: Chakra Petch 700 ---------- */
+/* ---------- الأرقام: Oxanium 700 ---------- */
 html .num,html .code,html .flame,html .setrow .n,html .setrow input,html .stat b,html .ring .mid b,html .big,html .tx,
 html .dn,html .dl,html .dpc,html .cal button,html .dh b.num,html .dnu .r b{font-family:var(--ryze-num);font-weight:700}
 html .flame{color:#E4E0D8}
@@ -107,8 +107,8 @@ html .pill.warn,html .pill.mid{background:var(--ryze-warn);color:#0E0F12}
 
 html [style*="border:1px solid var(--accent)"]{border-color:rgba(240,246,252,.4)!important}
 
-/* ---------- هوية اللوجو: إنجليزي Chakra Petch / عربي Reem Kufi، مستقيم (من غير ميل) ---------- */
-html .logo .le,html .brandhero b,html #splash .spw b{font-family:"Chakra Petch",sans-serif;font-style:normal;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+/* ---------- هوية اللوجو: إنجليزي Oxanium / عربي Reem Kufi، مستقيم (من غير ميل) ---------- */
+html .logo .le,html .brandhero b,html #splash .spw b{font-family:"Oxanium",sans-serif;font-style:normal;font-weight:700;letter-spacing:.08em;white-space:nowrap}
 html .logo .la,html .brandhero span,html #splash .spw span{font-family:"Reem Kufi",sans-serif;font-weight:700;transform:none}
 html body,html button,html input,html select,html textarea{font-family:var(--ryze-font)}
 html h2,html h3{letter-spacing:.2px}
@@ -184,11 +184,11 @@ html header.top .date{max-width:92px}
 /* ==========================================================================
    build 96 — تصحيح جذري: خطوط حادة + زجاج/معدن أقوى + تباين + شبكة الإحصائيات
    ========================================================================== */
-/* --- خطوط: عربي IBM Plex Sans Arabic / Cairo — إنجليزي وأرقام Chakra Petch / Inter --- */
-html body,html input,html select,html textarea,html button{font-family:"Chakra Petch","Inter","Cairo",system-ui,sans-serif;font-synthesis:none}
+/* --- خطوط: عربي IBM Plex Sans Arabic / Cairo — إنجليزي وأرقام Oxanium / Inter --- */
+html body,html input,html select,html textarea,html button{font-family:"Oxanium","Inter","Cairo",system-ui,sans-serif;font-synthesis:none}
 html body *{font-style:normal}
-html h1,html h2,html h3,html h4,html .fh,html .fh h3,html .tile b,html summary{font-family:"Chakra Petch","Inter","Cairo","Cairo",sans-serif;font-weight:700;font-style:normal;-webkit-font-smoothing:antialiased}
-html :is(.num,.big,.stat b,.flame,.dn,.dl,.ring .mid b){font-family:"Chakra Petch","Inter",sans-serif;font-weight:700}
+html h1,html h2,html h3,html h4,html .fh,html .fh h3,html .tile b,html summary{font-family:"Oxanium","Inter","Cairo","Cairo",sans-serif;font-weight:700;font-style:normal;-webkit-font-smoothing:antialiased}
+html :is(.num,.big,.stat b,.flame,.dn,.dl,.ring .mid b){font-family:"Oxanium","Inter",sans-serif;font-weight:700}
 html input,html select,html textarea{font-weight:600;font-style:normal}
 html .btn,html button.chip,html .tag,html .pill,html label.f{font-weight:700}
 html:lang(ar) body *:not(.le):not(.num){letter-spacing:normal}
@@ -222,7 +222,7 @@ html .sumg:has(>.stat:nth-child(4):last-child)>.stat{grid-column:span 3}
 html .sumg:has(>.stat:nth-child(2):last-child)>.stat{grid-column:span 3}
 html .sumg:has(>.stat:nth-child(1):last-child)>.stat{grid-column:span 6}
 
-/* ثيم C: فولاذ فحمي دافي + Cairo للعربي + Chakra Petch للإنجليزي والأرقام (build 97) */
+/* ثيم C: فولاذ فحمي دافي + Cairo للعربي + Oxanium للإنجليزي والأرقام (build 97) */
 html header.top{box-shadow:0 0 0 100vmax var(--ryze-canvas);clip-path:inset(0 -100vmax)}
 html body :is(.card,.tile,.sheet){border-radius:16px}
 html .fh,html .card.fold{border-radius:16px}
