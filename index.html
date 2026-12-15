@@ -221,19 +221,21 @@ nav.tabs svg{width:22px;height:22px}
 <script type="module" src="cloud.js"></script>
 <script src="foods.js"></script>
 <script src="foods2.js"></script>
+<script>window.RZLANGS=[['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['en','English'],['fr','Fran\u00e7ais']];</script>
 <script src="lang-en.js"></script>
+<script>(function(){try{var c=localStorage.getItem('hassanfit.lang');if(c&&c!=='ar'&&c!=='en'&&/^[a-z]{2}$/.test(c))document.write('<script src="lang-'+c+'.js"><\/script>')}catch(e){}})();</script>
 <script src="exercises.js"></script>
 <script src="push-config.js"></script>
 <script>
 (function(){
 'use strict';
-let LANG='ar';try{const sl=localStorage.getItem('hassanfit.lang');if(sl==='en'||sl==='ar')LANG=sl}catch(e){}
-const _=s=>(LANG==='en'&&window.EN&&Object.prototype.hasOwnProperty.call(window.EN,s))?window.EN[s]:s;
+let LANG='ar',UIL='ar';try{const sl=localStorage.getItem('hassanfit.lang');if(sl==='en'||sl==='ar'){LANG=sl;UIL=sl}else if(sl&&window.RZLANGS.some(x=>x[0]===sl)&&window.TL){LANG='en';UIL=sl}}catch(e){}
+const _=s=>{if(LANG!=='en'||!window.EN)return s;const h=Object.prototype.hasOwnProperty;if(UIL!=='en'&&window.TL&&h.call(window.TL,s))return window.TL[s];return h.call(window.EN,s)?window.EN[s]:s};
 const _n=(n,s)=>{const e=_(s);if(LANG!=='en'||e.indexOf('|')<0)return e;const p=e.split('|');return +n===1?p[0]:p[1]};
-document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+document.documentElement.lang=UIL;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
 {const ap=document.getElementById('app');if(ap){ap.lang=LANG;ap.dir=LANG==='ar'?'rtl':'ltr'}
- const lb=document.getElementById('langbtn');if(lb){lb.textContent=LANG==='ar'?'EN':'\u0639\u0631\u0628\u064a';lb.setAttribute('aria-label',LANG==='ar'?'Switch to English':'\u0627\u0644\u062a\u0628\u062f\u064a\u0644 \u0625\u0644\u0649 \u0627\u0644\u0639\u0631\u0628\u064a\u0629');
-  lb.onclick=()=>{try{localStorage.setItem('hassanfit.lang',LANG==='ar'?'en':'ar')}catch(e){};location.reload()}}}const $=s=>document.querySelector(s);
+ const lb=document.getElementById('langbtn');if(lb){lb.textContent=UIL.toUpperCase();lb.setAttribute('aria-label','Language');
+  lb.onclick=()=>{const ov=document.createElement('div');ov.id='rzlang';ov.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';const bx=document.createElement('div');bx.style.cssText='background:#22252B;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;max-width:340px;width:100%;display:grid;gap:8px;direction:ltr';window.RZLANGS.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x[0]===UIL?'':'alt');b.textContent=x[1];b.dir=x[0]==='ar'?'rtl':'ltr';b.onclick=()=>{try{localStorage.setItem('hassanfit.lang',x[0])}catch(e){};location.reload()};bx.appendChild(b)});ov.appendChild(bx);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov)}}}const $=s=>document.querySelector(s);
 const WNW={'صدر':'Chest','ضهر':'Back','ظهر':'Back','كتف':'Shoulders','اكتاف':'Shoulders','أكتاف':'Shoulders','دراع':'Arms','ذراع':'Arms','دراعات':'Arms','دراعين':'Arms','رجل':'Legs','رجلين':'Legs','ارجل':'Legs','أرجل':'Legs','رجليه':'Legs','تراي':'Triceps','ترايسبس':'Triceps','باي':'Biceps','بايسبس':'Biceps','بطن':'Abs','معدة':'Abs','سواعد':'Forearms','ساعد':'Forearms','كارديو':'Cardio','جسم':'Body','كامل':'Full','فول':'Full','بادي':'Body','علوي':'Upper','سفلي':'Lower','دفع':'Push','سحب':'Pull','يوم':'Day','اليوم':'Day','جلسة':'Session','تمرين':'Workout','تمارين':'Workout','تمرينة':'Workout','راحة':'Rest','برنامج':'Program','البرنامج':'Program','المدرب':'Coach','الأسبوع':'Week','اسبوع':'Week','أسبوع':'Week','أول':'1st','اول':'1st','الأول':'1st','الاول':'1st','تاني':'2nd','ثاني':'2nd','الثاني':'2nd','التاني':'2nd','تالت':'3rd','ثالث':'3rd','الثالث':'3rd','التالت':'3rd','رابع':'4th','الرابع':'4th','خامس':'5th','الخامس':'5th','سادس':'6th','أ':'A','ب':'B','ج':'C','مع':'with','و':'&','تقوية':'Strength','قوة':'Strength','عضلات':'Muscles','مقاومة':'Resistance','خفيف':'Light','ثقيل':'Heavy','هيبرتروفي':'Hypertrophy','حرق':'Fat burn','دهون':'Fat','لياقة':'Fitness','مرونة':'Mobility','إطالة':'Stretching','مؤخرة':'Glutes','فخذ':'Thighs','سمانة':'Calves','ترابيس':'Traps','جانبي':'Side','أمامي':'Front','خلفي':'Rear','المنزل':'Home','البيت':'Home','جيم':'Gym'};
 const WNA={'chest':'صدر','back':'ضهر','shoulder':'كتف','shoulders':'كتف','delts':'كتف','arm':'دراع','arms':'دراع','leg':'رجل','legs':'رجل','triceps':'ترايسبس','tricep':'ترايسبس','biceps':'بايسبس','bicep':'بايسبس','abs':'بطن','core':'بطن','forearms':'سواعد','cardio':'كارديو','body':'جسم','full':'كامل','upper':'علوي','lower':'سفلي','push':'دفع','pull':'سحب','day':'يوم','session':'جلسة','workout':'تمرين','training':'تمرين','rest':'راحة','program':'برنامج','week':'أسبوع','glutes':'مؤخرة','thighs':'فخذ','calves':'سمانة','traps':'ترابيس','hypertrophy':'هيبرتروفي','strength':'قوة','power':'قوة','home':'المنزل','gym':'جيم','light':'خفيف','heavy':'ثقيل','a':'أ','b':'ب','c':'ج','and':'و','with':'مع'};
 const AD={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
@@ -256,7 +258,7 @@ const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.get
 const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEY='hassanfit.v2',KEY1='hassanfit.v1';
-const AR=(d,o)=>d.toLocaleDateString(LANG==='en'?'en-US':'ar-EG-u-nu-latn',o);
+const AR=(d,o)=>d.toLocaleDateString(LANG==='en'?({en:'en-US',fr:'fr-FR',es:'es-ES',de:'de-DE',tr:'tr-TR',it:'it-IT',pt:'pt-BR',ru:'ru-RU'}[UIL]||'en-US'):'ar-EG-u-nu-latn',o);
 
 /* ================= data ================= */
 const EXS=[
@@ -2966,7 +2968,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='98';
+const APP_BUILD='99';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3206,8 +3208,8 @@ function settingsCard(){
   const t=(S.settings&&S.settings.theme)||'auto';
   const chip=(act,v,l,on)=>'<button class="chip'+(on?' on':'')+'" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'">'+esc(l)+'</button>';
   return '<div class="card" id="setcard"><h3>⚙️ '+esc(_('إعدادات التطبيق'))+'</h3>'
-   +'<div class="approw"><div class="muted">'+esc(_('اللغة'))+'</div><div class="chips">'+chip('setlang','ar','العربية',LANG==='ar')+chip('setlang','en','English',LANG==='en')+'</div></div></div>'}
-FX.setlang=function(d){if(d.v===LANG)return;try{localStorage.setItem('hassanfit.lang',d.v)}catch(e){}location.reload()};
+   +'<div class="approw"><div class="muted">'+esc(_('اللغة'))+'</div><div class="chips">'+window.RZLANGS.map(x=>chip('setlang',x[0],x[1],x[0]===UIL)).join('')+'</div></div></div>'}
+FX.setlang=function(d){if(d.v===UIL)return;try{localStorage.setItem('hassanfit.lang',d.v)}catch(e){}location.reload()};
 (function(){const a0=accUi;accUi=function(){a0();
   if(document.getElementById('setcard'))return;
   const b=document.querySelector('#main [data-act="signout"]');if(!b)return;
