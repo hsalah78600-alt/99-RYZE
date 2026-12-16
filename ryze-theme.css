@@ -18,7 +18,7 @@ html:root:root{
   /* --- الحالات --- */
   --ryze-ok:#2EA043; --ryze-warn:#D29922; --ryze-danger:#DA3633;
   /* --- الخطوط --- */
-  --ryze-font:"Oxanium","Inter","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;   /* إنجليزي: Oxanium — عربي: Reem Kufi (كوفي هندسي زي اللوجو) */
+  --ryze-font:"Oxanium","Inter","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;   /* إنجليزي: Oxanium — عربي: Cairo (كوفي هندسي زي اللوجو) */
   --ryze-num:"Oxanium","Inter","Cairo",system-ui,sans-serif;
 
   /* ربط التوكنز القديمة بالجديدة (علشان كل المكونات تتلوّن تلقائي) */
@@ -32,9 +32,8 @@ html:root:root{
 html{background:var(--ryze-canvas)}
 html body{min-height:100vh;min-height:100dvh;font-family:var(--ryze-font);
   background:radial-gradient(ellipse 120% 40% at 50% 12%,rgba(150,146,138,.10) 0%,rgba(150,146,138,0) 70%),linear-gradient(180deg,#101215 0%,#16181C 22%,#14161A 60%,#101215 100%);
-  background-attachment:fixed}
-html body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:soft-light;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  background-attachment:scroll}
+html body::before{display:none}
 #app{position:relative;z-index:1}
 
 /* ---------- القوائم الثابتة (Canvas): الشريط العلوي + شريط التنقل ---------- */
@@ -53,7 +52,7 @@ html .logo .le i,html .brandhero b i,html #splash .spw b i{color:inherit;-webkit
 html .logo .la{color:var(--ryze-text)}
 
 /* ---------- الكروت الزجاجية ---------- */
-html .card,html .tile,html .gbtn,html .payreq,html .sg{background:var(--ryze-glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+html .card,html .tile,html .gbtn,html .payreq,html .sg{background:var(--ryze-glass);
   border:1px solid var(--ryze-border);box-shadow:var(--ryze-sheen)}
 html .card.muted{box-shadow:none}
 html .stat{background:rgba(255,255,255,.035);border:1px solid var(--ryze-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
@@ -107,9 +106,9 @@ html .pill.warn,html .pill.mid{background:var(--ryze-warn);color:#0E0F12}
 
 html [style*="border:1px solid var(--accent)"]{border-color:rgba(240,246,252,.4)!important}
 
-/* ---------- هوية اللوجو: إنجليزي Oxanium / عربي Reem Kufi، مستقيم (من غير ميل) ---------- */
+/* ---------- هوية اللوجو: إنجليزي Oxanium / عربي Cairo، مستقيم (من غير ميل) ---------- */
 html .logo .le,html .brandhero b,html #splash .spw b{font-family:"Oxanium",sans-serif;font-style:normal;font-weight:700;letter-spacing:.08em;white-space:nowrap}
-html .logo .la,html .brandhero span,html #splash .spw span{font-family:"Reem Kufi",sans-serif;font-weight:700;transform:none}
+html .logo .la,html .brandhero span,html #splash .spw span{font-family:"Cairo",sans-serif;font-weight:700;transform:none}
 html body,html button,html input,html select,html textarea{font-family:var(--ryze-font)}
 html h2,html h3{letter-spacing:.2px}
 html .tx{font-family:var(--ryze-font)}
@@ -200,7 +199,7 @@ html .muted,html .sync,html .date{color:#BDB9B0}
 html .sync.ok{color:#4ADE80}
 
 /* --- زجاج داكن مصقول --- */
-html body :is(.card,.tile,.sheet,.item.card){background:linear-gradient(180deg,rgba(42,45,52,.94) 0%,rgba(26,28,33,.97) 100%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 32px rgba(0,0,0,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body :is(.card,.tile,.sheet,.item.card){background:linear-gradient(180deg,rgba(42,45,52,.94) 0%,rgba(26,28,33,.97) 100%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.5);}
 html body .stat{background:linear-gradient(180deg,rgba(42,45,52,.95),rgba(28,30,35,.97));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.6)}
 html body :is(input,select,textarea){background:rgba(14,15,18,.78);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
 html body :is(input,select,textarea):focus{border-color:#D8D4CB;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 0 0 2px rgba(203,213,225,.28)}

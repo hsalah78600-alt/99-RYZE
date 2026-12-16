@@ -1,10 +1,10 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v101';
-const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'lang-fr.js', 'lang-es.js', 'lang-ru.js', 'ryze-theme.css', 'exercises.js',
+const CACHE = 'hassanfit-v102';
+const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'ryze-theme.css', 'exercises.js',
   'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -22,20 +22,16 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('firebaseio.com') || url.hostname.endsWith('identitytoolkit.googleapis.com')) return;
 
   if (url.origin === location.origin) {
-    /* ملفات التطبيق: النت أولا، بس لو اتأخر أكتر من ثانيتين ونص نفتح من الكاش علشان الفتح يبقى سريع */
-    const fromCache = () => caches.match(req).then(r => r || caches.match('index.html'));
-    const job = new Promise(resolve => {
-      let done = false;
-      const fin = r => { if (!done && r) { done = true; resolve(r); } };
-      const t = setTimeout(() => { fromCache().then(fin); }, 2500);
-      fetch(req).then(res => {
-        clearTimeout(t);
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        fin(res);
-      }).catch(() => { clearTimeout(t); fromCache().then(r => { if (!done) { done = true; resolve(r || Response.error()); } }); });
-    });
-    e.respondWith(job);
-    e.waitUntil(job.catch(() => {}));
+    /* ملفات التطبيق: من الكاش فورًا (فتح سريع) وتتحدّث في الخلفية. النسخة الجديدة بتوصل بإشعار التحديث */
+    const key = req.mode === 'navigate' ? 'index.html' : req;
+    e.respondWith(caches.match(key).then(cached => {
+      const net = fetch(req).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+        return res;
+      }).catch(() => null);
+      if (cached) { e.waitUntil(net); return cached; }
+      return net.then(r => r || caches.match('index.html') || Response.error());
+    }));
     return;
   }
   /* الخطوط ومكتبات Firebase: من الكاش لو موجودة وتتحدّث في الخلفية */
