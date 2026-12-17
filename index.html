@@ -2055,8 +2055,8 @@ function vSet(){
 /* ================= layer (modals) ================= */
 function pickerList(q,m){
   q=(q||'').trim();
-  const list=allEx().filter(e=>(m==='الكل'||e.m===m)&&(!q||biHit([e.n,e.e,e.n2],q)));
-  return list.map(e=>'<div class="row" style="margin-bottom:8px"><button class="btn alt block" style="flex:1;margin:0;text-align:start" data-act="'+(exLib(e.id)?'exinfo':'pick')+'" data-id="'+esc(e.id)+'">'+(window.exThumb?exThumb(e.id):'')+((U.pc||{})[e.id]?'<b style="color:#22c55e">✓'+(U.pc[e.id]>1?' ×'+U.pc[e.id]:'')+' </b>':'')+esc(e.n)+' <span class="muted">· '+esc(_(e.m))+(e.e?' · '+esc(_(e.e)):'')+'</span></button><button class="btn line sm" data-act="pick" data-id="'+esc(e.id)+'" aria-label="'+_('أضيف التمرين')+'">+</button><button class="btn line sm" data-act="unpick" data-id="'+esc(e.id)+'" aria-label="'+_('شيل التمرين')+'">−</button></div>').join('')||_('<div class="muted">مفيش نتايج. اعمل تمرين جديد من تحت.</div>');
+  const list=(window.__exScope?window.__exScope(allEx()):allEx()).filter(e=>(m==='الكل'||e.m===m)&&(!q||biHit([e.n,e.e,e.n2],q)));
+  return (window.__exNote?window.__exNote():'')+list.map(e=>'<div class="row" style="margin-bottom:8px"><button class="btn alt block" style="flex:1;margin:0;text-align:start" data-act="'+(exLib(e.id)?'exinfo':'pick')+'" data-id="'+esc(e.id)+'">'+(window.exThumb?exThumb(e.id):'')+((U.pc||{})[e.id]?'<b style="color:#22c55e">✓'+(U.pc[e.id]>1?' ×'+U.pc[e.id]:'')+' </b>':'')+esc(e.n)+' <span class="muted">· '+esc(_(e.m))+(e.e?' · '+esc(_(e.e)):'')+'</span></button><button class="btn line sm" data-act="pick" data-id="'+esc(e.id)+'" aria-label="'+_('أضيف التمرين')+'">+</button><button class="btn line sm" data-act="unpick" data-id="'+esc(e.id)+'" aria-label="'+_('شيل التمرين')+'">−</button></div>').join('')||_('<div class="muted">مفيش نتايج. اعمل تمرين جديد من تحت.</div>');
 }
 function renderLayer(){
   const L=$('#layer'),m=U.modal;
@@ -2968,7 +2968,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='102';
+const APP_BUILD='103';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -6518,6 +6518,108 @@ function init(){
 }
 window.__rzIcons=walk;
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+})();
+
+/* ---- build 103: تمارين البيت / الجيم: العميل بيشوف حسب اختياره، والمدرب أو الأدمن بس هما اللي يغيّروه ---- */
+(function(){
+const EQV=['gym','home','both'];
+const EQN={gym:'جيم كامل',home:'تمارين منزلية',both:'الاتنين'};
+/* المعدات اللي تنفع في البيت. "أخرى" فيها أدوات جيم تقيلة بنستبعدها بالاسم */
+const HOME_E=['وزن الجسم','دامبل','كيتل بيل','باند'];
+const GYM_ONLY=/زحافة|حجر|أطلس|سيارة|برميل|جذع|كونان|جرس|المعركة|الثقيل|سلاسل|سلسلة|بروولر|ريكشو|النير|المطرقة|الإطار|وول بول|ساندباج|طبق|ضغط سفند بالبليت|رفرفة أمامي بليت|ميديسن|منصة|المتوازي|كيس رمل|تسلق الحبل|تزلج|سلالم باور|صندوق|روكي|هارنس|بنش|حلق|الدراجة|قمع|أقماع|الحواجز|لندن|كيبينج|كروسيفيكس|جيروندا|ثلاث نقاط|دفع صدر|عدو|فوق الرأس|فوق الراس|ضرب|سبرنت|التقاط|بثقل|جهاز|بار سميك|لف الجذع/;
+/* أدوات الجيم التقيلة اللي جوه "أخرى": بنحدّدها من الاسم العربي الأصلي مرة واحدة ونحتفظ بالـ id */
+let GYMIDS=null,HE=null,HO=null;
+function initEq(){
+  if(GYMIDS)return;
+  GYMIDS={};HE=HOME_E.map(x=>_(x));HO=_('أخرى');
+  (window.EXLIB||[]).forEach(x=>{if(x.e==='أخرى'&&GYM_ONLY.test(x.n||''))GYMIDS[x.id]=1});
+  (window.FEDB||[]).forEach(x=>{if(x.e==='أخرى'&&GYM_ONLY.test(x.n||''))GYMIDS['fe_'+x.i]=1});
+}
+function homeOk(x){
+  initEq();
+  const e=x.e||'';
+  if(!e)return true;
+  if(HE.indexOf(e)>=0)return true;
+  if(e===HO)return !GYMIDS[x.id];
+  return false;
+}
+const valid=v=>EQV.indexOf(v)>=0;
+function effEquipOf(plan,prof){
+  if(plan&&valid(plan.equip))return plan.equip;
+  const i=prof&&prof.intake;
+  return i&&valid(i.equip)?i.equip:'gym';
+}
+const myEquip=()=>isCoach()?'both':effEquipOf(activePlan(),S.profile);
+function coachEquip(){const d=U.cc&&U.cc.detail;if(!d||!d.T)return 'gym';return effEquipOf(U.cc.edit||d.plan,d.T.profile)}
+function scope(){
+  if(U.modal!=='picker')return null;
+  if(U.pickMode==='cplan'){
+    if(!(U.cc&&U.cc.sel)||coachEquip()!=='home')return null;
+    return U.eqAll===U.cc.sel.uid?null:'home';
+  }
+  if(isCoach())return null;
+  return myEquip()==='home'?'home':null;
+}
+window.__exScope=function(l){return scope()==='home'?l.filter(homeOk):l};
+window.__exNote=function(){
+  if(U.modal!=='picker')return '';
+  if(U.pickMode==='cplan'){
+    if(!(U.cc&&U.cc.sel)||coachEquip()!=='home')return '';
+    const all=U.eqAll===U.cc.sel.uid;
+    return '<div class="card eqnote" style="margin-bottom:10px"><div class="muted" style="line-height:1.7">'+esc(all?_('بتشوف كل التمارين. العميل ده على «تمارين منزلية».'):_('العميل ده على «تمارين منزلية»، فالقايمة تمارين البيت بس.'))+'</div><button class="btn line sm" style="margin-top:8px" data-act="eqall">'+esc(all?_('تمارين البيت بس'):_('اعرض كل التمارين'))+'</button></div>';
+  }
+  if(scope()!=='home')return '';
+  return '<div class="card eqnote" style="margin-bottom:10px"><div class="muted" style="line-height:1.7">'+esc(_('بتشوف تمارين البيت بس. لو بقيت تتمرن في الجيم كلّم مدربك يغيّرها.'))+'</div></div>';
+};
+FX.eqall=function(){const c=U.cc&&U.cc.sel;if(!c)return;U.eqAll=U.eqAll===c.uid?null:c.uid;renderLayer()};
+
+/* العميل: بعد ما يحفظ الاستمارة مرة، اختيار الأدوات يتقفل. المدرب بس يغيّره */
+{const o=FX.intake;FX.intake=function(){
+  const r=o.apply(this,arguments);
+  try{if(intakeDone()&&!isCoach()){
+    const s=$('#it_eq');
+    if(s){s.value=myEquip();s.disabled=true;
+      const n=document.createElement('div');n.className='muted';n.style.cssText='font-size:12px;margin:4px 0 8px';n.textContent=_('الاختيار ده مدربك هو اللي بيغيّره.');
+      s.insertAdjacentElement('afterend',n)}
+  }}catch(e){}
+  return r}}
+{const o=FX.intakesave;FX.intakesave=function(){
+  const prev=intakeDone()&&S.profile.intake?S.profile.intake.equip:null;
+  const r=o.apply(this,arguments);
+  try{if(prev&&S.profile.intake&&S.profile.intake.equip!==prev){S.profile.intake.equip=prev;save()}}catch(e){}
+  return r}}
+
+/* المدرب / الأدمن: كارت تعديل نوع التمارين في صفحة العميل */
+function equipCard(p){
+  const d=U.cc&&U.cc.detail;if(!d)return '';
+  const cur=effEquipOf(d.plan,p),own=p&&p.intake&&valid(p.intake.equip)?p.intake.equip:null;
+  const set=d.plan&&valid(d.plan.equip);
+  let h='<div class="card eqcard"><h3 style="margin:0 0 6px">'+esc(_('نوع تمارين العميل'))+'</h3>'
+   +'<div class="muted" style="line-height:1.7;margin-bottom:8px">'+esc(_('العميل بيشوف في قايمة التمارين اللي تحدده هنا. لو نزل الجيم أو رجع البيت غيّرها.'))+(own&&!set?' '+esc(_('اختياره في الاستمارة: '))+esc(_(EQN[own])):'')+'</div>'
+   +'<div class="row" style="gap:8px"><select id="ceq" aria-label="'+esc(_('نوع تمارين العميل'))+'" style="flex:1">'+EQV.map(v=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+esc(_(EQN[v]))+'</option>').join('')+'</select>'
+   +'<button class="btn sm" data-act="ceqsave">'+esc(_('حفظ'))+'</button></div></div>';
+  return h;
+}
+{const o=intakeCard;intakeCard=function(p){return o.apply(this,arguments)+equipCard(p)}}
+FX.ceqsave=async function(){
+  const d=U.cc&&U.cc.detail,c=U.cc&&U.cc.sel,s=$('#ceq');if(!d||!c||!s)return;
+  const v=s.value;if(!valid(v))return;
+  const pl=d.plan?JSON.parse(JSON.stringify(d.plan)):{updated:0};
+  pl.equip=v;
+  toast(_('جاري الحفظ…'));
+  try{await CLOUD.setPlan(c.uid,pl);d.plan=pl;renderCoachApp();toast(_('اتحفظ. العميل هيشوف: ')+_(EQN[v]))}
+  catch(e){toast(_('تعذر الحفظ. اتأكد إنك نشرت قواعد Firebase الجديدة'))}
+};
+/* حفظ خطة المدرب بيبني plan جديد، فلازم equip يفضل فيه */
+{const s0=saveClientPlan;saveClientPlan=function(){
+  const e=U.cc&&U.cc.edit,d=U.cc&&U.cc.detail;
+  const eq=(e&&valid(e.equip)&&e.equip)||(d&&d.plan&&valid(d.plan.equip)&&d.plan.equip)||null;
+  const C0=CLOUD,orig=C0&&C0.setPlan;let patched=false;
+  try{if(orig&&eq){C0.setPlan=function(uid,plan){try{plan.equip=eq}catch(x){}return orig.call(C0,uid,plan)};patched=true}}catch(x){}
+  const p=s0.apply(this,arguments);
+  if(patched)try{C0.setPlan=orig}catch(x){}
+  return p}}
+window.__rzEquip={effEquipOf,homeOk,myEquip};
 })();
 
 /* ================= init ================= */

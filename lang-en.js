@@ -1901,5 +1901,16 @@ window.EN={
 "متابعة التمرين الحالي": "Continue current workout",
 "معدل الالتزام اليومي": "Daily compliance",
 "مكتمل": "Completed",
-"يوم التزام": "day streak"
+"يوم التزام": "day streak",
+"بتشوف كل التمارين. العميل ده على «تمارين منزلية».": "You're seeing all exercises. This client is set to «Home workouts».",
+"العميل ده على «تمارين منزلية»، فالقايمة تمارين البيت بس.": "This client is set to «Home workouts», so the list shows home exercises only.",
+"تمارين البيت بس": "Home exercises only",
+"اعرض كل التمارين": "Show all exercises",
+"بتشوف تمارين البيت بس. لو بقيت تتمرن في الجيم كلّم مدربك يغيّرها.": "You're seeing home exercises only. If you start training at the gym, ask your coach to change it.",
+"الاختيار ده مدربك هو اللي بيغيّره.": "Only your coach can change this.",
+"نوع تمارين العميل": "Client's workout type",
+"العميل بيشوف في قايمة التمارين اللي تحدده هنا. لو نزل الجيم أو رجع البيت غيّرها.": "The client's exercise list follows what you set here. Change it if they move to the gym or back home.",
+"اختياره في الاستمارة: ": "Their choice in the form: ",
+"اتحفظ. العميل هيشوف: ": "Saved. The client will see: ",
+"تعذر الحفظ. اتأكد إنك نشرت قواعد Firebase الجديدة": "Couldn't save. Make sure you've published the new Firebase rules"
 };
