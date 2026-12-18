@@ -143,6 +143,35 @@ const Cloud = {
     await s.F.setDoc(s.F.doc(s.db, 'coachCodes', code), clean({ coachId, name }));
   },
 
+  /* ===== دليل الكباتن: بيظهر للعميل اللي من غير كابتن بعد موافقة الأدمن ===== */
+  async coachDirList() {
+    const s = await sdk();
+    const q = await s.F.getDocs(s.F.query(s.F.collection(s.db, 'coachDir'), s.F.where('approved', '==', true), s.F.limit(60)));
+    return q.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+  },
+  async coachDirAll() {
+    const s = await sdk();
+    const q = await s.F.getDocs(s.F.query(s.F.collection(s.db, 'coachDir'), s.F.limit(200)));
+    return q.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+  },
+  async coachDirGet(uid) {
+    const s = await sdk();
+    const d = await s.F.getDoc(s.F.doc(s.db, 'coachDir', uid));
+    return d.exists() ? Object.assign({ uid }, d.data()) : null;
+  },
+  async coachDirSet(uid, data) {
+    const s = await sdk();
+    await s.F.setDoc(s.F.doc(s.db, 'coachDir', uid), clean(data));
+  },
+  async coachDirApprove(uid, v) {
+    const s = await sdk();
+    await s.F.setDoc(s.F.doc(s.db, 'coachDir', uid), { approved: !!v }, { merge: true });
+  },
+  async coachDirDelete(uid) {
+    const s = await sdk();
+    await s.F.deleteDoc(s.F.doc(s.db, 'coachDir', uid));
+  },
+
   async writeChunk(uid, id, obj) {
     const s = await sdk();
     await s.F.setDoc(s.F.doc(s.db, 'users', uid, 'data', id), clean(obj));
