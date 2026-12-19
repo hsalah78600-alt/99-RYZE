@@ -2969,7 +2969,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='104';
+const APP_BUILD='105';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3162,26 +3162,27 @@ FX.aiorg=async function(d,t){
 };
 /* ---- client: check off planned meals ---- */
 const planDone=(k,id)=>(S.meals[k]||[]).some(e=>e.pid===id);
-function planStats(k){const pl=activePlan(),L=(pl&&pl.meals)||[];let dn=0;const pm={};
+const dietPlan=()=>window.__dietPlan?window.__dietPlan():activePlan();
+function planStats(k){const pl=dietPlan(),L=(pl&&pl.meals)||[];let dn=0;const pm={};
   L.forEach(x=>{const d=planDone(k,x.id)?1:0;dn+=d;const a=pm[x.meal]||(pm[x.meal]=[0,0]);a[0]+=d;a[1]++});
   return{L,dn,tot:L.length,pm}}
 planMealsHtml=function(){
-  const pl=activePlan(),L=(pl&&pl.meals)||[];if(!L.length||isCoach())return '';
+  const pl=dietPlan(),L=(pl&&pl.meals)||[];if(!L.length||isCoach())return '';
   const k=dkey(),st=planStats(k),pct=st.tot?Math.round(st.dn/st.tot*100):0;
-  let h='<h2>'+esc(_('خطة أكلك من المدرب'))+'</h2><div class="card"><div class="row sp"><b>'+esc(_('النهاردة'))+'</b><b class="num">'+st.dn+' / '+st.tot+' · '+pct+'%</b></div><div class="pbar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><div class="muted" style="font-size:12px">'+esc(_('علّم على كل صنف بعد ما تاكله، وهيتسجّل في أكلك النهاردة.'))+'</div>';
+  let h='<h2>'+esc(pl.self?_('نظامك الغذائي'):_('خطة أكلك من المدرب'))+'</h2><div class="card"><div class="row sp"><b>'+esc(_('النهاردة'))+'</b><b class="num">'+st.dn+' / '+st.tot+' · '+pct+'%</b></div><div class="pbar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><div class="muted" style="font-size:12px">'+esc(_('علّم على كل صنف بعد ما تاكله، وهيتسجّل في أكلك النهاردة.'))+'</div>';
   slotOrder(pl.order,PS_DEF_T,L).forEach(m=>{const it=L.filter(x=>x.meal===m);if(!it.length)return;
     const dn=it.filter(x=>planDone(k,x.id)).length,full=dn===it.length;
     h+='<div class="pmeal'+(full?' full':'')+'"><div class="row sp"><b>'+esc(_(m))+' <span class="muted num" style="font-weight:400">'+dn+'/'+it.length+'</span></b><button class="btn'+(full?' alt':'')+' sm" data-act="ptickmeal" data-v="'+esc(m)+'">'+esc(full?_('✓ الوجبة تمت'):_('تمت الوجبة كلها'))+'</button></div>'
-     +it.map(x=>{const on=planDone(k,x.id);return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="ptick" data-id="'+esc(x.id)+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(mealName(x))+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+mealLabel(x)+(x.q?' <span class="muted">('+esc(x.q)+')</span>':'')+(x.est?'<span class="pest">'+esc(_('تقديري'))+'</span>':'')+'</div><div class="muted num" style="font-size:12px">'+fmt(x.k)+_(' سعر · ب ')+fmt(x.p)+_(' · ك ')+fmt(x.c)+_(' · د ')+fmt(x.f)+'</div></div></div>'}).join('')+'</div>'});
+     +it.map(x=>{const on=planDone(k,x.id);return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="ptick" data-id="'+esc(x.id)+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(mealName(x))+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+mealLabel(x)+(x.q?' <span class="muted">('+esc(x.q)+')</span>':'')+(x.est?'<span class="pest">'+esc(_('تقديري'))+'</span>':'')+(x.tr?'<span class="pest">'+esc(_('مكافأة'))+'</span>':'')+'</div><div class="muted num" style="font-size:12px">'+fmt(x.k)+_(' سعر · ب ')+fmt(x.p)+_(' · ك ')+fmt(x.c)+_(' · د ')+fmt(x.f)+'</div></div></div>'}).join('')+'</div>'});
   return h+(pl.note?'<div class="muted" style="margin-top:10px;font-size:13px">📝 '+esc(pl.note)+'</div>':'')+'</div>';
 };
 function planTick(x,on){const k=dkey();S.meals[k]=S.meals[k]||[];
   const has=planDone(k,x.id);
   if(on&&!has)S.meals[k].push(Object.assign(planItemMeal(x),{pid:x.id}));
   if(!on&&has)S.meals[k]=S.meals[k].filter(e=>e.pid!==x.id)}
-FX.ptick=function(d){const pl=activePlan(),x=((pl&&pl.meals)||[]).find(y=>y.id===d.id);if(!x)return;
+FX.ptick=function(d){const pl=dietPlan(),x=((pl&&pl.meals)||[]).find(y=>y.id===d.id);if(!x)return;
   planTick(x,!planDone(dkey(),x.id));try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}save();render()};
-FX.ptickmeal=function(d){const pl=activePlan(),it=((pl&&pl.meals)||[]).filter(y=>y.meal===d.v);if(!it.length)return;
+FX.ptickmeal=function(d){const pl=dietPlan(),it=((pl&&pl.meals)||[]).filter(y=>y.meal===d.v);if(!it.length)return;
   const k=dkey(),all=it.every(x=>planDone(k,x.id));it.forEach(x=>planTick(x,!all));save();render();toast(all?_('اتلغت علامة الوجبة'):_('اتسجّلت الوجبة'))};
 /* ---- summary for the coach ---- */
 (function(){
@@ -6923,6 +6924,227 @@ FX.cdrm=async function(x){
   try{await CLOUD.coachDirDelete(x.id);U.cdAll=(U.cdAll||[]).filter(z=>z.uid!==x.id);U.dirL=null;toast(_('اتحذف من الدليل'));renderCoachApp()}
   catch(e){toast(_('تعذر الحفظ. اتأكد إن قواعد Firebase الجديدة اتنشرت'))}};
 window.__rzSolo={tplOf,mineSync,applyTpl};
+})();
+
+/* ===== build 105: أنظمة أكل جاهزة للعميل من غير كابتن (مولّد على سعراتك وماكروزك واختياراتك) ===== */
+(function(){
+const WZ=window.RZWZ,V=WZ.views,optBtn=WZ.optBtn;
+const hasCoach=()=>!!(C.profile&&C.profile.coachId);
+const css=document.createElement('style');
+css.textContent='.dfg{margin-top:14px}.dfg>b{display:block;margin-bottom:8px}.dfc{display:flex;flex-wrap:wrap;gap:6px}.dfc .chip{font-size:13px}'
+ +'.dtt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dtt span{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--surface2)}'
+ +'.dfm{margin-top:6px}.dfm b{font-size:12px}.dfm .it{font-size:12px;color:var(--muted);line-height:1.8}.dstale{font-size:12px;color:var(--warn,#e0a040);margin-top:8px;line-height:1.7}';
+document.head.appendChild(css);
+
+/* ---------- قاعدة الاختيارات: [اسم الصنف في قاعدة الأكل, الأدوار, أقل, أكتر, الافتراضي, الخطوة بالجرام] ----------
+   M بروتين وجبة رئيسية · B بروتين فطار · S بروتين/ألبان سناك · C نشويات وجبة رئيسية · K نشويات فطار · P نشويات قبل التمرين
+   R فاكهة · N مكسرات · F زيت · V سلطة/خضار للوجبة الرئيسية (كمية ثابتة) · W خضار للفطار (كمية ثابتة) */
+const FD=[
+ ['صدر فراخ مشوي بدون جلد','M',80,320,170,5],['وراك فراخ مشوية بدون جلد','M',80,300,150,5],['شيش طاووق','M',80,300,150,5],
+ ['صدر ديك رومي مشوي','M',80,320,170,5],['لحمة مفرومة بقري مطبوخة 90% خالية الدهن','M',80,280,150,5],['ستيك بقري سيرلوين مشوي','M',80,280,150,5],
+ ['كفتة مشوية','M',80,250,130,5],['بلطي مشوي','M',100,350,200,5],['سلمون مشوي','M',80,250,140,5],['جمبري مسلوق','M',80,300,150,5],
+ ['تونة معلبة في مياه','MBS',60,250,120,5],['بيض مسلوق','B',100,300,150,50],['جبنة قريش قليلة الدسم','BS',80,350,150,5],
+ ['زبادي يوناني 0% دسم','BS',100,400,200,5],['زبادي خالي الدسم','S',100,400,200,5],['لبن رايب','S',150,400,250,5],
+ ['جبنة بيضاء قليلة الدسم','BS',40,150,70,5],['واي بروتين بودرة','S',15,60,30,5],
+ ['أرز أبيض مسلوق','C',100,500,250,5],['أرز بسمتي مسلوق','C',100,500,250,5],['أرز بني مسلوق','C',100,450,220,5],
+ ['مكرونة مسلوقة','C',100,450,220,5],['مكرونة قمح كامل مسلوقة','C',100,450,220,5],['بطاطس مشوية في الفرن','C',100,500,300,5],
+ ['بطاطا مشوية','C',100,450,250,5],['برغل مطبوخ','C',100,450,250,5],['كشري طبق كامل','C',150,500,300,5],['عدس مسلوق','C',100,350,200,5],
+ ['شوفان جاف','KP',30,150,60,5],['عيش بلدي','K',40,200,80,5],['توست أسمر قمح كامل','KP',30,150,70,5],['فول مدمس مطبوخ بدون زيت','K',100,400,200,5],
+ ['موز','RP',100,250,150,5],['تفاح','R',100,300,160,5],['برتقال','R',100,300,160,5],['فراولة','R',100,300,150,5],['مانجو','R',100,300,150,5],['تمر','RP',20,80,40,5],
+ ['لوز','N',0,50,20,5],['زبدة فول سوداني','N',0,40,15,5],['مكسرات مشكلة','N',0,50,20,5],
+ ['زيت زيتون','F',0,30,10,5],
+ ['سلطة بلدي','V',200,200,200,5],['سلطة جرجير','V',150,150,150,5],['بروكلي مسلوق','V',150,150,150,5],['سلطة خضرا بالصلصة','V',150,150,150,5],
+ ['سبانخ مطبوخة','V',150,150,150,5],['فاصوليا خضراء','V',150,150,150,5],['كوسة','V',150,150,150,5],
+ ['خيار','W',100,100,100,5],['طماطم','W',100,100,100,5],['جرجير','W',80,80,80,5]];
+/* اللي بيظهر للعميل يختار منه */
+const GRP={
+ p:['صدر فراخ مشوي بدون جلد','وراك فراخ مشوية بدون جلد','شيش طاووق','صدر ديك رومي مشوي','لحمة مفرومة بقري مطبوخة 90% خالية الدهن','ستيك بقري سيرلوين مشوي','كفتة مشوية','بلطي مشوي','سلمون مشوي','جمبري مسلوق','تونة معلبة في مياه','بيض مسلوق','جبنة قريش قليلة الدسم'],
+ c:['أرز أبيض مسلوق','أرز بسمتي مسلوق','أرز بني مسلوق','مكرونة مسلوقة','مكرونة قمح كامل مسلوقة','بطاطس مشوية في الفرن','بطاطا مشوية','برغل مطبوخ','كشري طبق كامل','عدس مسلوق','شوفان جاف','عيش بلدي','توست أسمر قمح كامل','فول مدمس مطبوخ بدون زيت'],
+ s:['زبادي يوناني 0% دسم','زبادي خالي الدسم','لبن رايب','جبنة بيضاء قليلة الدسم','واي بروتين بودرة','موز','تفاح','برتقال','فراولة','مانجو','تمر','لوز','زبدة فول سوداني','مكسرات مشكلة'],
+ t:['شوكولاتة داكنة 70%','آيس كريم فانيليا','أم علي','مهلبية','أرز باللبن','بسبوسة','كنافة بالمكسرات','حلاوة طحينية','سنيكرز']};
+const DEFSEL=['صدر فراخ مشوي بدون جلد','وراك فراخ مشوية بدون جلد','لحمة مفرومة بقري مطبوخة 90% خالية الدهن','بلطي مشوي','بيض مسلوق','جبنة قريش قليلة الدسم',
+ 'أرز أبيض مسلوق','مكرونة مسلوقة','بطاطس مشوية في الفرن','شوفان جاف','عيش بلدي','فول مدمس مطبوخ بدون زيت',
+ 'زبادي يوناني 0% دسم','موز','تفاح','لوز'];
+const DEFTR=['شوكولاتة داكنة 70%','آيس كريم فانيليا','أم علي'];
+const DEFR={M:['صدر فراخ مشوي بدون جلد','وراك فراخ مشوية بدون جلد','لحمة مفرومة بقري مطبوخة 90% خالية الدهن'],B:['بيض مسلوق','جبنة قريش قليلة الدسم','تونة معلبة في مياه'],
+ S:['زبادي يوناني 0% دسم','جبنة قريش قليلة الدسم','لبن رايب'],C:['أرز أبيض مسلوق','مكرونة مسلوقة','بطاطس مشوية في الفرن'],K:['عيش بلدي','شوفان جاف','توست أسمر قمح كامل'],
+ P:['موز','تمر','شوفان جاف'],R:['موز','تفاح','برتقال'],N:['لوز','مكسرات مشكلة']};
+/* الوجبات: نصيب السعرات من اليوم (بالمية) */
+const SH={3:[['فطار',30],['غدا',40],['عشا',30]],
+ 4:[['فطار',25],['غدا',35],['سناك العصر',15],['عشا',25]],
+ 5:[['فطار',24],['سناك الصبح',10],['غدا',30],['سناك العصر',10],['عشا',26]],
+ 6:[['فطار',22],['سناك الصبح',8],['غدا',28],['سناك العصر',8],['سناك قبل التمرين',10],['عشا',24]]};
+/* وزن توزيع [بروتين, كارب, دهون] على كل وجبة */
+const WM={'فطار':[1,1.2,1],'سناك الصبح':[.7,1,1],'غدا':[1.2,1.1,1.2],'سناك العصر':[.7,1,1],'سناك قبل التمرين':[.8,1.6,.3],'عشا':[1.2,.8,1.1]};
+const MD={'فطار':['B','K','W','F'],'سناك الصبح':['S','R','N'],'غدا':['M','C','V','F'],'سناك العصر':['S','R','N'],'سناك قبل التمرين':['P','S'],'عشا':['M','C','V','F']};
+const TPLS=[
+ {id:'base',name:'متوازن',desc:'وجبات بسيطة من اختياراتك، والغدا والعشا بأصناف مختلفة.'},
+ {id:'rot',name:'منوّع',desc:'كل وجبة بصنف مختلف عشان متزهقش من التكرار.'},
+ {id:'prep',name:'تحضير مسبق',desc:'الغدا والعشا نفس الأصناف تطبخها مرة واحدة، والفطار والسناكس سريعة.'}];
+const r5=x=>Math.round(x/5)*5,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const find=nm=>{try{return findFood(nm)}catch(e){return null}};
+
+/* ---------- حل الوجبة: يظبط جرامات الأصناف على ماكروز الوجبة ---------- */
+function solve(comps,t){
+  const W={p:21,c:16,f:65},LAM=.005;
+  const A=comps.map(c=>({p:c.f.p/100,c:c.f.c/100,f:c.f.f/100}));
+  for(let it=0;it<150;it++){let mv=0;
+    for(let j=0;j<comps.length;j++){const c=comps[j];if(c.fix)continue;
+      let rp=-t.p,rc=-t.c,rf=-t.f;
+      for(let i=0;i<comps.length;i++){rp+=A[i].p*comps[i].g;rc+=A[i].c*comps[i].g;rf+=A[i].f*comps[i].g}
+      const a=A[j],den=W.p*a.p*a.p+W.c*a.c*a.c+W.f*a.f*a.f+LAM;
+      const d=-(W.p*rp*a.p+W.c*rc*a.c+W.f*rf*a.f+LAM*(c.g-c.def))/den;
+      const ng=clamp(c.g+d,c.min,c.max);mv+=Math.abs(ng-c.g);c.g=ng}
+    if(mv<.01)break}
+  comps.forEach(c=>{if(c.fix)return;let g=Math.round(c.g/c.st)*c.st;
+    if(c.min>0&&g<c.min)g=Math.ceil(c.min/c.st)*c.st;
+    if(c.min===0&&g<(c.dmin||c.st))g=0;
+    c.g=Math.min(g,Math.floor(c.max/c.st)*c.st)})}
+const macOf=comps=>comps.reduce((a,c)=>{const x=calcFood(c.f,c.g);return{k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}},{k:0,p:0,c:0,f:0});
+
+/* ---------- المولّد ---------- */
+function genPlan(o){
+  const T=o.T,n=SH[+o.n]?+o.n:5,tpl=o.tpl||'base',sel=new Set(o.sel&&o.sel.length?o.sel:DEFSEL);
+  const FX_=FD.map(r=>({n:r[0],roles:r[1],min:r[2],max:r[3],def:r[4],st:r[5],f:find(r[0])})).filter(x=>x.f);
+  const pools={};
+  'MBSCKPRNFVW'.split('').forEach(r=>{const all=FX_.filter(x=>x.roles.indexOf(r)>=0);
+    if('VWF'.indexOf(r)>=0){pools[r]=all;return}
+    let ch=all.filter(x=>sel.has(x.n));
+    if(!ch.length)ch=all.filter(x=>(DEFR[r]||[]).indexOf(x.n)>=0);
+    pools[r]=ch.length?ch:all.slice(0,3)});
+  if(o.dbg)o.dbg.push(['pools',Object.keys(pools).map(k=>k+':'+pools[k].map(x=>x.n).join(',')).join(' / ')]);
+  /* treat */
+  let tr=null,Tm={p:T.p,c:T.c,f:T.f};
+  if(o.treat){
+    const names=(o.tr&&o.tr.length?o.tr:DEFTR).filter(nm=>find(nm));
+    if(names.length){const f=find(names[(tpl==='rot'?1:0)%names.length]);
+      let tk=Math.max(60,Math.min(220,r5(T.kcal*.07)));if(T.kcal<1300)tk=Math.min(tk,80);
+      const g=clamp(r5(tk/(f.k/100)),10,250),x=calcFood(f,g);
+      tr={f,g,x};Tm={p:Math.max(0,T.p-x.p),c:Math.max(0,T.c-x.c),f:Math.max(0,T.f-x.f)}}}
+  const slots=SH[n],trSlot=n===3?'عشا':'سناك العصر';
+  /* أهداف كل وجبة */
+  const sw=slots.map(s=>{const w=WM[s[0]];return[w[0]*s[1],w[1]*s[1],w[2]*s[1]]});
+  const sum=[0,1,2].map(k=>sw.reduce((a,x)=>a+x[k],0));
+  const share=slots.map((s,i)=>[sw[i][0]/sum[0],sw[i][1]/sum[1],sw[i][2]/sum[2]]);
+  const tg=slots.map((s,i)=>({p:Tm.p*share[i][0],c:Tm.c*share[i][1],f:Tm.f*share[i][2]}));
+  /* مكونات كل وجبة */
+  const occ={};
+  const meals=slots.map((s,si)=>{const kM=tg[si].p*4+tg[si].c*4+tg[si].f*9,dn=Math.min(1,kM/450),up=Math.max(1,kM/750);
+    const comps=MD[s[0]].map(r=>{const pool=pools[r];if(!pool||!pool.length)return null;
+      const oc=occ[r]=occ[r]||0;occ[r]++;
+      let idx=oc;if(tpl==='rot')idx=oc+1;if(tpl==='prep'&&'MCBK'.indexOf(r)>=0)idx=0;
+      if(r==='V'||r==='W')idx=oc+(tpl==='rot'?2:0)+(tpl==='prep'?0:0);
+      const x=pool[idx%pool.length],fix=r==='V'||r==='W';
+      const ad=!fix&&r!=='F'&&r!=='N';
+      return{n:x.n,f:x.f,role:r,fix,st:x.st,dmin:r==='N'?10:0,def:x.def,g:x.def,min:ad?Math.round(x.min*dn):x.min,max:fix?x.max:Math.round(x.max*up)}}).filter(Boolean);
+    /* عدم تكرار نفس الصنف في الوجبة */
+    const seen={};return{slot:s[0],comps:comps.filter(c=>seen[c.n]?false:(seen[c.n]=1))}});
+  const day=()=>{const t={k:0,p:0,c:0,f:0};meals.forEach(m=>{const x=macOf(m.comps);t.k+=x.k;t.p+=x.p;t.c+=x.c;t.f+=x.f});
+    if(tr){t.k+=tr.x.k;t.p+=tr.x.p;t.c+=tr.x.c;t.f+=tr.x.f}return t};
+  const cur=tg.map(t=>({p:t.p,c:t.c,f:t.f}));
+  const snap=()=>meals.map(m=>m.comps.map(c=>c.g)),restore=sn=>meals.forEach((m,i)=>m.comps.forEach((c,j)=>{c.g=sn[i][j]}));
+  const WE={p:21,c:16,f:65};
+  const dErr=()=>{const d=day();return WE.p*(T.p-d.p)*(T.p-d.p)+WE.c*(T.c-d.c)*(T.c-d.c)+WE.f*(T.f-d.f)*(T.f-d.f)};
+  let best=null,bestE=1e18;
+  for(let pass=0;pass<4;pass++){
+    meals.forEach((m,i)=>solve(m.comps,cur[i]));
+    const d=day(),e={p:T.p-d.p,c:T.c-d.c,f:T.f-d.f},er=dErr();
+    if(o.dbg)o.dbg.push([Math.round(d.k),Math.round(d.p),Math.round(d.c),Math.round(d.f),Math.round(er)]);
+    if(er<bestE){bestE=er;best=snap()}
+    for(let i=0;i<meals.length;i++){cur[i]={p:Math.max(0,cur[i].p+.7*e.p*share[i][0]),c:Math.max(0,cur[i].c+.7*e.c*share[i][1]),f:Math.max(0,cur[i].f+.7*e.f*share[i][2])}}}
+  restore(best);
+  /* تظبيط أخير بعد التقريب: يحرّك كل صنف بخطوة أو اتنين لحد ما مجموع اليوم يقرّب أكتر من هدفك */
+  const mErr=()=>{let e=0;meals.forEach((m,i)=>{const x=macOf(m.comps);e+=WE.p*(tg[i].p-x.p)*(tg[i].p-x.p)+WE.c*(tg[i].c-x.c)*(tg[i].c-x.c)+WE.f*(tg[i].f-x.f)*(tg[i].f-x.f)});return e};
+  const obj=()=>dErr()+.1*mErr();
+  for(let sw=0;sw<8;sw++){let imp=false;
+    meals.forEach(m=>m.comps.forEach(c=>{if(c.fix)return;
+      let b=obj(),g0=c.g;
+      [-2,-1,1,2].forEach(k=>{const g=g0+k*c.st;if(g<(c.min>0?c.min:0)||g>c.max||(g>0&&g<(c.dmin||0)))return;c.g=g;const v=obj();if(v<b-1e-9){b=v;g0=g;imp=true}});
+      c.g=g0}));
+    if(!imp)break}
+  /* الناتج */
+  const items=[],order=[];
+  meals.forEach((m,si)=>{order.push(m.slot);let ci=0;
+    m.comps.filter(c=>c.g>0).forEach(c=>{const e=Object.assign(mealEntry(c.f,c.g,m.slot),{id:'sd'+si+'_'+(ci++)});items.push(e)});
+    if(tr&&m.slot===trSlot){const e=Object.assign(mealEntry(tr.f,tr.g,m.slot),{id:'sd'+si+'_t',tr:1});items.push(e)}});
+  const tot=items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0});
+  const R1=x=>Math.round(x*10)/10;
+  return{tpl,n,treat:tr?1:0,meals:items,order,targets:{kcal:Math.round(T.kcal),p:Math.round(T.p),c:Math.round(T.c),f:Math.round(T.f)},tot:{k:Math.round(tot.k),p:R1(tot.p),c:R1(tot.c),f:R1(tot.f)},ts:Date.now()}}
+
+/* ---------- خطة الأكل بتاعت العميل من غير كابتن (بتتعرض زي خطة المدرب) ---------- */
+function dietPlan(){const a=activePlan();if(a)return a;
+  if(isCoach()||hasCoach())return null;
+  const d=S.profile&&S.profile.selfDiet;if(!d||!(d.meals||[]).length)return null;
+  return{meals:d.meals,order:d.order,targets:d.targets,self:1,note:''}}
+window.__dietPlan=dietPlan;
+window.__rzDiet={gen:genPlan,FD:FD,GRP:GRP,DEFSEL:DEFSEL,DEFTR:DEFTR,SH:SH};
+
+const dT=()=>{const t=targets();return{kcal:t.kcal,p:t.p,c:t.c,f:t.f}};
+const pref=()=>S.profile.dietPref||{};
+function dKey(d){return JSON.stringify([d.dn,d.dtr,(d.dsel||[]).slice().sort(),(d.dtrs||[]).slice().sort(),dT()])}
+function dPlans(d){const k=dKey(d);if(d._dk===k&&d._dp)return d._dp;
+  const T=dT(),o={n:+d.dn,treat:d.dtr==='1',sel:d.dsel,tr:d.dtrs,T};
+  d._dp=TPLS.map(t=>Object.assign(genPlan(Object.assign({tpl:t.id},o)),{name:t.name,desc:t.desc,id:t.id}));d._dk=k;return d._dp}
+const nm=n=>{const f=find(n);return f?fName(f):n};
+
+/* ---------- خطوات الويزارد ---------- */
+const NSUB={3:'فطار وغدا وعشا',4:'فطار وغدا وعشا وسناك العصر',5:'فطار وغدا وعشا وسناكين',6:'فطار وغدا وعشا و3 سناكس'};
+V.dmeals={icon:'🍽️',title:()=>_('كام وجبة في اليوم؟'),sub:()=>_('السناكس بتساعدك توصل لسعراتك من غير شبع زيادة.'),
+  body:d=>{if(!d.dn)d.dn=String(pref().n||5);if(d.dtr===undefined)d.dtr=pref().treat===0?'0':'1';
+    return [3,4,5,6].map(n=>optBtn(+d.dn===n,'wzpick','data-k="dn" data-v="'+n+'"',n+' '+_('وجبات'),_(NSUB[n]))).join('')
+     +'<div class="dfg"><b>'+esc(_('Treat يومي'))+'</b>'
+     +optBtn(d.dtr==='1','wzpick','data-k="dtr" data-v="1"',_('أيوه، treat خفيف'),_('حاجة حلوة صغيرة محسوبة من سعراتك'))
+     +optBtn(d.dtr==='0','wzpick','data-k="dtr" data-v="0"',_('من غير treat'),_('كل السعرات من أكل أساسي'))+'</div>'},
+  check:d=>d.dn?'':_('اختار عدد الوجبات.'),
+  nav:(i,n)=>'<div class="grid2"><button class="btn alt" data-act="wzgo" data-i="'+(i-1)+'">'+esc(_('السابق'))+'</button><button class="btn" data-act="wzgo" data-i="'+(i+1)+'">'+esc(_('التالي'))+'</button></div>'
+    +(U.wz&&U.wz.flow?'':'<button class="btn line block" style="margin-top:8px" data-act="dietskip">'+esc(_('تخطّي النظام الغذائي دلوقتي'))+'</button>')};
+const grpHtml=(key,title,d,arr)=>'<div class="dfg"><b>'+esc(title)+'</b><div class="dfc">'+arr.map(n=>'<button class="chip'+(d[key].indexOf(n)>=0?' on':'')+'" data-act="dfpick" data-k="'+key+'" data-v="'+esc(n)+'">'+esc(nm(n))+'</button>').join('')+'</div></div>';
+V.dfoods={icon:'🥗',title:()=>_('اختار الأكل اللي بتحبه'),sub:()=>_('النظام هيتبني من اختياراتك بس. اختار صنفين على الأقل من البروتين والنشويات.'),
+  body:d=>{if(!d.dsel)d.dsel=(pref().sel&&pref().sel.slice())||DEFSEL.slice();if(!d.dtrs)d.dtrs=(pref().tr&&pref().tr.slice())||DEFTR.slice();
+    return grpHtml('dsel',_('بروتين'),d,GRP.p)+grpHtml('dsel',_('نشويات'),d,GRP.c)+grpHtml('dsel',_('سناكس وفاكهة'),d,GRP.s)
+     +(d.dtr==='1'?grpHtml('dtrs',_('Treats'),d,GRP.t):'')},
+  check:d=>{const s=d.dsel||[];
+    if(s.filter(x=>GRP.p.indexOf(x)>=0).length<2)return _('اختار صنفين بروتين على الأقل.');
+    if(s.filter(x=>GRP.c.indexOf(x)>=0).length<2)return _('اختار صنفين نشويات على الأقل.');
+    if(d.dtr==='1'&&!(d.dtrs||[]).length)return _('اختار treat واحد على الأقل.');return ''}};
+FX.dfpick=function(x){const d=WZ.d();d[x.k]=d[x.k]||[];const i=d[x.k].indexOf(x.v);if(i>=0)d[x.k].splice(i,1);else d[x.k].push(x.v);
+  const b=[].slice.call(document.querySelectorAll('#ob3 [data-act="dfpick"]')).find(e=>e.dataset.v===x.v&&e.dataset.k===x.k);if(b)b.classList.toggle('on',i<0)};
+function planCard(p,on){
+  const T=p.targets,fm=x=>fmt(Math.round(x));
+  const det=p.order.map(s=>{const it=p.meals.filter(x=>x.meal===s);if(!it.length)return '';
+    return '<div class="dfm"><b>'+esc(_(s))+'</b><div class="it">'+it.map(x=>(x.tr?'🍫 ':'')+esc(nm(x.fid||x.name))+' '+fmt(x.g)+' '+esc(unitLbl(x.u))+' <span class="num">('+fmt(x.k)+')</span>').join('<br>')+'</div></div>'}).join('');
+  return '<div class="card tpc'+(on?' on':'')+'"><div class="row sp" style="gap:8px"><b>'+esc(_(p.name))+'</b><span class="tg4 num">'+fm(p.tot.k)+' '+esc(_('سعر'))+'</span></div>'
+   +'<div class="muted" style="font-size:13px;line-height:1.7;margin:6px 0">'+esc(_(p.desc))+'</div>'
+   +'<div class="dtt"><span>'+esc(_('بروتين'))+' <b class="num">'+fm(p.tot.p)+'</b>/'+fm(T.p)+'</span><span>'+esc(_('كارب'))+' <b class="num">'+fm(p.tot.c)+'</b>/'+fm(T.c)+'</span><span>'+esc(_('دهون'))+' <b class="num">'+fm(p.tot.f)+'</b>/'+fm(T.f)+'</span></div>'
+   +'<details><summary>'+esc(_('التفاصيل'))+'</summary>'+det+'</details>'
+   +'<button class="btn'+(on?'':' alt')+' block" style="margin-top:8px" data-act="wzpick" data-k="dtpl" data-v="'+p.id+'">'+esc(on?_('مختار'):_('اختار النظام ده'))+'</button></div>'}
+V.dtpl={icon:'🎯',title:()=>_('اختار نظامك الغذائي'),next:()=>_('اعتمد النظام'),
+  sub:()=>{const t=dT();return _('هدفك اليومي: {k} سعر · بروتين {p} · كارب {c} · دهون {f}').replace('{k}',fmt(t.kcal)).replace('{p}',fmt(t.p)).replace('{c}',fmt(t.c)).replace('{f}',fmt(t.f))},
+  body:d=>{const L=dPlans(d);if(!L.some(x=>x.id===d.dtpl))d.dtpl=(L.find(x=>x.id===pref().tpl)||L[0]).id;
+    return L.map(p=>planCard(p,d.dtpl===p.id)).join('')+'<div class="wzn">'+esc(_('الأنظمة دي عامة ومحسوبة على سعراتك. لو عندك حساسية أو مرض، استشر دكتور أو أخصائي تغذية.'))+'</div>'},
+  check:d=>(d.dtpl?'':_('اختار نظام.')),
+  commit:()=>{const d=WZ.d(),L=dPlans(d),p=L.find(x=>x.id===d.dtpl)||L[0];
+    S.profile.selfDiet=p;S.profile.dietPref={n:+d.dn,treat:d.dtr==='1'?1:0,sel:(d.dsel||[]).slice(),tr:(d.dtrs||[]).slice(),tpl:p.id};save();return true}};
+const BODYKEYS=['basic','body','act','goal','result'];
+FX.dietopen=function(){WZ.open((typeof needBody==='function'&&needBody()?BODYKEYS:[]).concat(['dmeals','dfoods','dtpl']),()=>{render();toast(_('اتحفظ نظامك الغذائي ✓'))})};
+FX.dietskip=function(){FX.wzdone()};
+FX.dietdel=function(){delete S.profile.selfDiet;save();render();toast(_('اتشال النظام الغذائي'))};
+
+/* ---------- كارت في تاب الأكل ---------- */
+{const o=vFood;vFood=function(){let h=o.apply(this,arguments);
+  try{if(isCoach()||hasCoach()||dietPlan())return h;
+    const card='<div class="card"><div class="row sp" style="gap:10px"><div class="grow"><b>'+esc(_('ابني نظامك الغذائي'))+'</b><div class="muted" style="font-size:13px;margin-top:2px;line-height:1.7">'+esc(_('نظام جاهز مظبوط على سعراتك وماكروزك واختياراتك، فيه سناكس وtreat.'))+'</div></div><button class="btn sm" data-act="dietopen">'+esc(_('ابدأ'))+'</button></div></div>';
+    const k=_('<h2>أضف وجبة</h2>');h=h.indexOf(k)>=0?h.replace(k,card+k):h+card}catch(e){}
+  return h}}
+{const o=planMealsHtml;planMealsHtml=function(){let h=o.apply(this,arguments);
+  try{const pl=dietPlan();if(!h||!pl||!pl.self)return h;
+    let st='';try{const cur=dT().kcal,old=(pl.targets||{}).kcal||0;if(old&&Math.abs(cur-old)/old>.05)st='<div class="dstale">'+esc(_('أهدافك اتغيّرت من وقت ما عملت النظام. ابنيه تاني عشان يتظبط على أرقامك الجديدة.'))+'</div>'}catch(e){}
+    const foot=st+'<div class="row" style="gap:8px;margin-top:10px"><button class="btn alt sm" data-act="dietopen">'+esc(_('غيّر النظام'))+'</button><button class="btn line sm" data-act="dietdel">'+esc(_('إلغاء النظام'))+'</button></div>';
+    h=h.replace(/<\/div>$/,foot+'</div>')}catch(e){}
+  return h}}
+
+/* ---------- الويزارد: بعد برنامج التمرين، النظام الغذائي ---------- */
+{const t0=WZ.tail;WZ.tail=function(d){const k=t0(d);return k.length?k.concat(['dmeals','dfoods','dtpl']):k}}
 })();
 
 /* ================= init ================= */
