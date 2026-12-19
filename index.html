@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://accounts.google.com https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://hassanfit-push.hsalah78600.workers.dev https://world.openfoodfacts.org https://raw.githubusercontent.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://images.pexels.com; media-src 'self' data: blob:; connect-src 'self' https://accounts.google.com https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://hassanfit-push.hsalah78600.workers.dev https://world.openfoodfacts.org https://raw.githubusercontent.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="99 RYZE - تطبيق لياقة بيربطك بمدربك: برنامج تمارين، خطة أكل وسعرات، متابعة تقدمك وصور InBody، ورسايل مباشرة. Fitness coaching app: workouts, nutrition, progress and chat with your coach.">
 <link rel="canonical" href="https://99ryze.pages.dev/">
@@ -1887,6 +1887,7 @@ function vPlanEditor(){
   if(!ml.length)h+=_('<div class="muted" style="margin-top:4px">لسه مفيش أكل. ضيف أصناف تحت وهتظهر عند العميل مع زر تسجيل.</div>');
   h+=planListHtml(e,ml);
   if(ml.length)h+=_('<div class="muted num" style="margin-top:8px">إجمالي الخطة ')+fmt(ml.reduce((a,x)=>a+(+x.k||0),0))+_(' سعر · بروتين ')+fmt(ml.reduce((a,x)=>a+(+x.p||0),0))+_(' جم</div>');
+  h+=(window.__mbBtn?window.__mbBtn():'');
   h+=_('<div class="muted" style="margin:14px 0 6px">أضف صنف في وجبة:</div>')+chips(planSlotsFor(e).map(m=>[m,_(m)]),mealNow,'cmeal')
     +_('<div class="row" style="margin:10px 0"><label class="f" for="cfq" style="margin:0">الكمية (جم أو مل)</label><input id="cfq" inputmode="decimal" value="')+esc(U.cc.fqty||'100')+'" style="max-width:100px"></div>'
     +_('<input id="cfsearch" placeholder="دوّر على أكلة أو مشروب" aria-label="بحث" value="')+esc(U.cc.fq||'')+'" style="margin-bottom:8px">'+chips(CATS.filter(c=>!['fav','mine'].includes(c[0])).map(c=>[c[0],_(c[1])]),U.cc.fcat||'all','ccat')+'<div id="cflist" class="flist">'+cfList(U.cc.fq)+'</div><div id="cfoff"></div>'
@@ -2969,7 +2970,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='105';
+const APP_BUILD='106';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -7145,6 +7146,457 @@ FX.dietdel=function(){delete S.profile.selfDiet;save();render();toast(_('اتش�
 
 /* ---------- الويزارد: بعد برنامج التمرين، النظام الغذائي ---------- */
 {const t0=WZ.tail;WZ.tail=function(d){const k=t0(d);return k.length?k.concat(['dmeals','dfoods','dtpl']):k}}
+})();
+
+/* بيانات كتاب الوصفات (build 106). المقادير بالجرام من قاعدة الأكل نفسها، والماكروز بتتحسب وقت التشغيل.
+   R: [id, الاسم, النوع (b فطار / m غدا وعشا / s سناك / t حلو), الدقايق, علامات (v نباتي / e مصري), المكونات [[اسم الصنف, جم]], خطوات (أرقام من ST)]
+   PX: رقم الصورة في Pexels (صور مجانية). لو الصورة ماظهرتش بيتعرض رسم بديل. */
+window.__RZRD={
+ST:[
+/*0*/'سخّن معلقة زيت زيتون في مقلاة وحمّر البصل والفلفل',
+/*1*/'ضيف الطماطم المقطعة والتوابل وسيبها تتسبك 8 دقايق',
+/*2*/'كسّر البيض فوق الصلصة واتركه يستوي على نار هادية 5 دقايق',
+/*3*/'اخفق البيض مع الملح والفلفل وصبّه في مقلاة غير لاصقة',
+/*4*/'ضيف الخضار والجبنة واطوي الأومليت لما يتماسك',
+/*5*/'اطبخ الشوفان في اللبن 4 دقايق وقلّب',
+/*6*/'زيّنه بالفاكهة والمكسرات وقدّمه دافي',
+/*7*/'سخّن الفول وتبّله بالكمون والليمون وزيت الزيتون',
+/*8*/'ضيف الطماطم والبقدونس وقدّمه مع العيش',
+/*9*/'اخلط الشوفان مع الموز المهروس والبيض لحد ما تبقى عجينة',
+/*10*/'اطبخ البان كيك على مقلاة غير لاصقة دقيقتين لكل وش',
+/*11*/'حط كل المكونات في الخلاط وقلّب دقيقة لحد ما تبقى ناعمة',
+/*12*/'قدّمه بارد في كوب كبير',
+/*13*/'حمّص التوست وحط عليه البيض والجبنة والخضار',
+/*14*/'اهرس الأفوكادو وافرده على التوست',
+/*15*/'اخلط الشيا مع اللبن والزبادي وسيبه في التلاجة 4 ساعات أو طول الليل',
+/*16*/'زيّنه بالفراولة والعسل',
+/*17*/'تبّل الفراخ أو اللحمة بالملح والفلفل والكمون',
+/*18*/'اشويها 6 إلى 8 دقايق على كل وش لحد ما تستوي من جوه',
+/*19*/'اسلق الأرز أو المكرونة أو البرغل حسب الصنف',
+/*20*/'اشوي البطاطس أو البطاطا في الفرن 220° لمدة 25 دقيقة',
+/*21*/'سوّي الخضار على البخار أو في الفرن بشوية زيت',
+/*22*/'قدّم البروتين مع النشويات والسلطة في طبق واحد',
+/*23*/'قطّع الخضار واخلطها مع الصنف الأساسي وتبّلها بالليمون وزيت الزيتون',
+/*24*/'سوّي الجمبري أو اللحمة في مقلاة سخنة 3 إلى 5 دقايق مع الثوم',
+/*25*/'قلّب المكرونة المسلوقة مع الصلصة والبروتين',
+/*26*/'سوّي اللحمة مع الخضار على نار عالية 6 دقايق',
+/*27*/'لف الحشو في العيش وسخّنه دقيقتين على الصاج',
+/*28*/'سخّن الكشري وزيّنه بالعدس والصلصة',
+/*29*/'احشي الفلفل واطبخه في الفرن 30 دقيقة',
+/*30*/'رصّ السمك مع الخضار والصلصة وادخله الفرن 20 دقيقة على 200°',
+/*31*/'شكّل الكفتة أو الكرات أو البرجر واشويها',
+/*32*/'سخّن الطبق مع المرق وقدّمه فوق الأرز',
+/*33*/'قطّع الفاكهة أو الخضار وقدّمها مع الصنف الأساسي',
+/*34*/'اسلق البيض 10 دقايق واتركه يبرد وقشّره',
+/*35*/'اخلط الكل في وعاء وقدّمه على طول',
+/*36*/'جمّد الموز شرائح ثم اخلطه مع الزبادي والكاكاو لحد ما يبقى كريمي',
+/*37*/'سخّن الأم علي في الفرن 10 دقايق لحد ما يتحمر وشها',
+/*38*/'اخبز الخليط في الميكروويف دقيقة ونص أو في الفرن 12 دقيقة',
+/*39*/'رصّ طبقات الزبادي والفاكهة والجرانولا في كوب',
+/*40*/'قدّمه كسناك على طول أو احفظه في علبة محكمة',
+/*41*/'اهرس المكونات وشكّلها أقراص صغيرة واخبزها 12 دقيقة'
+],
+PX:{
+ shak:35672955,omel:1437268,oat:37103654,yog:38485734,panc:4382910,smoo:4311542,etoast:34871730,
+ avo:30471825,scr:35672963,chia:11280498,chrice:34472662,chpot:30635713,kofta:6419732,fish:29149766,
+ shrimp:37173662,steak:36125043,tuna:5950514,chsal:28647073,lentil:6120506,pasta:34303327,beef:37743272,
+ wrap:28442524,kosh:10445962,pepp:1438540,salmon:14537687,burr:34134206,skew:14774996,fishp:19239119,
+ burg:14509069,meatb:17989471,molo:5644942,applepb:12181305,cott:4198142,nuts:5472169,
+ eggs:806457,shake:990439,hum:30225361,yoghoney:29516115,dates:8726383,choc:10067237,bice:16015237,
+ omali:8053828,cookie:40575166,brown:5386663,parf:30041629
+},
+R:[
+/* ---------- فطار ---------- */
+['shak','شكشوكة بالبيض والطماطم','b',15,'ve',[['بيض كامل نيئ',150],['طماطم',200],['بصل',40],['فلفل رومي أخضر نيئ',40],['زيت زيتون',8],['عيش بلدي سن (أسمر)',50]],[0,1,2]],
+['omel','أومليت الخضار بالجبنة','b',10,'v',[['بيض كامل نيئ',150],['جبنة موتزاريلا قليلة الدسم',25],['فلفل رومي أحمر نيئ',50],['سبانخ مطبوخة',40],['زيت زيتون',5],['توست أسمر قمح كامل',40]],[3,4]],
+['oat','شوفان بالموز واللوز','b',8,'v',[['شوفان جاف',50],['لبن نصف دسم',200],['موز',100],['لوز',15]],[5,6]],
+['ful','فول مدمس بالزيت والليمون','b',10,'ve',[['فول مدمس مطبوخ سادة',200],['زيت زيتون',10],['طماطم',60],['عيش بلدي سن (أسمر)',60],['بيض مسلوق',50]],[7,8]],
+['yog','زبادي يوناني بالفراولة والجرانولا','b',5,'v',[['زبادي يوناني 0% دسم',250],['فراولة',100],['جرانولا',30],['عسل نحل',10]],[39,16]],
+['panc','بان كيك الشوفان بالموز والبروتين','b',15,'v',[['شوفان جاف',50],['بيض كامل نيئ',100],['موز',100],['لبن نصف دسم',60],['واي بروتين بودرة',20],['زيت زيتون',5]],[9,10,6]],
+['smoo','سموذي الموز بزبدة الفول السوداني والبروتين','b',5,'v',[['لبن نصف دسم',250],['موز',120],['واي بروتين بودرة',30],['زبدة فول سوداني',15],['شوفان جاف',20]],[11,12]],
+['etoast','توست بالبيض وجبنة قريش','b',10,'v',[['توست أسمر قمح كامل',80],['بيض مسلوق',100],['جبنة قريش قليلة الدسم',80],['طماطم',80],['خيار',60]],[34,13]],
+['avo','توست أفوكادو بالبيض','b',10,'v',[['توست أسمر قمح كامل',70],['أفوكادو',70],['بيض مسلوق',100],['طماطم',60]],[34,14]],
+['scr','سكرامبل بالرومي المدخن والفلفل','b',10,'',[['بيض مخفوق سكرامبل',180],['ديك رومي مدخن شرائح',50],['فلفل رومي أحمر نيئ',50],['توست أسمر قمح كامل',60]],[3,0]],
+['chia','بودينج الشيا بالزبادي والفراولة','b',5,'v',[['بذور الشيا',30],['لبن لوز غير محلى',200],['زبادي يوناني 0% دسم',100],['فراولة',80],['عسل نحل',8]],[15,16]],
+/* ---------- غدا وعشا ---------- */
+['chrice','فراخ مشوية بالأرز والبروكلي','m',30,'',[['صدر فراخ مشوي بدون جلد',150],['أرز أبيض مسلوق',150],['بروكلي مسلوق',100],['سلطة خضراء',100],['زيت زيتون',8]],[17,18,19,21,22]],
+['chpot','فراخ بالبطاطا المشوية والبروكلي','m',35,'',[['صدر فراخ مشوي بدون جلد',150],['بطاطا مشوية',150],['بروكلي مسلوق',120],['زيت زيتون',8]],[17,18,20,21]],
+['kofta','كفتة مشوية بالأرز والسلطة','m',30,'e',[['كفتة مشوية',150],['أرز بسمتي مسلوق',150],['سلطة بلدي',150],['طحينة',15]],[31,19,22]],
+['fish','سمك مشوي بالأرز البني والخضار','m',30,'',[['بلطي مشوي',200],['أرز بني مسلوق',110],['كوسة',100],['سلطة خضراء',100],['زيت زيتون',8],['ليمون',20]],[17,18,19,21]],
+['shrimp','جمبري بالأرز والفلفل الملون','m',20,'',[['جمبري مشوي بالثوم والزبدة',180],['أرز أبيض مسلوق',130],['فلفل رومي أحمر نيئ',60],['بصل',30],['زيت زيتون',5]],[19,24,22]],
+['steak','ستيك بقري بالبطاطس المشوية','m',35,'',[['ستيك بقري سيرلوين مشوي',170],['بطاطس مشوية في الفرن',200],['سلطة خضراء',100],['زيت زيتون',6]],[17,20,18,22]],
+['tuna','سلطة التونة بالبيض والذرة','m',10,'',[['تونة معلبة في مياه',140],['خيار',80],['طماطم',80],['ذرة حلوة معلبة',50],['بيض مسلوق',50],['زيت زيتون',10]],[34,23]],
+['chsal','سلطة فراخ مشوية بالأفوكادو','m',20,'',[['صدر فراخ مشوي بدون جلد',160],['خس رومين طازج',100],['طماطم',80],['خيار',80],['أفوكادو',40],['زيت زيتون',8]],[17,18,23]],
+['lentil','شوربة عدس بالعيش والسلطة','m',25,'ve',[['شوربة عدس',350],['عيش بلدي سن (أسمر)',60],['سلطة خضراء',100]],[32,22]],
+['pasta','مكرونة قمح كامل بالفراخ والصلصة','m',25,'',[['مكرونة قمح كامل مسلوقة',200],['صدر فراخ مشوي بدون جلد',130],['صلصة طماطم',100],['بروكلي مسلوق',80],['زيت زيتون',8],['جبنة بارميزان',10]],[17,18,19,25]],
+['beef','لحم سوتيه بالخضار والأرز البني','m',25,'',[['ستيك بقري سيرلوين مشوي',150],['أرز بني مسلوق',170],['فلفل رومي أحمر نيئ',80],['جزر',60],['بصل',40],['كوسة',60],['زيت زيتون',10]],[19,26,22]],
+['wrap','راب فراخ بالخضار والزبادي','m',15,'',[['عيش شامي',80],['صدر فراخ مشوي بدون جلد',130],['خس',40],['طماطم',60],['خيار',40],['زبادي يوناني 0% دسم',50]],[17,18,27]],
+['kosh','كشري خفيف بالعدس والسلطة','m',20,'ve',[['كشري طبق كامل',300],['عدس بجبة مسلوق للكشري',60],['سلطة خضراء',100]],[28,22]],
+['pepp','فلفل ألوان محشي بالزبادي','m',40,'ve',[['محشي فلفل أخضر مطبوخ',300],['زبادي يوناني 0% دسم',100],['سلطة خضراء',100]],[29,22]],
+['salmon','سلمون مشوي بالبطاطا والبروكلي','m',30,'',[['سلمون مشوي',150],['بطاطا مشوية',100],['بروكلي مسلوق',100],['زيت زيتون',5]],[17,18,20,21]],
+['burr','بول فراخ بالفاصوليا والأرز','m',25,'',[['صدر فراخ مشوي بدون جلد',140],['أرز بني مسلوق',150],['فاصوليا حمراء مسلوقة',100],['ذرة حلوة معلبة',50],['طماطم',60],['أفوكادو',40],['زبادي يوناني 0% دسم',40]],[17,18,19,22]],
+['skew','شيش طاووق بالأرز والسلطة','m',30,'e',[['شيش طاووق',180],['أرز بسمتي مسلوق',160],['سلطة بلدي',120],['زبادي يوناني 0% دسم',50]],[18,19,22]],
+['fishp','صينية سمك بالبطاطس والخضار','m',40,'e',[['فيليه سمك أبيض (قد) مخبوز',220],['بطاطس مشوية في الفرن',200],['طماطم',100],['فلفل رومي أخضر نيئ',60],['بصل',40],['زيت زيتون',10]],[30,22]],
+['burg','برجر لحم مشوي بالبطاطس','m',25,'',[['برجر لحم مشوي (قرص فقط)',150],['عيش شامي',60],['خس',30],['طماطم',60],['جبنة شيدر',20],['بطاطس مشوية في الفرن',150]],[31,20,22]],
+['meatb','كرات الديك الرومي بالصلصة والمكرونة','m',30,'',[['ديك رومي مفروم مطبوخ 93% خالي الدهن',170],['صلصة طماطم',150],['مكرونة قمح كامل مسلوقة',180],['بصل',30],['جبنة موتزاريلا قليلة الدسم',25],['زيت زيتون',5]],[31,19,25]],
+['molo','ملوخية بالفراخ والأرز','m',25,'e',[['ملوخية بالفراخ',300],['أرز أبيض مسلوق',170],['سلطة بلدي',100]],[19,32,22]],
+['okra','بامية باللحمة والأرز البني','m',40,'e',[['بامية باللحمة',300],['أرز بني مسلوق',160],['سلطة بلدي',100]],[19,32,22]],
+/* ---------- سناكس ---------- */
+['applepb','تفاح بزبدة الفول السوداني','s',3,'v',[['تفاح',180],['زبدة فول سوداني',20]],[33,40]],
+['cott','جبنة قريش بالخيار والطماطم','s',5,'v',[['جبنة قريش قليلة الدسم',150],['خيار',100],['طماطم',100],['زيت زيتون',4]],[33,35]],
+['nuts','مكسرات وتين مجفف','s',2,'v',[['لوز',20],['كاجو',15],['تين مجفف',20]],[35,40]],
+['eggs','بيض مسلوق بالخضار','s',12,'v',[['بيض مسلوق',100],['طماطم',100],['خيار',100]],[34,33]],
+['shake','شيك البروتين بالموز','s',3,'v',[['لبن خالي الدسم',300],['واي بروتين بودرة',30],['موز',100]],[11,12]],
+['ptoast','توست بزبدة الفول السوداني والموز','s',5,'v',[['توست أسمر قمح كامل',60],['زبدة فول سوداني',20],['موز',80]],[13,33]],
+['hum','حمص بالطحينة مع الخضار','s',5,'ve',[['حمص بالطحينة (هموس)',80],['جزر',80],['خيار',100],['فلفل رومي أحمر نيئ',60]],[33,40]],
+['yoghoney','زبادي يوناني بالعسل والجوز','s',3,'v',[['زبادي يوناني قليل الدسم 2%',200],['عسل نحل',10],['عين جمل (جوز)',12]],[35,16]],
+['dates','تمر باللوز','s',2,'v',[['تمر جاف',40],['لوز',20]],[35,40]],
+/* ---------- حلويات ---------- */
+['choc','شوكولاتة داكنة بالفراولة','t',3,'v',[['شوكولاتة داكنة 70%',20],['فراولة',120]],[33,40]],
+['bice','آيس كريم الموز بالكاكاو','t',5,'v',[['موز',150],['زبادي يوناني 0% دسم',80],['كاكاو بودرة',8]],[36,40]],
+['omali','أم علي (حصة صغيرة)','t',15,'ve',[['أم علي',120]],[37,40]],
+['cookie','بسكويت الشوفان','t',20,'v',[['بسكويت شوفان',40]],[41,40]],
+['brown','براوني البروتين بالموز','t',5,'v',[['شوفان جاف',30],['كاكاو بودرة',10],['بيض كامل نيئ',50],['واي بروتين بودرة',15],['موز',60]],[9,38]],
+['parf','باريفيه الزبادي بالتوت','t',5,'v',[['زبادي يوناني 0% دسم',150],['توت أزرق',60],['جرانولا',25],['فراولة',50]],[39,40]]
+],
+/* ---------- كتاب المدرب: مكونات التركيبات الجاهزة ---------- */
+BFP:[['بيض مسلوق',[100,150]],['أومليت بالجبنة',[120,180]],['بيض مخفوق سكرامبل',[120,180]],['فول مدمس بالزيت والليمون',[150,220]],['جبنة قريش قليلة الدسم',[150,220]],['زبادي يوناني 0% دسم',[200,300]]],
+BFC:[['توست أسمر قمح كامل',[60,90]],['عيش بلدي سن (أسمر)',[60,90]],['شوفان مطبوخ بالماء',[200,300]],['موز',[100,150]],['تفاح',[150,200]]],
+MP:[['صدر فراخ مشوي بدون جلد',[150,200]],['شيش طاووق',[150,200]],['وراك فراخ مشوية بدون جلد',[150,200]],['صدر ديك رومي مشوي',[150,200]],['ستيك بقري سيرلوين مشوي',[130,180]],['كفتة مشوية',[130,180]],['لحم عجل كستليتة مشوية',[130,180]],['بلطي مشوي',[170,230]],['فيليه سمك أبيض (قد) مخبوز',[170,230]],['سلمون مشوي',[130,170]],['جمبري مسلوق',[150,200]],['تونة معلبة في مياه',[120,160]],['كبدة بقري مطبوخة',[120,160]],['لحم بقري مفروم مطبوخ',[120,160]],['ديك رومي مفروم مطبوخ 93% خالي الدهن',[130,170]]],
+MC:[['أرز أبيض مسلوق',[150,220]],['أرز بني مسلوق',[150,220]],['بطاطس مشوية في الفرن',[180,260]],['بطاطا مشوية',[150,220]],['مكرونة قمح كامل مسلوقة',[150,220]],['برغل مطبوخ',[150,220]],['كينوا مطبوخة',[150,200]],['عيش بلدي سن (أسمر)',[60,90]]],
+MV:[['سلطة خضراء',150],['بروكلي مسلوق',120],['سلطة بلدي',150],['سبانخ مطبوخة',100],['كوسة',120],['جزر مسلوق',100]],
+SP:[['زبادي يوناني 0% دسم',180],['جبنة قريش قليلة الدسم',150],['بيض مسلوق',100],['لبن رايب',250],['تونة معلبة في مياه',80],['ديك رومي مدخن شرائح',60],['زبادي يوناني قليل الدسم 2%',180]],
+SS:[['تفاح',150],['موز',100],['فراولة',120],['توت أزرق',80],['برتقال',150],['لوز',15],['عين جمل (جوز)',12],['تمر جاف',25]],
+TR:[['شوكولاتة داكنة 70%',20],['آيس كريم فانيليا',70],['آيس كريم شيكولاتة',70],['أرز باللبن',150],['مهلبية',150],['كريم كراميل',120],['حلاوة طحينية',25],['بقلاوة',35],['بسكويت شوفان',35],['كوكيز بالشيكولاتة',35],['كيك',50],['جيلي',150],['لبن بالشوكولاتة',250],['بسبوسة',60]]
+};
+
+/* ===== build 106: كتاب الوصفات (للعملاء) وكتاب الوجبات (للمدرب فقط) =====
+   - الصور من Pexels وبتتحمّل بس لما الكارت يقرّب من الشاشة (IntersectionObserver). لو صورة فشلت بيفضل رسم بديل.
+   - المقادير من قاعدة الأكل نفسها، فالسعرات والماكروز دايمًا متطابقة مع باقي التطبيق. */
+(function(){
+const D=window.__RZRD;if(!D)return;
+const r1=v=>Math.round(v*10)/10;
+const IMG='https://images.pexels.com/photos/';
+const SLN={b:'فطار',m:'غدا وعشا',s:'سناك',t:'حلويات'},SLO=['b','m','s','t'];
+const DEFMEAL={b:'فطار',m:'غدا',s:'سناكس',t:'سناكس'};
+const TAGS=[['all','الكل'],['hp','عالي بروتين'],['lt','قليل السعرات'],['lc','قليل الكارب'],['bk','تضخيم'],['vg','نباتي'],['eg','مصري']];
+const KCS=[['all','الكل'],['1','أقل من 300'],['2','300 – 500'],['3','500 – 700'],['4','أكتر من 700']];
+const PORS=[0.5,0.75,1,1.5,2];
+let FM=null,REC=null,MB=null,IO=null,rb=null;
+const food=n=>{if(!FM){FM=new Map();FOODS.forEach(f=>{if(!FM.has(f.n))FM.set(f.n,f)})}return FM.get(n)};
+const coachEdit=()=>!!(isCoach()&&U.cc&&U.cc.edit&&U.cc.sel);
+
+/* ---------- بناء الوجبات ---------- */
+function tags(m){
+  const T=[],big=m.slot==='b'||m.slot==='m';
+  if(m.p>=(big?30:15))T.push('hp');
+  if(m.k<=(big?500:200))T.push('lt');
+  if(m.c<=25)T.push('lc');
+  if(m.k>=(big?650:300))T.push('bk');
+  if(m.fl.indexOf('v')>=0)T.push('vg');
+  if(m.fl.indexOf('e')>=0)T.push('eg');
+  return T;
+}
+function mk(o){
+  let k=0,p=0,c=0,f=0,g=0;const L=[];
+  for(const a of o.ing){
+    const fo=food(a[0]);if(!fo)return null;
+    const x=calcFood(fo,a[1]);k+=x.k;p+=x.p;c+=x.c;f+=x.f;g+=a[1];
+    L.push({fo:fo,g:a[1],k:x.k,minor:!!a[2]});
+  }
+  const m=Object.assign({fl:''},o,{L:L,k:Math.round(k),p:r1(p),c:r1(c),f:r1(f),g:g});
+  m.tg=tags(m);return m;
+}
+function rec(){
+  if(REC)return REC;
+  REC=[];
+  D.R.forEach(r=>{
+    const m=mk({id:r[0],n:r[1],slot:r[2],mins:r[3],fl:r[4],ing:r[5],steps:r[6],px:D.PX[r[0]]||0});
+    if(m)REC.push(m);
+  });
+  REC.sort((a,b)=>SLO.indexOf(a.slot)-SLO.indexOf(b.slot));
+  return REC;
+}
+/* تركيبات جاهزة للمدرب: بروتين + نشويات + خضار بحصتين، بتتولّد من نفس الأصناف */
+function gen(){
+  const out=[],push=o=>{const m=mk(o);if(m)out.push(m)};
+  let n=0;
+  const SZ=['s','l'];
+  D.BFP.forEach((p,i)=>{[0,2,4].forEach(o=>{const c=D.BFC[(i+o)%D.BFC.length];SZ.forEach((z,j)=>{
+    push({id:'g'+(n++),slot:'b',gen:1,size:z,ing:[[p[0],p[1][j]],[c[0],c[1][j]]]});
+  })})});
+  D.MP.forEach((p,i)=>{
+    [0,3,5].forEach(o=>{const c=D.MC[(i+o)%D.MC.length],v=D.MV[(i+o)%D.MV.length];SZ.forEach((z,j)=>{
+      push({id:'g'+(n++),slot:'m',gen:1,size:z,ing:[[p[0],p[1][j]],[c[0],c[1][j]],[v[0],v[1]],['زيت زيتون',6,1]]});
+    })});
+    const v1=D.MV[i%D.MV.length],v2=D.MV[(i+2)%D.MV.length];
+    SZ.forEach((z,j)=>{push({id:'g'+(n++),slot:'m',gen:1,size:z,fl:'',ing:[[p[0],p[1][j]],[v1[0],v1[1]],[v2[0],v2[1]],['زيت زيتون',8,1]]})});
+  });
+  D.SP.forEach((p,i)=>{[0,1,2,3].forEach(o=>{const s=D.SS[(i+o*2)%D.SS.length];
+    push({id:'g'+(n++),slot:'s',gen:1,ing:[[p[0],p[1]],[s[0],s[1]]]});
+  })});
+  D.TR.forEach(t=>push({id:'g'+(n++),slot:'t',gen:1,ing:[[t[0],t[1]]]}));
+  /* ترتيب: لكل نوع من الأقل سعرات للأعلى */
+  out.sort((a,b)=>(SLO.indexOf(a.slot)-SLO.indexOf(b.slot))||(a.k-b.k));
+  return out;
+}
+function mb(){if(!MB)MB=rec().concat(gen());return MB;}
+const byId=id=>(rb&&rb.mode==='m'?mb():rec()).find(m=>m.id===id);
+function ttl(m){
+  if(m.n)return _(m.n);
+  const base=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)).join(' + ');
+  return base+(m.size?' ('+_(m.size==='s'?'حصة صغيرة':'حصة كبيرة')+')':'');
+}
+const macroLine=(m,por)=>{por=por||1;return fmt(Math.round(m.k*por))+' '+_('سعر')+' · '+_('بروتين')+' '+f1(m.p*por)+' · '+_('كارب')+' '+f1(m.c*por)+' · '+_('دهون')+' '+f1(m.f*por)};
+
+/* ---------- الصور: lazy ---------- */
+const ph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.6"/></svg>';
+const imgUrl=(m,w,h)=>IMG+m.px+'/pexels-photo-'+m.px+'.jpeg?auto=compress&cs=tinysrgb&fit=crop&w='+w+'&h='+h;
+function photo(m,cls,w,h,eager){
+  const im=m.px?'<img alt="" decoding="async" '+(eager?'src="'+imgUrl(m,w,h)+'"':'data-src="'+imgUrl(m,w,h)+'"')+'>':'';
+  return '<span class="rbp '+cls+'">'+ph+im+'</span>';
+}
+function observe(){
+  const root=document.getElementById('rbscroll');if(!root)return;
+  const imgs=root.querySelectorAll('img[data-src]');
+  if(!('IntersectionObserver' in window)){imgs.forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')});return}
+  if(!IO)IO=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const im=e.target;IO.unobserve(im);
+    if(im.dataset.src){im.src=im.dataset.src;im.removeAttribute('data-src')}
+  }),{root:root,rootMargin:'240px 0px'});
+  imgs.forEach(im=>IO.observe(im));
+}
+function imgEvents(el){
+  el.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.target.classList.add('ok')},true);
+  el.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')e.target.remove()},true);
+}
+
+/* ---------- الستايل ---------- */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.rbov{position:fixed;inset:0;z-index:32;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}'
+  +'.rbov>*{max-width:720px;width:100%;margin-inline:auto;padding-inline:max(14px,env(safe-area-inset-left,0px))}'
+  +'.rbh{display:flex;align-items:center;gap:8px;padding-block:10px 4px}.rbh .grow{min-width:0}.rbtt{font-size:20px;font-family:var(--display)}'
+  +'.rbse{padding-block:6px}.rbse input{width:100%}.rbf{padding-top:2px}.rbf .chips{margin-bottom:6px}'
+  +'.rbs{flex:1;overflow-y:auto;padding-block:6px calc(24px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}'
+  +'.rbg{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:560px){.rbg{grid-template-columns:repeat(3,1fr)}}'
+  +'.rbc{display:flex;flex-direction:column;gap:6px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--fg);min-width:0}'
+  +'.rbn{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}'
+  +'.rbm{font-size:12px;color:var(--muted);display:block}'
+  +'.rbp{position:relative;display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--surface2),var(--surface));color:var(--muted);flex:none}'
+  +'.rbp svg{position:absolute;inset:0;margin:auto;width:38%;height:38%;opacity:.45}'
+  +'.rbp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.rbp img.ok{opacity:1}'
+  +'.rbp.sm{width:64px;aspect-ratio:1/1;border-radius:10px}.rbp.lg{aspect-ratio:16/10;border-radius:14px}'
+  +'.rbr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}'
+  +'.rbo{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:start;background:none;border:0;color:var(--fg);padding:0}'
+  +'.rbt{display:flex;flex-direction:column;gap:2px;min-width:0}.rbt b{font-size:14px;line-height:1.35}.rbi{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}'
+  +'.rbadd{flex:none;min-width:44px}'
+  +'.rbcr{text-align:center;margin-top:14px;font-size:12px}'
+  +'.rbtg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rbtg span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}'
+  +'.rbst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.rbst .stat{padding:8px 4px}.rbst .stat b{font-size:17px}'
+  +'.rbol{padding-inline-start:22px;margin:0 0 14px;line-height:1.9}'
+  +'#rbdet{z-index:34}#rbdet .sheet{max-height:92%}'
+  +'.rbcard .row{gap:10px;align-items:center}';
+  document.head.appendChild(st);
+})();
+
+/* ---------- الشاشة ---------- */
+function chipsHtml(){
+  const coach=rb.mode==='m';
+  let h=chips([['all','الكل']].concat(SLO.map(s=>[s,SLN[s]])),rb.slot,'rbslot');
+  h+=chips(TAGS.concat(coach?[['ph','وصفات بصور']]:[]),rb.tag,'rbtag');
+  if(coach)h+=chips(KCS,rb.kc,'rbkc');
+  return h;
+}
+function filtered(){
+  const src=rb.mode==='m'?mb():rec(),q=rb.q.trim().toLowerCase();
+  const kc=rb.kc;
+  return src.filter(m=>{
+    if(rb.slot!=='all'&&m.slot!==rb.slot)return false;
+    if(rb.tag==='ph'){if(!m.n)return false}else if(rb.tag!=='all'&&m.tg.indexOf(rb.tag)<0)return false;
+    if(kc!=='all'){const k=m.k;if(kc==='1'&&!(k<300))return false;if(kc==='2'&&!(k>=300&&k<500))return false;if(kc==='3'&&!(k>=500&&k<700))return false;if(kc==='4'&&!(k>=700))return false}
+    if(q&&ttl(m).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+}
+function cardHtml(m){
+  return '<button class="rbc" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'','480','360')
+    +'<span class="rbn">'+esc(ttl(m))+'</span><span class="rbm num">'+fmt(m.k)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+f1(m.p)+'</span></button>';
+}
+function rowHtml(m,edit){
+  const sub=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)+' '+x.g).join('، ');
+  return '<div class="rbr"><button class="rbo" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'sm','160','160')
+    +'<span class="rbt"><b>'+esc(ttl(m))+'</b><span class="muted num">'+esc(macroLine(m))+'</span><span class="muted rbi">'+esc(sub)+'</span></span></button>'
+    +(edit?'<button class="btn sm rbadd" data-act="rbquick" data-id="'+esc(m.id)+'" aria-label="'+esc(_('أضف لخطة العميل'))+'">+</button>':'')+'</div>';
+}
+function listHtml(){
+  const L=filtered(),coach=rb.mode==='m',edit=coach&&coachEdit();
+  const cnt=document.getElementById('rbcnt');if(cnt)cnt.textContent=_('{n} وجبة').replace('{n}',L.length);
+  if(!L.length)return '<div class="card muted" style="text-align:center">'+esc(_('مفيش نتايج مطابقة.'))+'</div>';
+  const per=coach?40:24,S0=L.slice(0,rb.n*per);
+  let h=coach?S0.map(m=>rowHtml(m,edit)).join(''):'<div class="rbg">'+S0.map(cardHtml).join('')+'</div>';
+  if(L.length>S0.length)h+='<button class="btn line block" style="margin-top:12px" data-act="rbmore">'+esc(_('عرض المزيد'))+'</button>';
+  return h;
+}
+function paint(keepScroll){
+  const c=document.getElementById('rbchips'),l=document.getElementById('rblist'),s=document.getElementById('rbscroll');
+  if(!c||!l)return;
+  c.innerHTML=chipsHtml();l.innerHTML=listHtml();
+  if(!keepScroll&&s)s.scrollTop=0;
+  observe();
+}
+function openBook(mode){
+  if(mode==='m'&&!isCoach())return;
+  closeBook();
+  rb={mode:mode,slot:'all',tag:'all',kc:'all',q:'',n:1,sel:null,por:1,meal:'',pslot:''};
+  const ov=document.createElement('div');ov.className='rbov';ov.id='rbov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  const coach=mode==='m';
+  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div><button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+    +'<div class="rbse"><input id="rbsearch" type="search" autocomplete="off" placeholder="'+esc(_(coach?'ابحث في الوجبات':'ابحث في الوصفات'))+'" aria-label="'+esc(_('بحث'))+'"></div>'
+    +'<div class="rbf" id="rbchips"></div>'
+    +'<div class="rbs" id="rbscroll"><div id="rblist"></div><div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div></div>';
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  imgEvents(ov);
+  ov.querySelector('#rbsearch').addEventListener('input',e=>{rb.q=e.target.value;rb.n=1;paint(false)});
+  paint(false);
+}
+function closeBook(){
+  closeDet();
+  const o=document.getElementById('rbov');if(o)o.remove();
+  if(IO){IO.disconnect();IO=null}
+  document.body.style.overflow='';rb=null;
+}
+function closeDet(){const d=document.getElementById('rbdet');if(d)d.remove()}
+
+/* ---------- التفاصيل ---------- */
+function detHtml(m){
+  const coach=rb.mode==='m',por=rb.por,edit=coach&&coachEdit();
+  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0;min-width:0;overflow-wrap:anywhere">'+esc(ttl(m))+'</h3><button class="x" data-act="rbdclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
+  if(m.px)h+=photo(m,'lg','900','560',true);
+  const tg=[];
+  if(m.mins)tg.push(_('{n} دقيقة').replace('{n}',m.mins));
+  tg.push(_(SLN[m.slot]));
+  TAGS.forEach(t=>{if(t[0]!=='all'&&m.tg.indexOf(t[0])>=0)tg.push(_(t[1]))});
+  h+='<div class="rbtg">'+tg.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+  h+='<div class="rbst"><div class="stat"><b class="num">'+fmt(Math.round(m.k*por))+'</b><span>'+esc(_('سعر'))+'</span></div><div class="stat"><b class="num">'+f1(m.p*por)+'</b><span>'+esc(_('بروتين'))+'</span></div><div class="stat"><b class="num">'+f1(m.c*por)+'</b><span>'+esc(_('كارب'))+'</span></div><div class="stat"><b class="num">'+f1(m.f*por)+'</b><span>'+esc(_('دهون'))+'</span></div></div>';
+  if(!coach){
+    let T=null;try{T=targets()}catch(e){}
+    if(T&&T.kcal>0)h+='<div class="muted" style="margin-bottom:8px">'+esc(_('≈ {n}% من سعراتك اليومية').replace('{n}',Math.round(m.k*por/T.kcal*100)))+'</div>';
+  }
+  h+='<label class="f">'+esc(_('الحصة'))+'</label><div class="chips">'+PORS.map(x=>'<button class="chip'+(por===x?' on':'')+'" data-act="rbpor" data-v="'+x+'">×'+x+'</button>').join('')+'</div>';
+  h+='<h4 style="margin:10px 0 4px">'+esc(_('المكونات'))+'</h4>'+m.L.map(x=>{
+    const g=Math.max(1,Math.round(x.g*por));
+    return '<div class="item"><div class="grow">'+esc(fName(x.fo))+'</div><div class="muted num">'+g+' '+esc(unitLbl(x.fo.u))+' · '+fmt(Math.round(x.k*por))+' '+esc(_('سعر'))+'</div></div>';
+  }).join('');
+  if(m.steps&&m.steps.length)h+='<h4 style="margin:14px 0 4px">'+esc(_('طريقة التحضير'))+'</h4><ol class="rbol">'+m.steps.map(i=>'<li>'+esc(_(D.ST[i]))+'</li>').join('')+'</ol>';
+  else h+='<div style="height:12px"></div>';
+  if(!coach){
+    const cur=rb.meal||DEFMEAL[m.slot];
+    h+='<label class="f">'+esc(_('الوجبة'))+'</label>'+chips(MEALS.map(x=>[x,x]),cur,'rbmeal')
+      +'<button class="btn block" style="margin-top:10px" data-act="rblog">'+esc(_('أضيفها لأكل النهاردة'))+'</button>';
+  }else if(edit){
+    const sl=planSlotsFor(U.cc.edit),cur=rb.pslot||U.cc.meal||sl[0];
+    h+='<label class="f">'+esc(_('أضف في وجبة'))+'</label>'+chips(sl.map(x=>[x,x]),cur,'rbpslot')
+      +'<button class="btn block" style="margin-top:10px" data-act="rbadd">'+esc(_('أضف لخطة العميل'))+'</button>'
+      +'<button class="btn line block" style="margin-top:8px" data-act="rbcopy">'+esc(_('انسخ الوجبة'))+'</button>';
+  }else{
+    h+='<div class="muted" style="margin:6px 0 10px">'+esc(_('افتح خطة عميل من تاب «العملاء» واضغط «من كتاب الوجبات» عشان تضيف الوجبة لخطته.'))+'</div>'
+      +'<button class="btn line block" data-act="rbcopy">'+esc(_('انسخ الوجبة'))+'</button>';
+  }
+  if(m.px)h+='<div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div>';
+  return h;
+}
+function showDet(id){
+  const m=byId(id);if(!m||!rb)return;
+  rb.sel=id;rb.por=1;rb.meal='';rb.pslot='';
+  closeDet();
+  const o=document.createElement('div');o.className='modal';o.id='rbdet';
+  o.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+detHtml(m)+'</div>';
+  o.addEventListener('click',e=>{if(e.target===o)closeDet()});
+  imgEvents(o);
+  document.body.appendChild(o);
+}
+function repaintDet(){
+  const m=rb&&rb.sel&&byId(rb.sel),s=document.querySelector('#rbdet .sheet');if(!m||!s)return;
+  const top=s.scrollTop;s.innerHTML=detHtml(m);s.scrollTop=top;
+}
+function plainText(m){
+  const por=rb.por||1;
+  return ttl(m)+'\n'+macroLine(m,por)+'\n'+m.L.map(x=>'- '+fName(x.fo)+' '+Math.max(1,Math.round(x.g*por))+' '+unitLbl(x.fo.u)).join('\n');
+}
+function addToPlan(m,slot,por){
+  const e=U.cc.edit;
+  m.L.forEach(x=>{
+    const g=Math.max(1,Math.round(x.g*por)),y=calcFood(x.fo,g);
+    e.meals.push({id:uid(),meal:slot,name:x.fo.n,fid:x.fo.n,g:g,u:x.fo.u,k:y.k,p:y.p,c:y.c,f:y.f});
+  });
+  U.cc.meal=slot;
+  renderCoachApp();
+}
+
+/* ---------- الأوامر ---------- */
+FX.rbopen0=()=>openBook('c');
+FX.mbopen=()=>openBook('m');
+FX.rbclose=closeBook;
+FX.rbdclose=closeDet;
+FX.rbslot=d=>{if(!rb)return;rb.slot=d.v;rb.n=1;paint(false)};
+FX.rbtag=d=>{if(!rb)return;rb.tag=d.v;rb.n=1;paint(false)};
+FX.rbkc=d=>{if(!rb)return;rb.kc=d.v;rb.n=1;paint(false)};
+FX.rbmore=()=>{if(!rb)return;rb.n++;paint(true)};
+FX.rbopen=d=>showDet(d.id);
+FX.rbpor=d=>{if(!rb)return;rb.por=+d.v||1;repaintDet()};
+FX.rbmeal=d=>{if(!rb)return;rb.meal=d.v;repaintDet()};
+FX.rbpslot=d=>{if(!rb)return;rb.pslot=d.v;repaintDet()};
+FX.rblog=()=>{
+  const m=rb&&rb.sel&&byId(rb.sel);if(!m)return;
+  const por=rb.por||1,meal=rb.meal||DEFMEAL[m.slot],g=Math.max(1,Math.round(m.g*por));
+  const e={name:ttl(m),g:g,u:'g',k:Math.round(m.k*por),p:r1(m.p*por),c:r1(m.c*por),f:r1(m.f*por),b:{k:r1(m.k/m.g*100),p:r1(m.p/m.g*100),c:r1(m.c/m.g*100),f:r1(m.f/m.g*100)}};
+  closeBook();
+  addMeal(e,meal);
+  toast(_('اتضافت لأكل النهاردة'));
+};
+FX.rbadd=()=>{
+  const m=rb&&rb.sel&&byId(rb.sel);if(!m||!coachEdit())return;
+  const slot=rb.pslot||U.cc.meal||planSlotsFor(U.cc.edit)[0];
+  addToPlan(m,slot,rb.por||1);
+  closeDet();toast(_('اتضافت للخطة'));
+};
+FX.rbquick=d=>{
+  const m=byId(d.id);if(!m||!coachEdit())return;
+  const slot=U.cc.meal||planSlotsFor(U.cc.edit)[0];
+  addToPlan(m,slot,1);toast(_('اتضافت للخطة'));
+};
+FX.rbcopy=()=>{
+  const m=rb&&rb.sel&&byId(rb.sel);if(!m)return;
+  const t=plainText(m),ok=()=>toast(_('اتنسخت الوجبة'));
+  try{navigator.clipboard.writeText(t).then(ok).catch(()=>toast(t))}catch(e){toast(t)}
+};
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(document.getElementById('rbdet'))closeDet();else if(document.getElementById('rbov'))closeBook();
+});
+
+/* ---------- نقط الدخول ---------- */
+function clientCard(){
+  const n=rec().length;if(!n)return '';
+  return '<div class="card rbcard"><div class="row sp"><div style="min-width:0"><b>'+esc(_('كتاب الوصفات'))+'</b><div class="muted" style="margin-top:2px">'+esc(_('{n} وصفة بصور وبالسعرات والماكروز، مناسبة لكل نظام.').replace('{n}',n))+'</div></div><button class="btn sm" data-act="rbopen0">'+esc(_('افتح'))+'</button></div></div>';
+}
+function coachCard(){
+  const n=mb().length;if(!n)return '';
+  return '<div class="card rbcard"><div class="row sp"><div style="min-width:0"><b>'+esc(_('كتاب الوجبات'))+'</b><div class="muted" style="margin-top:2px">'+esc(_('{n} وجبة جاهزة بالسعرات والماكروز. تضيفها لخطة أي عميل. بتظهر للمدرب بس.').replace('{n}',n))+'</div></div><button class="btn sm" data-act="mbopen">'+esc(_('افتح'))+'</button></div></div>';
+}
+{const o=vFood;vFood=function(){let h=o.apply(this,arguments);
+  try{if(isCoach())return h;
+    const k=_('<h2>أضف وجبة</h2>'),c=clientCard();h=h.indexOf(k)>=0?h.replace(k,c+k):h+c}catch(e){}
+  return h}}
+const _vct=vCoachTools;
+vCoachTools=function(){const h=_vct();return isCoach()?h.replace('</h2>','</h2>'+coachCard()):h};
+window.__mbBtn=function(){
+  if(!isCoach())return '';
+  return '<button class="btn line block" data-act="mbopen" style="margin:12px 0 0">'+esc(_('من كتاب الوجبات'))+'</button>';
+};
+window.__rzBook={rec:rec,mb:mb,gen:gen,ttl:ttl};
 })();
 
 /* ================= init ================= */

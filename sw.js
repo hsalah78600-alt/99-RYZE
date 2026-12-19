@@ -1,5 +1,5 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v105';
+const CACHE = 'hassanfit-v106';
 const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'ryze-theme.css', 'exercises.js',
   'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
 
@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   /* بيانات Firestore والتسجيل لازم تروح مباشرة للسيرفر */
   if (/googleapis\.com$/.test(url.hostname) && !/fonts\./.test(url.hostname)) return;
   if (url.hostname.endsWith('openfoodfacts.org')) return;
+  /* صور الوصفات من Pexels: المتصفح بيكاشيها لوحده. مفيش داعي نخزنها هنا (الردود المعتمة بتاكل مساحة كبيرة) */
+  if (url.hostname === 'images.pexels.com') return;
   if (url.hostname.endsWith('firebaseio.com') || url.hostname.endsWith('identitytoolkit.googleapis.com')) return;
 
   if (url.origin === location.origin) {
