@@ -2970,7 +2970,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='106';
+const APP_BUILD='107';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3174,7 +3174,7 @@ planMealsHtml=function(){
   slotOrder(pl.order,PS_DEF_T,L).forEach(m=>{const it=L.filter(x=>x.meal===m);if(!it.length)return;
     const dn=it.filter(x=>planDone(k,x.id)).length,full=dn===it.length;
     h+='<div class="pmeal'+(full?' full':'')+'"><div class="row sp"><b>'+esc(_(m))+' <span class="muted num" style="font-weight:400">'+dn+'/'+it.length+'</span></b><button class="btn'+(full?' alt':'')+' sm" data-act="ptickmeal" data-v="'+esc(m)+'">'+esc(full?_('✓ الوجبة تمت'):_('تمت الوجبة كلها'))+'</button></div>'
-     +it.map(x=>{const on=planDone(k,x.id);return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="ptick" data-id="'+esc(x.id)+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(mealName(x))+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+mealLabel(x)+(x.q?' <span class="muted">('+esc(x.q)+')</span>':'')+(x.est?'<span class="pest">'+esc(_('تقديري'))+'</span>':'')+(x.tr?'<span class="pest">'+esc(_('مكافأة'))+'</span>':'')+'</div><div class="muted num" style="font-size:12px">'+fmt(x.k)+_(' سعر · ب ')+fmt(x.p)+_(' · ك ')+fmt(x.c)+_(' · د ')+fmt(x.f)+'</div></div></div>'}).join('')+'</div>'});
+     +it.map(x=>{const on=planDone(k,x.id);return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="ptick" data-id="'+esc(x.id)+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(mealName(x))+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+mealLabel(x)+(x.q?' <span class="muted">('+esc(x.q)+')</span>':'')+(x.est?'<span class="pest">'+esc(_('تقديري'))+'</span>':'')+(x.tr?'<span class="pest">'+esc(_('مكافأة'))+'</span>':'')+'</div><div class="muted num" style="font-size:12px">'+fmt(x.k)+_(' سعر · ب ')+fmt(x.p)+_(' · ك ')+fmt(x.c)+_(' · د ')+fmt(x.f)+'</div></div>'+((pl.self&&window.__swapBtn)?window.__swapBtn(x):'')+'</div>'}).join('')+'</div>'});
   return h+(pl.note?'<div class="muted" style="margin-top:10px;font-size:13px">📝 '+esc(pl.note)+'</div>':'')+'</div>';
 };
 function planTick(x,on){const k=dkey();S.meals[k]=S.meals[k]||[];
@@ -7078,7 +7078,7 @@ function dietPlan(){const a=activePlan();if(a)return a;
   const d=S.profile&&S.profile.selfDiet;if(!d||!(d.meals||[]).length)return null;
   return{meals:d.meals,order:d.order,targets:d.targets,self:1,note:''}}
 window.__dietPlan=dietPlan;
-window.__rzDiet={gen:genPlan,FD:FD,GRP:GRP,DEFSEL:DEFSEL,DEFTR:DEFTR,SH:SH};
+window.__rzDiet={gen:genPlan,FD:FD,GRP:GRP,DEFSEL:DEFSEL,DEFTR:DEFTR,SH:SH,MD:MD};
 
 const dT=()=>{const t=targets();return{kcal:t.kcal,p:t.p,c:t.c,f:t.f}};
 const pref=()=>S.profile.dietPref||{};
@@ -7203,8 +7203,28 @@ PX:{
  wrap:28442524,kosh:10445962,pepp:1438540,salmon:14537687,burr:34134206,skew:14774996,fishp:19239119,
  burg:14509069,meatb:17989471,molo:5644942,applepb:12181305,cott:4198142,nuts:5472169,
  eggs:806457,shake:990439,hum:30225361,yoghoney:29516115,dates:8726383,choc:10067237,bice:16015237,
- omali:8053828,cookie:40575166,brown:5386663,parf:30041629
+ omali:8053828,cookie:40575166,brown:5386663,parf:30041629,
+ ful:38431288,okra:6309779,ptoast:20605007,arab:38954957
 },
+/* صور احتياطية: لو الصورة الأساسية ماتحمّلتش بنجرّب دي */
+PX2:{
+ shak:29385750,omel:12310569,oat:4725744,panc:5840079,smoo:5946801,etoast:31150259,avo:37389028,scr:35064875,
+ chia:4397286,chrice:36982101,chpot:29269622,kofta:29253308,fish:29149761,shrimp:15059057,steak:36523166,tuna:19051902,
+ chsal:13312316,lentil:28902900,pasta:36872654,beef:28503614,wrap:29535635,pepp:15747862,salmon:15782638,burr:30635712,
+ skew:34389377,fishp:15186039,burg:3607284,meatb:6248799,molo:8601391,cott:4198114,nuts:5254831,eggs:4397266,shake:34541593,
+ hum:35440206,yoghoney:10421049,dates:37417612,choc:16153969,omali:33088382,cookie:5004698,brown:15409088,parf:8743854,
+ ful:4224259,okra:16699418,ptoast:6659698,arab:18543469
+},
+/* صورة توضيحية للوجبات المتولّدة: أول مكوّن أساسي في الاسم → مفتاح صورة */
+GPX:[
+ ['صدر فراخ|فراخ مشوي|فراخ مشوية|دجاج','chrice'],['وراك','chpot'],['شيش','skew'],['ديك رومي مدخن','chsal'],['ديك رومي','chsal'],
+ ['ستيك|عجل','steak'],['كفتة','kofta'],['كبدة','beef'],['لحم|لحمة|مفروم','meatb'],['بلطي','fish'],['سمك|فيليه','fishp'],['سلمون','salmon'],
+ ['جمبري','shrimp'],['تونة','tuna'],['بيض مسلوق','eggs'],['بيض مخفوق|سكرامبل','scr'],['أومليت','omel'],['فول','ful'],['قريش','cott'],
+ ['زبادي يوناني','yoghoney'],['زبادي|رايب|لبن رايب','yog'],['شوكولاتة داكنة','choc'],['آيس كريم','bice'],['أرز باللبن|مهلبية|كريم كراميل|جيلي','omali'],
+ ['بقلاوة|بسبوسة|حلاوة','arab'],['كوكيز|بسكويت','cookie'],['كيك','brown'],['لبن بالشوكولاتة','shake'],['شوفان','oat'],['تمر','dates'],['لوز|عين جمل','nuts'],
+ ['تفاح|موز|فراولة|توت|برتقال','applepb']
+],
+GDEF:{b:'eggs',m:'chrice',s:'yoghoney',t:'arab'},
 R:[
 /* ---------- فطار ---------- */
 ['shak','شكشوكة بالبيض والطماطم','b',15,'ve',[['بيض كامل نيئ',150],['طماطم',200],['بصل',40],['فلفل رومي أخضر نيئ',40],['زيت زيتون',8],['عيش بلدي سن (أسمر)',50]],[0,1,2]],
@@ -7311,7 +7331,7 @@ function rec(){
   if(REC)return REC;
   REC=[];
   D.R.forEach(r=>{
-    const m=mk({id:r[0],n:r[1],slot:r[2],mins:r[3],fl:r[4],ing:r[5],steps:r[6],px:D.PX[r[0]]||0});
+    const m=mk({id:r[0],n:r[1],slot:r[2],mins:r[3],fl:r[4],ing:r[5],steps:r[6],px:D.PX[r[0]]||0,px2:(D.PX2||{})[r[0]]||0});
     if(m)REC.push(m);
   });
   REC.sort((a,b)=>SLO.indexOf(a.slot)-SLO.indexOf(b.slot));
@@ -7319,7 +7339,7 @@ function rec(){
 }
 /* تركيبات جاهزة للمدرب: بروتين + نشويات + خضار بحصتين، بتتولّد من نفس الأصناف */
 function gen(){
-  const out=[],push=o=>{const m=mk(o);if(m)out.push(m)};
+  const out=[],push=o=>{const m=mk(o);if(m){gpx(m);out.push(m)}};
   let n=0;
   const SZ=['s','l'];
   D.BFP.forEach((p,i)=>{[0,2,4].forEach(o=>{const c=D.BFC[(i+o)%D.BFC.length];SZ.forEach((z,j)=>{
@@ -7340,6 +7360,17 @@ function gen(){
   out.sort((a,b)=>(SLO.indexOf(a.slot)-SLO.indexOf(b.slot))||(a.k-b.k));
   return out;
 }
+/* صورة توضيحية للوجبات المتولّدة: من أول مكوّن أساسي */
+function gpx(m){
+  let key=null;
+  const names=m.L.filter(x=>!x.minor).map(x=>x.fo.n);
+  for(const nm of names){
+    for(const r of (D.GPX||[])){if(new RegExp(r[0]).test(nm)){key=r[1];break}}
+    if(key)break;
+  }
+  if(!key||!D.PX[key])key=(D.GDEF||{})[m.slot];
+  m.px=D.PX[key]||0;m.px2=(D.PX2||{})[key]||0;m.ill=1;
+}
 function mb(){if(!MB)MB=rec().concat(gen());return MB;}
 const byId=id=>(rb&&rb.mode==='m'?mb():rec()).find(m=>m.id===id);
 function ttl(m){
@@ -7351,9 +7382,21 @@ const macroLine=(m,por)=>{por=por||1;return fmt(Math.round(m.k*por))+' '+_('سع
 
 /* ---------- الصور: lazy ---------- */
 const ph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.6"/></svg>';
-const imgUrl=(m,w,h)=>IMG+m.px+'/pexels-photo-'+m.px+'.jpeg?auto=compress&cs=tinysrgb&fit=crop&w='+w+'&h='+h;
+const imgUrl=(id,w,h)=>IMG+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&fit=crop&w='+w+'&h='+h;
+const plainUrl=(id,w)=>IMG+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w='+w;
+/* ترتيب المحاولات: الصورة الأساسية، الاحتياطية، وبعدين رابط مبسّط. لو كلهم فشلوا بيفضل الرسم البديل. */
+function urls(m,w,h){
+  const u=[imgUrl(m.px,w,h)];
+  if(m.px2)u.push(imgUrl(m.px2,w,h));
+  u.push(plainUrl(m.px,w));
+  return u;
+}
 function photo(m,cls,w,h,eager){
-  const im=m.px?'<img alt="" decoding="async" '+(eager?'src="'+imgUrl(m,w,h)+'"':'data-src="'+imgUrl(m,w,h)+'"')+'>':'';
+  let im='';
+  if(m.px){
+    const u=urls(m,w,h);
+    im='<img alt="" decoding="async" '+(eager?'src="'+u[0]+'"':'data-src="'+u[0]+'"')+' data-u="'+u.slice(1).join(' ')+'">';
+  }
   return '<span class="rbp '+cls+'">'+ph+im+'</span>';
 }
 function observe(){
@@ -7369,7 +7412,12 @@ function observe(){
 }
 function imgEvents(el){
   el.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')e.target.classList.add('ok')},true);
-  el.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')e.target.remove()},true);
+  el.addEventListener('error',e=>{
+    const im=e.target;if(!im||im.tagName!=='IMG')return;
+    const q=(im.getAttribute('data-u')||'').split(' ').filter(Boolean);
+    if(q.length&&navigator.onLine!==false){im.setAttribute('data-u',q.slice(1).join(' '));im.src=q[0];return}
+    im.remove();
+  },true);
 }
 
 /* ---------- الستايل ---------- */
@@ -7396,7 +7444,7 @@ function imgEvents(el){
   +'.rbtg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rbtg span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}'
   +'.rbst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.rbst .stat{padding:8px 4px}.rbst .stat b{font-size:17px}'
   +'.rbol{padding-inline-start:22px;margin:0 0 14px;line-height:1.9}'
-  +'#rbdet{z-index:34}#rbdet .sheet{max-height:92%}'
+  +'#rbdet{z-index:34}#rbdet .sheet{max-height:92%}#fxov{z-index:36}'
   +'.rbcard .row{gap:10px;align-items:center}';
   document.head.appendChild(st);
 })();
@@ -7452,7 +7500,7 @@ function openBook(mode){
   rb={mode:mode,slot:'all',tag:'all',kc:'all',q:'',n:1,sel:null,por:1,meal:'',pslot:''};
   const ov=document.createElement('div');ov.className='rbov';ov.id='rbov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   const coach=mode==='m';
-  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div><button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div>'+(coach?'':'<button class="btn line sm" data-act="shopopen">'+esc(_('قايمة المشتريات'))+'</button>')+'<button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
     +'<div class="rbse"><input id="rbsearch" type="search" autocomplete="off" placeholder="'+esc(_(coach?'ابحث في الوجبات':'ابحث في الوصفات'))+'" aria-label="'+esc(_('بحث'))+'"></div>'
     +'<div class="rbf" id="rbchips"></div>'
     +'<div class="rbs" id="rbscroll"><div id="rblist"></div><div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div></div>';
@@ -7474,6 +7522,7 @@ function detHtml(m){
   const coach=rb.mode==='m',por=rb.por,edit=coach&&coachEdit();
   let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0;min-width:0;overflow-wrap:anywhere">'+esc(ttl(m))+'</h3><button class="x" data-act="rbdclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
   if(m.px)h+=photo(m,'lg','900','560',true);
+  if(m.px&&m.ill)h+='<div class="muted rbcr" style="margin-top:-2px">'+esc(_('صورة توضيحية للوجبة، مش بالضرورة نفس التركيبة.'))+'</div>';
   const tg=[];
   if(m.mins)tg.push(_('{n} دقيقة').replace('{n}',m.mins));
   tg.push(_(SLN[m.slot]));
@@ -7494,7 +7543,8 @@ function detHtml(m){
   if(!coach){
     const cur=rb.meal||DEFMEAL[m.slot];
     h+='<label class="f">'+esc(_('الوجبة'))+'</label>'+chips(MEALS.map(x=>[x,x]),cur,'rbmeal')
-      +'<button class="btn block" style="margin-top:10px" data-act="rblog">'+esc(_('أضيفها لأكل النهاردة'))+'</button>';
+      +'<button class="btn block" style="margin-top:10px" data-act="rblog">'+esc(_('أضيفها لأكل النهاردة'))+'</button>'
+      +'<button class="btn line block" style="margin-top:8px" data-act="rbshop">'+esc(_('أضف المكونات لقايمة المشتريات'))+'</button>';
   }else if(edit){
     const sl=planSlotsFor(U.cc.edit),cur=rb.pslot||U.cc.meal||sl[0];
     h+='<label class="f">'+esc(_('أضف في وجبة'))+'</label>'+chips(sl.map(x=>[x,x]),cur,'rbpslot')
@@ -7546,6 +7596,7 @@ FX.rbkc=d=>{if(!rb)return;rb.kc=d.v;rb.n=1;paint(false)};
 FX.rbmore=()=>{if(!rb)return;rb.n++;paint(true)};
 FX.rbopen=d=>showDet(d.id);
 FX.rbpor=d=>{if(!rb)return;rb.por=+d.v||1;repaintDet()};
+FX.rbshop=()=>{const m=rb&&rb.sel&&byId(rb.sel);if(!m||isCoach()||rb.mode==='m')return;if(window.__rzShop)window.__rzShop.add(m.id,rb.por||1)};
 FX.rbmeal=d=>{if(!rb)return;rb.meal=d.v;repaintDet()};
 FX.rbpslot=d=>{if(!rb)return;rb.pslot=d.v;repaintDet()};
 FX.rblog=()=>{
@@ -7574,7 +7625,7 @@ FX.rbcopy=()=>{
 };
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  if(document.getElementById('rbdet'))closeDet();else if(document.getElementById('rbov'))closeBook();
+  if(document.getElementById('fxov'))fxClose();else if(document.getElementById('rbdet'))closeDet();else if(document.getElementById('rbov'))closeBook();
 });
 
 /* ---------- نقط الدخول ---------- */
@@ -7597,6 +7648,241 @@ window.__mbBtn=function(){
   return '<button class="btn line block" data-act="mbopen" style="margin:12px 0 0">'+esc(_('من كتاب الوجبات'))+'</button>';
 };
 window.__rzBook={rec:rec,mb:mb,gen:gen,ttl:ttl};
+})();
+
+/* ===== build 107: قايمة المشتريات + تبديل الصنف في النظام الغذائي =====
+   - القايمة بتتجمع من خطة الأكل (بتاعتك أو بتاعة المدرب) × عدد الأيام + مكونات الوصفات اللي ضفتها.
+   - الحالة (علامات الشراء، الوصفات، الأصناف اللي كتبتها) متخزنة في S.settings.shop فبتتزامن مع الحساب.
+   - التبديل بيشتغل على النظام الغذائي الشخصي بس، وبيحسب الكمية الجديدة عشان القيمة الغذائية تفضل قريبة. */
+(function(){
+const R1=x=>Math.round(x*10)/10;
+const findF=nm=>{try{return findFood(nm)}catch(e){return null}};
+const DAYS=[['3','3 أيام'],['7','7 أيام'],['14','14 يوم']];
+/* تجميع الأصناف في أقسام زي ما بتتشرى */
+const GROUPS=[
+ ['meat','لحوم ودواجن وأسماك',['meat','poul','fish']],
+ ['dairy','ألبان وبيض',['dairy','egg']],
+ ['produce','خضار وفاكهة',['veg','fruit']],
+ ['carb','نشويات وبقوليات',['grain','leg','egy']],
+ ['fat','مكسرات وزيوت',['nut','oil']],
+ ['other','حلويات ومشروبات وإضافات',[]]];
+const grpOf=cat=>{const g=GROUPS.find(x=>x[2].indexOf(cat)>=0);return g?g[0]:'other'};
+function shopS(){
+  S.settings=S.settings||{};
+  const s=S.settings.shop=S.settings.shop||{};
+  if(!s.chk)s.chk={};if(!Array.isArray(s.rec))s.rec=[];if(!Array.isArray(s.ex))s.ex=[];if(!s.days)s.days=7;
+  return s;
+}
+const hasCoachPlan=()=>!!(C&&C.plan&&C.profile&&C.profile.coachId);
+
+/* ---------- تجميع الكميات ---------- */
+function rows(){
+  const s=shopS(),days=+s.days||7,m=new Map();
+  const add=(key,name,g,u,w)=>{
+    g=+g;if(!(g>0)||!(w>0)||!key)return;
+    let r=m.get(key);if(!r){r={key:key,name:name||key,u:u||'g',g:0};m.set(key,r)}
+    r.g+=g*w;
+  };
+  let pl=null;try{pl=window.__dietPlan?window.__dietPlan():null}catch(e){}
+  if(pl&&pl.self){
+    (pl.meals||[]).forEach(x=>add(x.fid||x.name,x.name,x.g,x.u,days));
+  }else if(pl){
+    const raw=(C&&C.plan)||pl,nt=(raw.trainDays||[]).length,rm=raw.restMeals||[];
+    if(rm.length&&nt>0&&nt<7){
+      (raw.meals||[]).forEach(x=>add(x.fid||x.name,x.name,x.g,x.u,days*nt/7));
+      rm.forEach(x=>add(x.fid||x.name,x.name,x.g,x.u,days*(7-nt)/7));
+    }else (raw.meals||[]).forEach(x=>add(x.fid||x.name,x.name,x.g,x.u,days));
+  }
+  const B=window.__rzBook;
+  if(B&&s.rec.length){
+    const all=B.rec();
+    s.rec.forEach(r=>{const rc=all.find(x=>x.id===r.id);if(rc)rc.L.forEach(l=>add(l.fo.n,l.fo.n,l.g,l.fo.u,r.por||1))});
+  }
+  return Array.from(m.values()).map(r=>{
+    const f=findF(r.key);
+    r.f=f;r.grp=f?grpOf(f.cat):'other';r.label=f?fName(f):r.name;
+    return r;
+  });
+}
+function roundQty(g){return g<100?Math.ceil(g/5)*5:(g<1000?Math.ceil(g/10)*10:Math.ceil(g/50)*50)}
+function qtyTxt(r){
+  const g=roundQty(r.g),ml=r.u==='ml';
+  let t;
+  if(g>=1000)t=(Math.round(g/10)/100)+' '+_(ml?'لتر':'كجم');
+  else t=fmt(g)+' '+_(ml?'مل':'جم');
+  const sv=r.f&&r.f.s&&r.f.s[0];
+  if(sv&&sv.g>=15&&sv.g<=300){
+    const n=Math.ceil(g/sv.g);
+    if(n>=2&&n<=60)t+=' (≈ '+n+' '+(LANG!=='ar'&&sv.e?sv.e:sv.a)+')';
+  }
+  return t;
+}
+function grouped(){
+  const L=rows();
+  return GROUPS.map(g=>({id:g[0],t:g[1],items:L.filter(r=>r.grp===g[0]).sort((a,b)=>b.g-a.g)})).filter(g=>g.items.length);
+}
+
+/* ---------- الواجهة ---------- */
+const CART='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8l1.4-7.2H6.2"/></svg>';
+function tickRow(key,label,qty,on){
+  return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="shoptick" data-k="'+esc(key)+'" role="checkbox" aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+esc(label)+'</div></div>'+(qty?'<div class="muted num" style="font-size:12px;text-align:end">'+esc(qty)+'</div>':'')+'</div>';
+}
+function shopHtml(){
+  const s=shopS(),G=grouped(),ex=s.ex,rc=s.rec;
+  let tot=0,dn=0;
+  G.forEach(g=>g.items.forEach(r=>{tot++;if(s.chk['p:'+r.key])dn++}));
+  ex.forEach(x=>{tot++;if(s.chk['x:'+x.id])dn++});
+  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">'+CART+esc(_('قايمة المشتريات'))+'</h3><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
+  h+='<label class="f">'+esc(_('القايمة تكفي كام يوم'))+'</label>'+chips(DAYS,String(s.days),'shopdays');
+  if(!tot&&!rc.length){
+    h+='<div class="card muted" style="margin-top:12px;line-height:1.8">'+esc(_('القايمة فاضية. ابنِ نظامك الغذائي أو أضف وصفات من كتاب الوصفات، وبعدين هتلاقي كل المكونات هنا.'))+'</div>';
+  }else{
+    h+='<div class="row sp" style="margin:12px 0 4px"><span class="muted">'+esc(_('اشتريت {a} من {b}').replace('{a}',dn).replace('{b}',tot))+'</span><button class="btn line sm" data-act="shopclear">'+esc(_('امسح العلامات'))+'</button></div>';
+    G.forEach(g=>{
+      h+='<h4 style="margin:12px 0 2px">'+esc(_(g.t))+'</h4><div>'+g.items.map(r=>tickRow('p:'+r.key,r.label,qtyTxt(r),!!s.chk['p:'+r.key])).join('')+'</div>';
+    });
+    if(ex.length)h+='<h4 style="margin:12px 0 2px">'+esc(_('أضفتها بإيدك'))+'</h4><div>'+ex.map(x=>'<div class="pitem'+(s.chk['x:'+x.id]?' on':'')+'"><button class="ptick" data-act="shoptick" data-k="x:'+esc(x.id)+'" role="checkbox" aria-checked="'+(!!s.chk['x:'+x.id])+'" aria-label="'+esc(x.t)+'">'+(s.chk['x:'+x.id]?'✓':'')+'</button><div class="grow"><div class="pname" dir="auto">'+esc(x.t)+'</div></div><button class="x" data-act="shopexdel" data-id="'+esc(x.id)+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>').join('')+'</div>';
+    if(rc.length){
+      const B=window.__rzBook,all=B?B.rec():[];
+      h+='<h4 style="margin:12px 0 2px">'+esc(_('وصفات مضافة للقايمة'))+'</h4><div>'+rc.map(r=>{const m=all.find(x=>x.id===r.id);if(!m)return '';
+        return '<div class="pitem"><div class="grow"><div class="pname">'+esc(B.ttl(m))+(r.por&&r.por!==1?' <span class="muted num">×'+r.por+'</span>':'')+'</div></div><button class="x" data-act="shoprecdel" data-id="'+esc(r.id)+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>'}).join('')+'</div>';
+    }
+  }
+  h+='<div class="row" style="gap:8px;margin-top:12px"><input id="shopadd" class="grow" placeholder="'+esc(_('أضف صنف بإيدك'))+'" aria-label="'+esc(_('أضف صنف بإيدك'))+'" maxlength="60" style="min-width:0"><button class="btn alt sm" data-act="shopaddx">'+esc(_('إضافة'))+'</button></div>';
+  if(tot||rc.length){
+    h+='<div class="grid2" style="margin-top:12px"><button class="btn" data-act="shopcopy">'+esc(_('نسخ القايمة'))+'</button>'
+      +(navigator.share?'<button class="btn line" data-act="shopshare">'+esc(_('مشاركة'))+'</button>':'<span></span>')+'</div>'
+      +'<div class="muted" style="font-size:12px;margin-top:10px;line-height:1.7">'+esc(_('الكميات تقريبية وبتتجمع من نظامك الغذائي لعدد الأيام اللي اخترته.'))+'</div>';
+  }
+  return h;
+}
+function repaint(){
+  const sh=document.querySelector('#fxov .sheet');if(!sh||!sh.querySelector('#shopadd,[data-act="shopdays"]'))return false;
+  const top=sh.scrollTop,v=(document.getElementById('shopadd')||{}).value||'';
+  sh.innerHTML=shopHtml();sh.scrollTop=top;
+  const i=document.getElementById('shopadd');if(i&&v)i.value=v;
+  return true;
+}
+function openShop(){const o=fxOpen(shopHtml());o.querySelector('.sheet').style.maxHeight='92%'}
+function plainText(){
+  const s=shopS(),lines=[_('قايمة المشتريات')];
+  grouped().forEach(g=>{
+    lines.push('',_(g.t));
+    g.items.forEach(r=>lines.push((s.chk['p:'+r.key]?'[x] ':'[ ] ')+r.label+' - '+qtyTxt(r)));
+  });
+  if(s.ex.length){lines.push('',_('أضفتها بإيدك'));s.ex.forEach(x=>lines.push((s.chk['x:'+x.id]?'[x] ':'[ ] ')+x.t))}
+  return lines.join('\n');
+}
+FX.shopopen=function(){openShop()};
+FX.shopdays=function(d){const s=shopS();s.days=+d.v||7;save();repaint()};
+FX.shoptick=function(d){const s=shopS();if(s.chk[d.k])delete s.chk[d.k];else s.chk[d.k]=1;
+  save();repaint()};
+FX.shopclear=function(){const s=shopS();s.chk={};save();repaint()};
+FX.shopaddx=function(){
+  const i=document.getElementById('shopadd'),t=((i&&i.value)||'').trim().slice(0,60);if(!t)return;
+  const s=shopS();s.ex.push({id:uid(),t:t});s.ex=s.ex.slice(-60);if(i)i.value='';save();repaint();
+};
+FX.shopexdel=function(d){const s=shopS();s.ex=s.ex.filter(x=>x.id!==d.id);delete s.chk['x:'+d.id];save();repaint()};
+FX.shoprecdel=function(d){const s=shopS();s.rec=s.rec.filter(x=>x.id!==d.id);save();repaint();toast(_('اتشالت الوصفة من القايمة'))};
+FX.shopcopy=function(){
+  const t=plainText(),done=()=>toast(_('اتنسخت القايمة ✓'));
+  try{navigator.clipboard.writeText(t).then(done,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()})}
+  catch(e){toast(_('انسخ القايمة بإيدك'))}
+};
+FX.shopshare=function(){try{navigator.share({title:_('قايمة المشتريات'),text:plainText()}).catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='shopadd'){e.preventDefault();FX.shopaddx()}});
+
+/* إضافة مكونات وصفة (بتتنادى من كتاب الوصفات) */
+function addRecipe(id,por){
+  const s=shopS(),p=+por||1,i=s.rec.findIndex(x=>x.id===id);
+  if(i>=0)s.rec[i].por=p;else s.rec.push({id:id,por:p});
+  s.rec=s.rec.slice(-30);save();
+  toast(_('اتضافت المكونات لقايمة المشتريات'));
+}
+window.__rzShop={rows:rows,add:addRecipe,open:openShop,qty:qtyTxt,text:plainText,btn:()=>'<button class="btn line sm" data-act="shopopen">'+CART+esc(_('قايمة المشتريات'))+'</button>'};
+
+/* ---------- زرار القايمة تحت خطة الأكل ---------- */
+{const o=planMealsHtml;planMealsHtml=function(){let h=o.apply(this,arguments);
+  try{if(!h||isCoach())return h;
+    const foot='<div class="row" style="margin-top:10px">'+window.__rzShop.btn()+'</div>';
+    h=h.replace(/<\/div>$/,foot+'</div>')}catch(e){}
+  return h}}
+
+/* ---------- تبديل الصنف (النظام الغذائي الشخصي بس) ---------- */
+const DD=()=>window.__rzDiet||{};
+const own=()=>{try{const p=window.__dietPlan&&window.__dietPlan();return p&&p.self?(S.profile&&S.profile.selfDiet):null}catch(e){return null}};
+function roleOf(x){
+  if(x.tr)return 'T';
+  const FD=DD().FD,MD=DD().MD;if(!FD||!MD)return null;
+  const nm=x.fid||x.name,row=FD.find(r=>r[0]===nm);if(!row)return null;
+  const md=MD[x.meal]||[];
+  for(let i=0;i<md.length;i++)if(row[1].indexOf(md[i])>=0)return md[i];
+  return row[1][0];
+}
+const METRIC={M:'p',B:'p',S:'p',C:'c',K:'c',P:'c',R:'k',N:'k',F:'k',T:'k'};
+function alts(x){
+  const role=roleOf(x),D=DD();if(!role)return [];
+  const out=[],used=new Set(((dietSelf()||{}).meals||[]).filter(y=>y.meal===x.meal).map(y=>y.fid||y.name));
+  const mk=(nm,f,g)=>{
+    if(!f||used.has(nm))return;
+    const e=calcFood(f,g);
+    out.push({n:nm,f:f,g:g,k:e.k,p:e.p,c:e.c,fa:e.f,dk:e.k-x.k});
+  };
+  if(role==='T'){
+    (D.GRP&&D.GRP.t||[]).forEach(nm=>{
+      const f=findF(nm);if(!f||!f.k)return;
+      const g=Math.max(10,Math.min(250,Math.round(x.k/(f.k/100)/5)*5));mk(nm,f,g);
+    });
+  }else{
+    (D.FD||[]).forEach(r=>{
+      if(r[1].indexOf(role)<0)return;
+      const f=findF(r[0]);if(!f)return;
+      let g;
+      if(role==='V'||role==='W')g=r[3];
+      else{
+        const mt=METRIC[role]||'k',per=f[mt];if(!(per>0.5))return;
+        g=x[mt]/(per/100);
+        g=Math.round(g/r[5])*r[5];
+        if(r[2]>0&&g<r[2])g=Math.ceil(r[2]/r[5])*r[5];
+        g=Math.min(g,Math.floor(r[3]/r[5])*r[5]);
+        if(g<=0)return;
+      }
+      mk(r[0],f,g);
+    });
+  }
+  out.sort((a,b)=>Math.abs(a.dk)-Math.abs(b.dk));
+  return out.slice(0,14);
+}
+function dietSelf(){return own()}
+const sgn=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n));
+function swapHtml(x){
+  const A=alts(x),nm=fName(findF(x.fid||x.name)||{n:x.name,e:x.name});
+  let h='<div class="row sp" style="margin-bottom:6px"><h3 style="margin:0">'+esc(_('بدّل الصنف'))+'</h3><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+   +'<div class="muted" style="margin-bottom:8px;line-height:1.7">'+esc(nm)+' · '+fmt(x.g)+' '+esc(unitLbl(x.u))+' · '+fmt(x.k)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+f1(x.p)+'</div>'
+   +'<div class="muted" style="font-size:12px;margin-bottom:6px">'+esc(_('اختار بديل، والكمية بتتظبط عشان القيمة الغذائية تفضل قريبة.'))+'</div>';
+  if(!A.length)return h+'<div class="card muted">'+esc(_('مفيش بدائل متاحة للصنف ده.'))+'</div>';
+  return h+A.map((a,i)=>'<button class="btn alt block swp" style="text-align:start;margin-bottom:6px" data-act="swapdo" data-id="'+esc(x.id)+'" data-i="'+i+'"><b>'+esc(fName(a.f))+'</b> <span class="num">'+fmt(a.g)+' '+esc(unitLbl(a.f.u))+'</span><div class="muted num" style="font-size:12px;font-weight:400">'+fmt(a.k)+' '+esc(_('سعر'))+' ('+sgn(a.dk)+') · '+esc(_('بروتين'))+' '+f1(a.p)+' · '+esc(_('كارب'))+' '+f1(a.c)+' · '+esc(_('دهون'))+' '+f1(a.fa)+'</div></button>').join('');
+}
+const itemOf=id=>{const d=own();return d?(d.meals||[]).find(y=>y.id===id):null};
+FX.swapopen=function(d){const x=itemOf(d.id);if(!x)return;fxOpen(swapHtml(x))};
+FX.swapdo=function(d){
+  const dd=own(),x=itemOf(d.id);if(!dd||!x)return;
+  const a=alts(x)[+d.i];if(!a)return;
+  const e=Object.assign(mealEntry(a.f,a.g,x.meal),{id:x.id});if(x.tr)e.tr=1;
+  const i=dd.meals.findIndex(y=>y.id===x.id);if(i<0)return;
+  dd.meals[i]=e;
+  const t=dd.meals.reduce((s,y)=>({k:s.k+y.k,p:s.p+y.p,c:s.c+y.c,f:s.f+y.f}),{k:0,p:0,c:0,f:0});
+  dd.tot={k:Math.round(t.k),p:R1(t.p),c:R1(t.c),f:R1(t.f)};
+  save();fxClose();render();toast(_('اتبدّل الصنف ✓'));
+};
+/* الزرار جوه كل صنف في النظام (بيتحط من f180) */
+window.__swapBtn=function(x){
+  try{
+    const d=own();if(!d||!roleOf(x))return '';
+    if((S.meals[dkey()]||[]).some(e=>e.pid===x.id))return '';
+    return '<button class="btn line sm" data-act="swapopen" data-id="'+esc(x.id)+'" aria-label="'+esc(_('بدّل الصنف'))+'">'+esc(_('بدّل'))+'</button>';
+  }catch(e){return ''}
+};
 })();
 
 /* ================= init ================= */

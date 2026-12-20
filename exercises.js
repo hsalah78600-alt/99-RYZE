@@ -341,21 +341,47 @@ Object.assign(window.EN,{"سيت أب ثلاثة أرباع": "3 4 Sit-Up", "إ�
 var RAW='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/';
 var byId={};
 (window.EXLIB||[]).forEach(function(x){byId[x.id]=x;if(window.FEMAP&&window.FEMAP[x.id])x.img=window.FEMAP[x.id]});
-(window.FEDB||[]).forEach(function(x){byId['fe_'+x.i]={id:'fe_'+x.i,a:(window.FEST&&window.FEST[x.i]||[])[0],b:(window.FEST&&window.FEST[x.i]||[])[1],n:x.n,en:(window.EN&&window.EN[x.n])||x.i.replace(/_/g,' '),m:x.m,e:x.e,img:x.i,fe:1}});
+/* أسماء مجلدات اتغيّرت في قاعدة الصور، والقيمة الفاضية معناها إن التمرين ملوش صور هناك */
+var FEFIX={"Band_Good_Morning_(Pull_Through)":"Band_Good_Morning_Pull_Through","Kettlebell_Halo":"","Kettlebell_Halo_With_Overhead_Extension":"","Kettlebell_Overhead_Triceps_Extension":""};
+(window.FEDB||[]).forEach(function(x){var fx=Object.prototype.hasOwnProperty.call(FEFIX,x.i)?FEFIX[x.i]:x.i;byId['fe_'+x.i]={id:'fe_'+x.i,a:(window.FEST&&window.FEST[x.i]||[])[0],b:(window.FEST&&window.FEST[x.i]||[])[1],n:x.n,en:(window.EN&&window.EN[x.n])||x.i.replace(/_/g,' '),m:x.m,e:x.e,img:fx,ik:fx||x.i,fe:1}});
 window.exGet=function(id){return byId[id]||null};
-window.exThumb=function(id){var x=byId[id];if(!x||!x.img)return '';return '<img src="'+RAW+'exercises/'+x.img+'/0.jpg" loading="lazy" alt="" width="52" height="52" style="width:52px;height:52px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-end:10px;background:#fff" onerror="this.style.visibility=\'hidden\'">'};
+var thumbCache={};
+function miniThumb(x){
+  if(thumbCache[x.id]!==undefined)return thumbCache[x.id];
+  var h='';
+  try{if(x.t&&window.ExAnim&&window.exSpec&&window.ExTpl&&window.ExTpl[x.t]){
+    h='<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:8px;overflow:hidden;vertical-align:middle;margin-inline-end:10px;background:#fff">'+window.ExAnim.render(window.exSpec(x),0.5)+'</span>';
+  }}catch(e){h=''}
+  thumbCache[x.id]=h;return h;
+}
+window.exThumb=function(id){var x=byId[id];if(!x)return '';if(!x.img)return miniThumb(x);return '<img src="'+RAW+'exercises/'+x.img+'/0.jpg" loading="lazy" alt="" width="52" height="52" style="width:52px;height:52px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-end:10px;background:#fff" onerror="this.style.visibility=\'hidden\'">'};
 window.exAll=function(){return window.FEDB.map(function(x){return byId['fe_'+x.i]})};
 var feAll=null;
 function loadAll(){if(!feAll)feAll=fetch(RAW+'dist/exercises.json').then(function(r){if(!r.ok)throw 0;return r.json()});return feAll}
-var T={ar:{load:'جاري تحميل الشرح…',fail:'الشرح مش متاح دلوقتي. شوف الفيديو بالزرار اللي تحت.',en:'الشرح بالإنجليزي (من مصدر مجاني):',noimg:'الصورة مش متاحة. تأكد إن النت شغال.',src:'مصدر الصور: free-exercise-db (مجاني)',musc:'العضلة'},
- en:{load:'Loading instructions…',fail:'Instructions unavailable right now. Use the video button below.',en:'Instructions (free source):',noimg:'Image unavailable. Check your internet connection.',src:'Images: free-exercise-db (free)',musc:'Muscle'}};
+var T={ar:{load:'جاري تحميل الشرح…',fail:'الشرح مش متاح دلوقتي. شوف الفيديو بالزرار اللي تحت.',en:'الشرح بالإنجليزي (من مصدر مجاني):',noimg:'الصورة مش متاحة. تأكد إن النت شغال.',src:'مصدر الصور: free-exercise-db (مجاني)',musc:'العضلة',draw:'رسم توضيحي تقريبي للحركة. اتبع الشرح اللي تحت.'},
+ en:{load:'Loading instructions…',fail:'Instructions unavailable right now. Use the video button below.',en:'Instructions (free source):',noimg:'Image unavailable. Check your internet connection.',src:'Images: free-exercise-db (free)',musc:'Muscle',draw:'Approximate illustration of the movement. Follow the steps below.'}};
+T.fr=Object.assign({},T.en,{load:'Chargement des instructions…',fail:'Instructions indisponibles pour le moment. Utilisez le bouton vidéo ci-dessous.',en:'Instructions en anglais (source libre) :',noimg:'Image indisponible. Vérifiez votre connexion.',src:'Images : free-exercise-db (libre)',musc:'Muscle',draw:'Illustration approximative du mouvement. Suivez les étapes ci-dessous.'});
+T.es=Object.assign({},T.en,{load:'Cargando instrucciones…',fail:'Instrucciones no disponibles ahora. Usa el botón de video de abajo.',en:'Instrucciones en inglés (fuente libre):',noimg:'Imagen no disponible. Revisa tu conexión.',src:'Imágenes: free-exercise-db (libre)',musc:'Músculo',draw:'Ilustración aproximada del movimiento. Sigue los pasos de abajo.'});
+T.ru=Object.assign({},T.en,{load:'Загрузка инструкции…',fail:'Инструкция сейчас недоступна. Используйте кнопку видео ниже.',en:'Инструкция на английском (свободный источник):',noimg:'Изображение недоступно. Проверьте интернет.',src:'Изображения: free-exercise-db (свободные)',musc:'Мышца',draw:'Примерная иллюстрация движения. Следуйте шагам ниже.'});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 window.exMedia=function(x,lang){
-  var t=T[lang==='en'?'en':'ar'],box=document.getElementById('exanim'),st=document.getElementById('exsteps');
+  var t=T[lang]||(lang==='ar'?T.ar:T.en),box=document.getElementById('exanim'),st=document.getElementById('exsteps');
   if(!box)return;
   var spec=null;
   box.innerHTML='';
-  if(!x.img){box.style.display='none';var nt=document.getElementById('exnote');if(nt)nt.style.display='none'}
+  function draw(){
+    /* تمرين ملوش صورة في القاعدة: بنعرض رسم الحركة المتحرك بدل ما نخفي الخانة */
+    try{
+      if(!x.t||!window.ExAnim||!window.exSpec||!window.ExTpl||!window.ExTpl[x.t])return false;
+      var sp=window.exSpec(x),inner=document.createElement('div');
+      box.style.display='';box.innerHTML='';box.appendChild(inner);
+      var stop=window.ExAnim.mount(inner,sp);
+      var cap=document.createElement('div');cap.className='muted';cap.style.cssText='font-size:11px;text-align:center;margin:2px 0 4px';cap.textContent=t.draw;box.appendChild(cap);
+      var iv=setInterval(function(){if(!inner.isConnected){stop();clearInterval(iv)}},700);
+      return true;
+    }catch(e){return false}
+  }
+  if(!x.img){if(!draw()){box.style.display='none';var nt=document.getElementById('exnote');if(nt)nt.style.display='none'}}
   if(x.img){
     var a=new Image(),b=new Image();
     a.onload=function(){
@@ -365,7 +391,7 @@ window.exMedia=function(x,lang){
       b.onload=function(){var k=0;var iv=setInterval(function(){if(!box.isConnected){clearInterval(iv);return}k^=1;im.src=k?b.src:a.src},900)};
       b.src=RAW+'exercises/'+x.img+'/1.jpg';
     };
-    a.onerror=function(){if(box.isConnected)box.innerHTML='<div class="muted" style="padding:30px 10px;text-align:center">'+esc(t.noimg)+'</div>'};
+    a.onerror=function(){if(!box.isConnected)return;if(!draw())box.innerHTML='<div class="muted" style="padding:30px 10px;text-align:center">'+esc(t.noimg)+'</div>'};
     a.src=RAW+'exercises/'+x.img+'/0.jpg';
   }
   if(!st)return;
@@ -374,7 +400,7 @@ window.exMedia=function(x,lang){
   st.innerHTML='<li style="list-style:none" class="muted">'+esc(t.load)+'</li>';
   loadAll().then(function(all){
     if(!st.isConnected)return;
-    var r=all.filter(function(o){return o.id===x.img})[0];
+    var r=all.filter(function(o){return o.id===(x.ik||x.img)})[0];
     if(!r||!r.instructions||!r.instructions.length)throw 0;
     st.innerHTML=(lang==='en'?'':'<li style="list-style:none;margin-inline-start:-22px" class="muted">'+esc(t.en)+'</li>')+r.instructions.map(function(s){return '<li dir="ltr" style="text-align:left;margin-bottom:12px">'+esc(s)+'</li>'}).join('');
   }).catch(function(){if(st.isConnected)st.innerHTML='<li style="list-style:none" class="muted">'+esc(t.fail)+'</li>'});
