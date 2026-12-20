@@ -2970,7 +2970,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='107';
+const APP_BUILD='108';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -6048,13 +6048,14 @@ FX.ctsend=async function(){
   return h}}
 FX.ctplsave=function(){
   const d=U.cc&&U.cc.detail;if(!d||!d.plan)return;const el=document.getElementById('ctplname'),name=((el&&el.value)||'').trim()||_('قالب');
-  const p=JSON.parse(JSON.stringify(d.plan));['updated','adj','wkx'].forEach(k=>delete p[k]);
+  const p=JSON.parse(JSON.stringify(d.plan));['updated','adj','wkx','recipes'].forEach(k=>delete p[k]);
   CTD.tpl.unshift({id:uid(),name:name.slice(0,50),plan:p,ts:Date.now()});ctSave();toast(_('اتحفظ القالب ✓'));renderCoachApp()};
 FX.ctplapply=function(){
   const d0=U.cc&&U.cc.detail,sel=document.getElementById('ctplpick'),t=sel&&CTD.tpl[+sel.value];if(!d0||!d0.T||!t)return;
   const keepNum=!(document.getElementById('ctplnum')||{}).checked;
   const mine=d0.plan?JSON.parse(JSON.stringify(d0.plan)):{},tp=JSON.parse(JSON.stringify(t.plan));
   const pl=Object.assign({},mine,tp);
+  if(mine.recipes)pl.recipes=mine.recipes;else delete pl.recipes;
   if(keepNum){pl.targets=mine.targets||{};if(mine.restTargets)pl.restTargets=mine.restTargets;else delete pl.restTargets}
   pl.targets=pl.targets||{};pl.trainDays=pl.trainDays||[];pl.meals=pl.meals||[];pl.program=pl.program||null;pl.note=pl.note||'';pl.weekGoal=pl.weekGoal||'';
   U.cc.edit=pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);toast(_('اتحمّل القالب. راجعه وبعدين دوس حفظ الخطة'))};
@@ -7305,6 +7306,11 @@ const PORS=[0.5,0.75,1,1.5,2];
 let FM=null,REC=null,MB=null,IO=null,rb=null;
 const food=n=>{if(!FM){FM=new Map();FOODS.forEach(f=>{if(!FM.has(f.n))FM.set(f.n,f)})}return FM.get(n)};
 const coachEdit=()=>!!(isCoach()&&U.cc&&U.cc.edit&&U.cc.sel);
+/* المفضلة (بتتزامن مع الحساب عن طريق الإعدادات) */
+const favList=()=>{const s=S.settings=S.settings||{};return Array.isArray(s.fav)?s.fav:(s.fav=[])};
+const isFav=id=>favList().indexOf(id)>=0;
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.1C1.5 8.3 3.4 5 6.6 5c2 0 3.4 1.1 5.4 3.2C14 6.1 15.4 5 17.4 5c3.2 0 5.1 3.3 3.9 6.4-1.8 4.5-9.3 9.1-9.3 9.1z"/></svg>';
+const favBtn=(m,cls)=>'<button class="rbfv '+(cls||'')+(isFav(m.id)?' on':'')+'" data-act="rbfav" data-id="'+esc(m.id)+'" aria-pressed="'+isFav(m.id)+'" aria-label="'+esc(_('المفضلة'))+'">'+HEART+'</button>';
 
 /* ---------- بناء الوجبات ---------- */
 function tags(m){
@@ -7371,8 +7377,25 @@ function gpx(m){
   if(!key||!D.PX[key])key=(D.GDEF||{})[m.slot];
   m.px=D.PX[key]||0;m.px2=(D.PX2||{})[key]||0;m.ill=1;
 }
-function mb(){if(!MB)MB=rec().concat(gen());return MB;}
-const byId=id=>(rb&&rb.mode==='m'?mb():rec()).find(m=>m.id===id);
+/* وجباتي: وجبات المدرب اللي بيعملها بنفسه (متخزنة في إعداداته) */
+function mine(){
+  const L=(S.settings&&Array.isArray(S.settings.myMeals))?S.settings.myMeals:[];
+  return L.map(r=>mk({id:r.id,n:r.n,slot:r.slot||'m',fl:'',ing:(r.ing||[]).map(a=>[a[0],+a[1]]).filter(a=>food(a[0])&&a[1]>0),stx:r.st||[],custom:1,px:0})).filter(m=>m&&m.L.length);
+}
+/* وصفات من المدرب: بتيجي مع خطة العميل */
+function crec(){
+  if(isCoach())return [];
+  const pl=(typeof C!=='undefined'&&C.plan)||null,L=pl&&Array.isArray(pl.recipes)?pl.recipes:[];
+  return L.slice(0,10).map(r=>{
+    if(!r||typeof r.n!=='string'||!Array.isArray(r.ing))return null;
+    const ing=r.ing.slice(0,25).map(a=>[String(a&&a[0]),Math.max(1,Math.min(2000,+(a&&a[1])||0))]).filter(a=>food(a[0]));
+    if(!ing.length)return null;
+    return mk({id:'cr_'+String(r.id||'').replace(/[^\w-]/g,'').slice(0,24),n:r.n.slice(0,80),slot:'bmst'.indexOf(r.slot)>=0&&r.slot?r.slot:'m',fl:'',ing:ing,stx:(Array.isArray(r.st)?r.st:[]).slice(0,14).map(x=>String(x).slice(0,240)),cr:1,px:0});
+  }).filter(Boolean);
+}
+const recAll=()=>crec().concat(rec());
+function mb(){if(!MB)MB=rec().concat(gen());return mine().concat(MB);}
+const byId=id=>(rb&&rb.mode==='m'?mb():recAll()).find(m=>m.id===id);
 function ttl(m){
   if(m.n)return _(m.n);
   const base=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)).join(' + ');
@@ -7445,23 +7468,33 @@ function imgEvents(el){
   +'.rbst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.rbst .stat{padding:8px 4px}.rbst .stat b{font-size:17px}'
   +'.rbol{padding-inline-start:22px;margin:0 0 14px;line-height:1.9}'
   +'#rbdet{z-index:34}#rbdet .sheet{max-height:92%}#fxov{z-index:36}'
-  +'.rbcard .row{gap:10px;align-items:center}';
+  +'.rbcard .row{gap:10px;align-items:center}'
+  +'.rbcw{position:relative;display:flex;min-width:0}.rbcw>.rbc{flex:1;min-width:0}'
+  +'.rbfv{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;flex:none;padding:0}'
+  +'.rbfv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.rbfv.on{color:#ff6b7d}.rbfv.on svg{fill:currentColor}'
+  +'.rbcw>.rbfv{position:absolute;top:12px;inset-inline-end:12px}.rbr .rbfv,.rbfv.lg{background:var(--surface2);color:var(--muted)}.rbr .rbfv.on,.rbfv.lg.on{color:#ff6b7d}'
+  +'.cmg{text-align:center}#cm_res .btn{padding:8px 12px}';
   document.head.appendChild(st);
 })();
 
 /* ---------- الشاشة ---------- */
 function chipsHtml(){
   const coach=rb.mode==='m';
-  let h=chips([['all','الكل']].concat(SLO.map(s=>[s,SLN[s]])),rb.slot,'rbslot');
+  const sl=[['all','الكل'],['fav','المفضلة']].concat(SLO.map(s=>[s,SLN[s]]));
+  if(coach)sl.push(['cm','وجباتي']);else if(crec().length)sl.push(['cr','من مدربي']);
+  let h=chips(sl,rb.slot,'rbslot');
   h+=chips(TAGS.concat(coach?[['ph','وصفات بصور']]:[]),rb.tag,'rbtag');
   if(coach)h+=chips(KCS,rb.kc,'rbkc');
   return h;
 }
 function filtered(){
-  const src=rb.mode==='m'?mb():rec(),q=rb.q.trim().toLowerCase();
+  const src=rb.mode==='m'?mb():recAll(),q=rb.q.trim().toLowerCase();
   const kc=rb.kc;
   return src.filter(m=>{
-    if(rb.slot!=='all'&&m.slot!==rb.slot)return false;
+    if(rb.slot==='fav'){if(!isFav(m.id))return false}
+    else if(rb.slot==='cm'){if(!m.custom)return false}
+    else if(rb.slot==='cr'){if(!m.cr)return false}
+    else if(rb.slot!=='all'&&m.slot!==rb.slot)return false;
     if(rb.tag==='ph'){if(!m.n)return false}else if(rb.tag!=='all'&&m.tg.indexOf(rb.tag)<0)return false;
     if(kc!=='all'){const k=m.k;if(kc==='1'&&!(k<300))return false;if(kc==='2'&&!(k>=300&&k<500))return false;if(kc==='3'&&!(k>=500&&k<700))return false;if(kc==='4'&&!(k>=700))return false}
     if(q&&ttl(m).toLowerCase().indexOf(q)<0)return false;
@@ -7469,19 +7502,19 @@ function filtered(){
   });
 }
 function cardHtml(m){
-  return '<button class="rbc" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'','480','360')
-    +'<span class="rbn">'+esc(ttl(m))+'</span><span class="rbm num">'+fmt(m.k)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+f1(m.p)+'</span></button>';
+  return '<div class="rbcw"><button class="rbc" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'','480','360')
+    +'<span class="rbn">'+esc(ttl(m))+'</span><span class="rbm num">'+fmt(m.k)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+f1(m.p)+'</span></button>'+favBtn(m)+'</div>';
 }
 function rowHtml(m,edit){
   const sub=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)+' '+x.g).join('، ');
   return '<div class="rbr"><button class="rbo" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'sm','160','160')
     +'<span class="rbt"><b>'+esc(ttl(m))+'</b><span class="muted num">'+esc(macroLine(m))+'</span><span class="muted rbi">'+esc(sub)+'</span></span></button>'
-    +(edit?'<button class="btn sm rbadd" data-act="rbquick" data-id="'+esc(m.id)+'" aria-label="'+esc(_('أضف لخطة العميل'))+'">+</button>':'')+'</div>';
+    +favBtn(m)+(edit?'<button class="btn sm rbadd" data-act="rbquick" data-id="'+esc(m.id)+'" aria-label="'+esc(_('أضف لخطة العميل'))+'">+</button>':'')+'</div>';
 }
 function listHtml(){
   const L=filtered(),coach=rb.mode==='m',edit=coach&&coachEdit();
   const cnt=document.getElementById('rbcnt');if(cnt)cnt.textContent=_('{n} وجبة').replace('{n}',L.length);
-  if(!L.length)return '<div class="card muted" style="text-align:center">'+esc(_('مفيش نتايج مطابقة.'))+'</div>';
+  if(!L.length)return '<div class="card muted" style="text-align:center;line-height:1.8">'+esc(rb.slot==='fav'&&!rb.q?_('لسه مضفتش حاجة للمفضلة. دوس على القلب في أي وصفة.'):(rb.slot==='cm'&&!rb.q?_('لسه معملتش وجبات. دوس «وجبة جديدة» فوق.'):_('مفيش نتايج مطابقة.')))+'</div>';
   const per=coach?40:24,S0=L.slice(0,rb.n*per);
   let h=coach?S0.map(m=>rowHtml(m,edit)).join(''):'<div class="rbg">'+S0.map(cardHtml).join('')+'</div>';
   if(L.length>S0.length)h+='<button class="btn line block" style="margin-top:12px" data-act="rbmore">'+esc(_('عرض المزيد'))+'</button>';
@@ -7500,7 +7533,7 @@ function openBook(mode){
   rb={mode:mode,slot:'all',tag:'all',kc:'all',q:'',n:1,sel:null,por:1,meal:'',pslot:''};
   const ov=document.createElement('div');ov.className='rbov';ov.id='rbov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   const coach=mode==='m';
-  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div>'+(coach?'':'<button class="btn line sm" data-act="shopopen">'+esc(_('قايمة المشتريات'))+'</button>')+'<button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div>'+(coach?'<button class="btn line sm" data-act="cmnew">'+esc(_('وجبة جديدة'))+'</button>':'<button class="btn line sm" data-act="shopopen">'+esc(_('قايمة المشتريات'))+'</button>')+'<button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
     +'<div class="rbse"><input id="rbsearch" type="search" autocomplete="off" placeholder="'+esc(_(coach?'ابحث في الوجبات':'ابحث في الوصفات'))+'" aria-label="'+esc(_('بحث'))+'"></div>'
     +'<div class="rbf" id="rbchips"></div>'
     +'<div class="rbs" id="rbscroll"><div id="rblist"></div><div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div></div>';
@@ -7520,12 +7553,13 @@ function closeDet(){const d=document.getElementById('rbdet');if(d)d.remove()}
 /* ---------- التفاصيل ---------- */
 function detHtml(m){
   const coach=rb.mode==='m',por=rb.por,edit=coach&&coachEdit();
-  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0;min-width:0;overflow-wrap:anywhere">'+esc(ttl(m))+'</h3><button class="x" data-act="rbdclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
+  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0;min-width:0;overflow-wrap:anywhere">'+esc(ttl(m))+'</h3><div class="row" style="gap:6px;flex:none">'+favBtn(m,'lg')+'<button class="x" data-act="rbdclose" aria-label="'+esc(_('قفل'))+'">✕</button></div></div>';
   if(m.px)h+=photo(m,'lg','900','560',true);
   if(m.px&&m.ill)h+='<div class="muted rbcr" style="margin-top:-2px">'+esc(_('صورة توضيحية للوجبة، مش بالضرورة نفس التركيبة.'))+'</div>';
   const tg=[];
   if(m.mins)tg.push(_('{n} دقيقة').replace('{n}',m.mins));
   tg.push(_(SLN[m.slot]));
+  if(m.cr)tg.push(_('من مدربك'));if(m.custom)tg.push(_('وجباتي'));
   TAGS.forEach(t=>{if(t[0]!=='all'&&m.tg.indexOf(t[0])>=0)tg.push(_(t[1]))});
   h+='<div class="rbtg">'+tg.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
   h+='<div class="rbst"><div class="stat"><b class="num">'+fmt(Math.round(m.k*por))+'</b><span>'+esc(_('سعر'))+'</span></div><div class="stat"><b class="num">'+f1(m.p*por)+'</b><span>'+esc(_('بروتين'))+'</span></div><div class="stat"><b class="num">'+f1(m.c*por)+'</b><span>'+esc(_('كارب'))+'</span></div><div class="stat"><b class="num">'+f1(m.f*por)+'</b><span>'+esc(_('دهون'))+'</span></div></div>';
@@ -7538,7 +7572,8 @@ function detHtml(m){
     const g=Math.max(1,Math.round(x.g*por));
     return '<div class="item"><div class="grow">'+esc(fName(x.fo))+'</div><div class="muted num">'+g+' '+esc(unitLbl(x.fo.u))+' · '+fmt(Math.round(x.k*por))+' '+esc(_('سعر'))+'</div></div>';
   }).join('');
-  if(m.steps&&m.steps.length)h+='<h4 style="margin:14px 0 4px">'+esc(_('طريقة التحضير'))+'</h4><ol class="rbol">'+m.steps.map(i=>'<li>'+esc(_(D.ST[i]))+'</li>').join('')+'</ol>';
+  const stl=(m.steps&&m.steps.length)?m.steps.map(i=>D.ST[i]):(m.stx||[]);
+  if(stl.length)h+='<h4 style="margin:14px 0 4px">'+esc(_('طريقة التحضير'))+'</h4><ol class="rbol">'+stl.map(x=>'<li>'+esc(_(x))+'</li>').join('')+'</ol>';
   else h+='<div style="height:12px"></div>';
   if(!coach){
     const cur=rb.meal||DEFMEAL[m.slot];
@@ -7549,17 +7584,19 @@ function detHtml(m){
     const sl=planSlotsFor(U.cc.edit),cur=rb.pslot||U.cc.meal||sl[0];
     h+='<label class="f">'+esc(_('أضف في وجبة'))+'</label>'+chips(sl.map(x=>[x,x]),cur,'rbpslot')
       +'<button class="btn block" style="margin-top:10px" data-act="rbadd">'+esc(_('أضف لخطة العميل'))+'</button>'
+      +'<button class="btn line block" style="margin-top:8px" data-act="rbsend">'+esc(_('ابعتها كوصفة للعميل'))+'</button>'
       +'<button class="btn line block" style="margin-top:8px" data-act="rbcopy">'+esc(_('انسخ الوجبة'))+'</button>';
   }else{
     h+='<div class="muted" style="margin:6px 0 10px">'+esc(_('افتح خطة عميل من تاب «العملاء» واضغط «من كتاب الوجبات» عشان تضيف الوجبة لخطته.'))+'</div>'
       +'<button class="btn line block" data-act="rbcopy">'+esc(_('انسخ الوجبة'))+'</button>';
   }
+  if(coach&&m.custom)h+='<div class="grid2" style="margin-top:10px"><button class="btn line" data-act="cmedit" data-id="'+esc(m.id)+'">'+esc(_('تعديل الوجبة'))+'</button><button class="btn line" data-act="mydel" data-id="'+esc(m.id)+'" style="color:var(--danger)">'+esc(rb.cdel===m.id?_('دوس تاني للحذف'):_('حذف الوجبة'))+'</button></div>';
   if(m.px)h+='<div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div>';
   return h;
 }
 function showDet(id){
   const m=byId(id);if(!m||!rb)return;
-  rb.sel=id;rb.por=1;rb.meal='';rb.pslot='';
+  rb.sel=id;rb.por=1;rb.meal='';rb.pslot='';rb.cdel='';
   closeDet();
   const o=document.createElement('div');o.className='modal';o.id='rbdet';
   o.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+detHtml(m)+'</div>';
@@ -7595,6 +7632,15 @@ FX.rbtag=d=>{if(!rb)return;rb.tag=d.v;rb.n=1;paint(false)};
 FX.rbkc=d=>{if(!rb)return;rb.kc=d.v;rb.n=1;paint(false)};
 FX.rbmore=()=>{if(!rb)return;rb.n++;paint(true)};
 FX.rbopen=d=>showDet(d.id);
+FX.rbfav=d=>{
+  const l=favList(),i=l.indexOf(d.id);
+  if(i>=0)l.splice(i,1);else{l.push(d.id);if(l.length>200)l.shift()}
+  save();
+  const on=i<0;
+  document.querySelectorAll('.rbfv[data-id]').forEach(b=>{if(b.dataset.id===d.id){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}});
+  if(rb&&rb.slot==='fav')paint(true);
+  toast(on?_('اتضافت للمفضلة'):_('اتشالت من المفضلة'));
+};
 FX.rbpor=d=>{if(!rb)return;rb.por=+d.v||1;repaintDet()};
 FX.rbshop=()=>{const m=rb&&rb.sel&&byId(rb.sel);if(!m||isCoach()||rb.mode==='m')return;if(window.__rzShop)window.__rzShop.add(m.id,rb.por||1)};
 FX.rbmeal=d=>{if(!rb)return;rb.meal=d.v;repaintDet()};
@@ -7628,9 +7674,108 @@ document.addEventListener('keydown',e=>{
   if(document.getElementById('fxov'))fxClose();else if(document.getElementById('rbdet'))closeDet();else if(document.getElementById('rbov'))closeBook();
 });
 
+
+/* ---------- وجباتي: المدرب يعمل وجبة بنفسه ---------- */
+let cmf=null;
+const CMSL=[['b','فطار'],['m','غدا وعشا'],['s','سناك'],['t','حلويات']];
+function cmMac(){let k=0,p=0,c=0,f=0;cmf.ing.forEach(a=>{const fo=food(a[0]);if(!fo)return;const x=calcFood(fo,a[1]);k+=x.k;p+=x.p;c+=x.c;f+=x.f});return{k:k,p:p,c:c,f:f}}
+const cmSum=()=>{const m=cmMac();return fmt(m.k)+' '+_('سعر')+' · '+_('بروتين')+' '+f1(m.p)+' · '+_('كارب')+' '+f1(m.c)+' · '+_('دهون')+' '+f1(m.f)};
+function cmIng(){
+  if(!cmf.ing.length)return '<div class="muted" style="font-size:13px;margin:6px 0">'+esc(_('لسه مضفتش أصناف. ابحث فوق وضيف.'))+'</div>';
+  return cmf.ing.map((a,i)=>{const fo=food(a[0]);
+    return '<div class="item"><div class="grow" style="min-width:0">'+esc(fo?fName(fo):a[0])+'</div><input type="number" inputmode="decimal" min="1" max="2000" class="cmg" data-i="'+i+'" value="'+a[1]+'" aria-label="'+esc(_('الكمية بالجرام'))+'" style="width:84px"><button class="x" data-act="cmrmi" data-i="'+i+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>'}).join('');
+}
+function cmRes(){
+  const q=norm(cmf.q||'');if(q.length<2)return '';
+  const L=FOODS.filter(f=>f.q.indexOf(q)>=0).slice(0,8);
+  if(!L.length)return '<div class="muted" style="font-size:13px">'+esc(_('مفيش أصناف مطابقة.'))+'</div>';
+  return L.map(f=>'<button class="btn alt block" style="text-align:start;margin-bottom:4px" data-act="cmaddf" data-n="'+esc(f.n)+'">'+esc(fName(f))+' <span class="muted num">· '+fmt(f.k)+' '+esc(_('سعر'))+' / 100</span></button>').join('');
+}
+function cmHtml(){
+  return '<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">'+esc(_(cmf.id?'تعديل الوجبة':'وجبة جديدة'))+'</h3><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+   +'<label class="f" for="cm_n">'+esc(_('اسم الوجبة'))+'</label><input id="cm_n" maxlength="60" value="'+esc(cmf.n)+'" autocomplete="off">'
+   +'<label class="f">'+esc(_('نوعها'))+'</label>'+chips(CMSL,cmf.slot,'cmslot')
+   +'<label class="f" for="cm_q">'+esc(_('الأصناف'))+'</label><input id="cm_q" type="search" autocomplete="off" placeholder="'+esc(_('ابحث عن صنف'))+'" value="'+esc(cmf.q||'')+'"><div id="cm_res" style="margin-top:6px">'+cmRes()+'</div>'
+   +'<div id="cm_ing" style="margin-top:6px">'+cmIng()+'</div>'
+   +'<div class="muted num" id="cm_sum" style="margin:8px 0;font-size:13px">'+esc(cmSum())+'</div>'
+   +'<label class="f" for="cm_st">'+esc(_('طريقة التحضير (اختياري، كل خطوة في سطر)'))+'</label><textarea id="cm_st" rows="4" maxlength="1200">'+esc(cmf.st||'')+'</textarea>'
+   +'<button class="btn block" style="margin-top:12px" data-act="cmsave">'+esc(_('حفظ الوجبة'))+'</button>';
+}
+function cmOpen(r){
+  cmf=r?{id:r.id,n:r.n,slot:r.slot||'m',ing:(r.ing||[]).map(a=>[a[0],+a[1]]),st:(r.st||[]).join('\n'),q:''}:{id:'',n:'',slot:'m',ing:[],st:'',q:''};
+  fxOpen(cmHtml());
+}
+const cmPart=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+FX.cmnew=()=>{if(!isCoach())return;cmOpen(null)};
+FX.cmedit=d=>{if(!isCoach())return;const r=((S.settings||{}).myMeals||[]).find(x=>x.id===d.id);if(r){closeDet();cmOpen(r)}};
+FX.cmslot=d=>{if(!cmf)return;cmf.slot=d.v;const sh=document.querySelector('#fxov .sheet'),top=sh?sh.scrollTop:0;if(sh){sh.innerHTML=cmHtml();sh.scrollTop=top}};
+FX.cmaddf=d=>{
+  if(!cmf||!food(d.n))return;
+  if(cmf.ing.length>=20){toast(_('الحد الأقصى 20 صنف'));return}
+  if(!cmf.ing.some(a=>a[0]===d.n))cmf.ing.push([d.n,100]);
+  cmf.q='';const q=document.getElementById('cm_q');if(q)q.value='';
+  cmPart('cm_res','');cmPart('cm_ing',cmIng());cmPart('cm_sum',cmSum());
+};
+FX.cmrmi=d=>{if(!cmf)return;cmf.ing.splice(+d.i,1);cmPart('cm_ing',cmIng());cmPart('cm_sum',cmSum())};
+FX.cmsave=()=>{
+  if(!cmf||!isCoach())return;
+  const nm=(cmf.n||'').trim().slice(0,60),ing=cmf.ing.filter(a=>food(a[0])&&a[1]>0).map(a=>[a[0],Math.round(a[1])]);
+  if(nm.length<2){toast(_('اكتب اسم للوجبة'));return}
+  if(!ing.length){toast(_('ضيف صنف واحد على الأقل'));return}
+  const st=(cmf.st||'').split('\n').map(x=>x.trim().slice(0,240)).filter(Boolean).slice(0,14);
+  S.settings=S.settings||{};const L=S.settings.myMeals=Array.isArray(S.settings.myMeals)?S.settings.myMeals:[];
+  const r={id:cmf.id||('cm_'+uid()),n:nm,slot:cmf.slot,ing:ing,st:st};
+  const i=L.findIndex(x=>x.id===r.id);
+  if(i>=0)L[i]=r;else{if(L.length>=80){toast(_('وصلت للحد الأقصى من الوجبات'));return}L.unshift(r)}
+  save();fxClose();cmf=null;
+  if(rb){if(rb.mode==='m'&&rb.slot!=='all'&&rb.slot!=='cm')rb.slot='cm';paint(true)}
+  toast(_('اتحفظت الوجبة'));
+};
+FX.mydel=d=>{
+  if(!isCoach()||!rb)return;
+  if(rb.cdel!==d.id){rb.cdel=d.id;repaintDet();return}
+  const L=(S.settings||{}).myMeals||[];S.settings.myMeals=L.filter(x=>x.id!==d.id);
+  const f=favList(),i=f.indexOf(d.id);if(i>=0)f.splice(i,1);
+  save();closeDet();paint(true);toast(_('اتحذفت الوجبة'));
+};
+document.addEventListener('input',e=>{
+  const t=e.target;if(!cmf||!t)return;
+  if(t.id==='cm_n')cmf.n=t.value;
+  else if(t.id==='cm_st')cmf.st=t.value;
+  else if(t.id==='cm_q'){cmf.q=t.value;cmPart('cm_res',cmRes())}
+  else if(t.classList&&t.classList.contains('cmg')){const i=+t.dataset.i;if(cmf.ing[i]){cmf.ing[i][1]=Math.max(0,Math.min(2000,+t.value||0));cmPart('cm_sum',cmSum())}}
+});
+
+/* ---------- المدرب يبعت وصفة للعميل مع الخطة ---------- */
+FX.rbsend=()=>{
+  const m=rb&&rb.sel&&byId(rb.sel);if(!m||!coachEdit())return;
+  const e=U.cc.edit;e.recipes=Array.isArray(e.recipes)?e.recipes:[];
+  const rid=String(m.id).replace(/[^\w-]/g,'').slice(0,24);
+  if(e.recipes.some(r=>r.id===rid)){toast(_('الوصفة دي متبعتة بالفعل'));return}
+  if(e.recipes.length>=10){toast(_('الحد الأقصى 10 وصفات للعميل'));return}
+  const por=rb.por||1,stl=(m.steps&&m.steps.length)?m.steps.map(i=>D.ST[i]):(m.stx||[]);
+  e.recipes.push({id:rid,n:String(m.n||ttl(m)).slice(0,80),slot:m.slot,ing:m.L.map(x=>[x.fo.n,Math.max(1,Math.round(x.g*por))]),st:stl.slice(0,14)});
+  try{saveDraft()}catch(x){}
+  closeDet();renderCoachApp();toast(_('اتضافت الوصفة للعميل. دوس حفظ الخطة'));
+};
+FX.rbunsend=d=>{
+  const e=U.cc&&U.cc.edit;if(!e||!Array.isArray(e.recipes))return;
+  e.recipes=e.recipes.filter(r=>r.id!==d.id);
+  try{saveDraft()}catch(x){}
+  renderCoachApp();
+};
+/* حفظ خطة المدرب بيبني plan جديد، فلازم الوصفات المبعوتة تفضل فيه */
+{const s0=saveClientPlan;saveClientPlan=function(){
+  const e=U.cc&&U.cc.edit,rc=e&&Array.isArray(e.recipes)?e.recipes.slice(0,10):null;
+  const C0=CLOUD,orig=C0&&C0.setPlan;let patched=false;
+  try{if(orig&&rc){C0.setPlan=function(uid,plan){try{plan.recipes=rc}catch(x){}return orig.call(C0,uid,plan)};patched=true}}catch(x){}
+  const p=s0.apply(this,arguments);
+  if(patched)try{C0.setPlan=orig}catch(x){}
+  return p}}
+
 /* ---------- نقط الدخول ---------- */
 function clientCard(){
-  const n=rec().length;if(!n)return '';
+  const n=recAll().length;if(!n)return '';
   return '<div class="card rbcard"><div class="row sp"><div style="min-width:0"><b>'+esc(_('كتاب الوصفات'))+'</b><div class="muted" style="margin-top:2px">'+esc(_('{n} وصفة بصور وبالسعرات والماكروز، مناسبة لكل نظام.').replace('{n}',n))+'</div></div><button class="btn sm" data-act="rbopen0">'+esc(_('افتح'))+'</button></div></div>';
 }
 function coachCard(){
@@ -7645,9 +7790,13 @@ const _vct=vCoachTools;
 vCoachTools=function(){const h=_vct();return isCoach()?h.replace('</h2>','</h2>'+coachCard()):h};
 window.__mbBtn=function(){
   if(!isCoach())return '';
-  return '<button class="btn line block" data-act="mbopen" style="margin:12px 0 0">'+esc(_('من كتاب الوجبات'))+'</button>';
+  let h='<button class="btn line block" data-act="mbopen" style="margin:12px 0 0">'+esc(_('من كتاب الوجبات'))+'</button>';
+  const e=U.cc&&U.cc.edit,L=e&&Array.isArray(e.recipes)?e.recipes:[];
+  if(L.length)h+='<div class="muted" style="margin:10px 0 2px;font-size:13px">'+esc(_('وصفات هتظهر للعميل في كتاب الوصفات'))+'</div>'
+    +L.map(r=>'<div class="item"><div class="grow" style="min-width:0" dir="auto">'+esc(r.n)+'</div><button class="x" data-act="rbunsend" data-id="'+esc(r.id)+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>').join('');
+  return h;
 };
-window.__rzBook={rec:rec,mb:mb,gen:gen,ttl:ttl};
+window.__rzBook={rec:rec,mb:mb,gen:gen,ttl:ttl,all:recAll,mine:mine,crec:crec};
 })();
 
 /* ===== build 107: قايمة المشتريات + تبديل الصنف في النظام الغذائي =====
@@ -7695,7 +7844,7 @@ function rows(){
   }
   const B=window.__rzBook;
   if(B&&s.rec.length){
-    const all=B.rec();
+    const all=(B.all||B.rec)();
     s.rec.forEach(r=>{const rc=all.find(x=>x.id===r.id);if(rc)rc.L.forEach(l=>add(l.fo.n,l.fo.n,l.g,l.fo.u,r.por||1))});
   }
   return Array.from(m.values()).map(r=>{
@@ -7743,7 +7892,7 @@ function shopHtml(){
     });
     if(ex.length)h+='<h4 style="margin:12px 0 2px">'+esc(_('أضفتها بإيدك'))+'</h4><div>'+ex.map(x=>'<div class="pitem'+(s.chk['x:'+x.id]?' on':'')+'"><button class="ptick" data-act="shoptick" data-k="x:'+esc(x.id)+'" role="checkbox" aria-checked="'+(!!s.chk['x:'+x.id])+'" aria-label="'+esc(x.t)+'">'+(s.chk['x:'+x.id]?'✓':'')+'</button><div class="grow"><div class="pname" dir="auto">'+esc(x.t)+'</div></div><button class="x" data-act="shopexdel" data-id="'+esc(x.id)+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>').join('')+'</div>';
     if(rc.length){
-      const B=window.__rzBook,all=B?B.rec():[];
+      const B=window.__rzBook,all=B?(B.all||B.rec)():[];
       h+='<h4 style="margin:12px 0 2px">'+esc(_('وصفات مضافة للقايمة'))+'</h4><div>'+rc.map(r=>{const m=all.find(x=>x.id===r.id);if(!m)return '';
         return '<div class="pitem"><div class="grow"><div class="pname">'+esc(B.ttl(m))+(r.por&&r.por!==1?' <span class="muted num">×'+r.por+'</span>':'')+'</div></div><button class="x" data-act="shoprecdel" data-id="'+esc(r.id)+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>'}).join('')+'</div>';
     }
@@ -7804,7 +7953,7 @@ window.__rzShop={rows:rows,add:addRecipe,open:openShop,qty:qtyTxt,text:plainText
 /* ---------- زرار القايمة تحت خطة الأكل ---------- */
 {const o=planMealsHtml;planMealsHtml=function(){let h=o.apply(this,arguments);
   try{if(!h||isCoach())return h;
-    const foot='<div class="row" style="margin-top:10px">'+window.__rzShop.btn()+'</div>';
+    const foot='<div class="row wrap" style="margin-top:10px;gap:8px">'+window.__rzShop.btn()+'</div>';
     h=h.replace(/<\/div>$/,foot+'</div>')}catch(e){}
   return h}}
 
@@ -7883,6 +8032,204 @@ window.__swapBtn=function(x){
     return '<button class="btn line sm" data-act="swapopen" data-id="'+esc(x.id)+'" aria-label="'+esc(_('بدّل الصنف'))+'">'+esc(_('بدّل'))+'</button>';
   }catch(e){return ''}
 };
+})();
+
+/* ===== build 108: تعديل السعرات التلقائي لعميل من غير كابتن =====
+   - بيراقب اتجاه وزنك من تسجيلات الوزن (انحدار خطي على آخر 4 أسابيع) ويقارنه بمعدل هدفك.
+   - لو بعيد عن المعدل الآمن بيقترح تعديل صغير (حوالي 7% من سعراتك، من 100 لـ 250) وإنت اللي بتوافق.
+   - التعديل بيتخزن في S.profile.kcalAdj وبيتحسب جوه calcMacros، فكل التطبيق بيشوف الرقم الجديد. */
+(function(){
+const hasCoach=()=>!!(C.profile&&C.profile.coachId);
+const DAY=864e5;
+/* معدل التغير الصحي في الأسبوع كنسبة من وزن الجسم [أقل, أكتر] */
+const RATE={lose:[-1.0,-0.4],shred:[-0.9,-0.35],maintain:[-0.25,0.25],lean:[0.1,0.4],gain:[0.2,0.6]};
+const MAXADJ=400,COOL=14*DAY;
+const tOf=w=>new Date(String(w.date)+'T12:00:00').getTime();
+const r10=x=>Math.round(x/10)*10;
+
+/* ---------- جوه الحساب ---------- */
+{const o=calcMacros;calcMacros=function(p){
+  const r=o.apply(this,arguments);
+  try{const a=p&&p.kcalAdj;
+    if(a&&+a.v&&a.g===goalKey(p)&&!(p===S.profile&&hasCoach())){
+      const floor=Math.max(r.bmr,p.sex==='m'?1500:1200),k=Math.max(floor,r10(r.kcal+(+a.v)));
+      if(k!==r.kcal){
+        const c=Math.max(0,Math.round((k-r.p*4-r.f*9)/4));
+        return Object.assign({},r,{kcal:k,c:c,delta:k-r.tdee,wk:Math.round((k-r.tdee)*7/7700*10)/10,adj:k-r.kcal});
+      }
+    }
+  }catch(e){}
+  return r}}
+
+const eligible=()=>!isCoach()&&!!C.user&&C.profile&&C.profile.role==='client'&&!hasCoach()&&S.profile&&+S.profile.weight>0;
+const curAdj=()=>{const a=S.profile&&S.profile.kcalAdj;return(a&&+a.v&&a.g===goalKey(S.profile))?a:null};
+
+/* ---------- تحليل الاتجاه ---------- */
+function trend(){
+  if(!eligible())return null;
+  const a=curAdj(),now=Date.now();
+  const since=Math.max(now-28*DAY,a?(+a.ts||0)+3*DAY:0);
+  const L=(S.weights||[]).filter(w=>+w.kg>0&&tOf(w)>=since&&tOf(w)<=now+DAY).map(w=>({t:tOf(w),kg:+w.kg}));
+  if(L.length<4)return{need:'data',n:L.length};
+  const span=(L[L.length-1].t-L[0].t)/DAY;
+  if(span<12)return{need:'span',n:L.length,days:Math.round(span)};
+  /* انحدار خطي */
+  const n=L.length,mx=L.reduce((s,p)=>s+p.t/DAY,0)/n,my=L.reduce((s,p)=>s+p.kg,0)/n;
+  let sxy=0,sxx=0;L.forEach(p=>{const x=p.t/DAY-mx;sxy+=x*(p.kg-my);sxx+=x*x});
+  if(!(sxx>0))return null;
+  const wk=sxy/sxx*7,pct=wk/my*100,gk=goalKey(S.profile),rg=RATE[gk]||RATE.maintain;
+  const dir=pct<rg[0]?1:(pct>rg[1]?-1:0);
+  const M=calcMacros(S.profile),cur=M.kcal;
+  const out={n:n,days:Math.round(span),wk:Math.round(wk*100)/100,pct:Math.round(pct*100)/100,goal:gk,dir:dir,from:cur,to:cur,delta:0};
+  if(dir){
+    const step=Math.max(100,Math.min(250,r10(cur*.07)));
+    const floor=Math.max(M.bmr,S.profile.sex==='m'?1500:1200);
+    let to=r10(cur+dir*step);
+    if(dir<0)to=Math.max(to,floor);
+    const base=a?+a.v:0,tot=base+(to-cur);
+    if(Math.abs(tot)>MAXADJ)to=cur+(Math.sign(tot)*MAXADJ-base);
+    out.to=to;out.delta=to-cur;
+    if(Math.abs(out.delta)<60){out.delta=0;out.to=cur;out.limit=1}
+  }
+  return out;
+}
+const kg=x=>(Math.round(Math.abs(x)*10)/10).toString();
+function msg(t){
+  const g=t.goal,up=t.dir>0,fill=s=>_(s).replace('{w}',kg(t.wk)).replace('{d}',t.days).replace('{x}',fmt(Math.abs(t.delta))).replace('{a}',fmt(t.from)).replace('{b}',fmt(t.to));
+  if(t.limit)return _('وزنك مش بيمشي مع هدفك، بس سعراتك وصلت لأقل حد آمن. الأحسن تزوّد حركتك اليومية بدل ما تقلل الأكل أكتر.');
+  if(g==='lose'||g==='shred')return up?fill('وزنك بينزل أسرع من المعتاد (حوالي {w} كجم في الأسبوع من آخر {d} يوم). عشان تحافظ على عضلك، الأحسن تزوّد {x} سعر في اليوم: من {a} لـ {b}.')
+    :fill('وزنك تقريبًا ثابت (حوالي {w} كجم في الأسبوع من آخر {d} يوم) وهدفك نزول. الأحسن تنقّص {x} سعر في اليوم: من {a} لـ {b}.');
+  if(g==='lean'||g==='gain')return up?fill('وزنك مش بيزيد بالمعدل المطلوب (حوالي {w} كجم في الأسبوع من آخر {d} يوم). الأحسن تزوّد {x} سعر في اليوم: من {a} لـ {b}.')
+    :fill('وزنك بيزيد أسرع من اللازم (حوالي {w} كجم في الأسبوع من آخر {d} يوم). الأحسن تنقّص {x} سعر في اليوم عشان الزيادة تبقى عضل أكتر من دهون: من {a} لـ {b}.');
+  return up?fill('وزنك بينزل وإنت عايز تثبت (حوالي {w} كجم في الأسبوع من آخر {d} يوم). الأحسن تزوّد {x} سعر في اليوم: من {a} لـ {b}.')
+    :fill('وزنك بيزيد وإنت عايز تثبت (حوالي {w} كجم في الأسبوع من آخر {d} يوم). الأحسن تنقّص {x} سعر في اليوم: من {a} لـ {b}.');
+}
+
+/* ---------- الكارت ---------- */
+function adjCard(){
+  try{
+    if(!eligible())return '';
+    const a=curAdj(),sk=+((S.settings||{}).adjSkip||0);
+    let h='';
+    const t=(!sk||Date.now()>sk)&&(!a||Date.now()-(+a.ts||0)>COOL)?trend():null;
+    if(t&&t.dir){
+      h+='<div class="card" id="adjcard"><b>'+esc(_('اقتراح لتعديل سعراتك'))+'</b><div class="muted" style="margin:6px 0 10px;line-height:1.8;font-size:13px">'+esc(msg(t))+'</div>'
+        +'<div class="row" style="gap:8px;flex-wrap:wrap">'+(t.delta?'<button class="btn sm" data-act="adjapply">'+esc(_('طبّق التعديل'))+'</button>':'')+'<button class="btn line sm" data-act="adjskip">'+esc(_(t.delta?'مش دلوقتي':'تمام'))+'</button></div></div>';
+    }
+    if(a)h+='<div class="card" id="adjnote"><div class="row sp" style="gap:8px"><span class="muted" style="font-size:13px;line-height:1.7">'+esc(_('تعديل تلقائي شغّال: {x} سعر في اليوم عن الحساب الأصلي.').replace('{x}',(+a.v>0?'+':'−')+fmt(Math.abs(+a.v))))+'</span><button class="btn line sm" data-act="adjreset">'+esc(_('رجّع الحساب الأصلي'))+'</button></div></div>';
+    return h;
+  }catch(e){return ''}
+}
+/* بنبني النظام الغذائي تاني على نفس اختياراته لو كان عنده نظام جاهز */
+function regen(){
+  const d=S.profile.selfDiet,pr=S.profile.dietPref;if(!d||!pr||!window.__rzDiet)return false;
+  try{
+    const T=targets(),p=window.__rzDiet.gen({T:{kcal:T.kcal,p:T.p,c:T.c,f:T.f},n:pr.n,treat:!!pr.treat,sel:pr.sel,tr:pr.tr,tpl:pr.tpl});
+    p.name=d.name;p.desc=d.desc;p.id=d.id;S.profile.selfDiet=p;return true;
+  }catch(e){return false}
+}
+FX.adjapply=function(){
+  const t=trend();if(!t||!t.dir||!t.delta||!eligible())return;
+  const a=curAdj(),base=a?+a.v:0;
+  S.profile.kcalAdj={v:base+t.delta,g:goalKey(S.profile),ts:Date.now()};
+  if(S.settings)delete S.settings.adjSkip;
+  const rb=regen();
+  save();render();
+  toast(rb?_('اتعدلت سعراتك واتحدّث نظامك الغذائي ✓'):_('اتعدلت سعراتك ✓'));
+};
+FX.adjskip=function(){S.settings=S.settings||{};S.settings.adjSkip=Date.now()+7*DAY;save();render()};
+FX.adjreset=function(){
+  if(!S.profile||!S.profile.kcalAdj)return;
+  delete S.profile.kcalAdj;
+  const rb=regen();save();render();
+  toast(rb?_('رجعنا لحسابك الأصلي واتحدّث نظامك الغذائي ✓'):_('رجعنا لحسابك الأصلي ✓'));
+};
+{const o=vHome;vHome=function(){let h=o.apply(this,arguments);try{h=adjCard()+h}catch(e){}return h}}
+{const o=vFood;vFood=function(){let h=o.apply(this,arguments);
+  try{const c=adjCard();if(c){const k=_('<h2>أضف وجبة</h2>');h=h.indexOf(k)>=0?h.replace(k,c+k):h+c}}catch(e){}
+  return h}}
+window.__rzAdj={trend:trend,card:adjCard,cur:curAdj};
+})();
+
+/* ===== build 108: تذكيرات بمواعيد وجبات متعددة (للعميل من غير كابتن وللي مع كابتن) =====
+   نفس نظام التذكيرات القديم (بتتبعت من السيرفر كل ربع ساعة). الجديد إن «سجّل أكلك» ممكن يتكرر لحد 4 مرات
+   بمواعيد مختلفة، وفي زرار يظبط المواعيد المقترحة بضغطة، والكارت بيظهر كمان تحت خطة الأكل.
+   الحد الأقصى 6 تذكيرات (قواعد Firebase بتسمح بـ 6 بس). */
+(function(){
+const MAXN=6,MAXF=4;
+const RW=[['w','🏋️','وقت التمرين','18:00'],['h','💧','اشرب مية','11:00'],['d','📅','تمرين ولا راحة النهاردة','08:00']];
+const FDEF=['08:00','14:00','20:00','11:00'];
+const okT=t=>/^\d\d:\d\d$/.test(String(t||''));
+const hasCoach=()=>!!(C.profile&&C.profile.coachId);
+const list=()=>(C.profile&&Array.isArray(C.profile.remL))?C.profile.remL:[];
+function remQ(hm){const p=hm.split(':').map(Number),d=new Date();d.setHours(p[0],p[1],0,0);return d.getUTCHours()*4+Math.floor(d.getUTCMinutes()/15)}
+const dayCode=()=>{const t=(C.plan&&C.plan.trainDays)||[];return 'd'+[0,1,2,3,4,5,6].map(i=>t.indexOf(i)>=0?1:0).join('')+'@'+(-new Date().getTimezoneOffset())};
+function compute(L){const q=[],r=[];L.forEach(x=>{const tm=x.slice(2);if(!okT(tm))return;const k=remQ(tm);q.push(k);r.push(k+':'+(x[0]==='d'?dayCode():x[0]))});return{remQ:[...new Set(q)],rem:[...new Set(r)]}}
+const showD=()=>hasCoach()||list().some(x=>x[0]==='d');
+
+function saved(){
+  const L=list(),g=t=>{const e=L.find(x=>x[0]===t&&x[1]==='@'&&okT(x.slice(2)));return e?e.slice(2):null};
+  return{w:g('w'),h:g('h'),d:g('d'),f:L.filter(x=>x[0]==='f'&&x[1]==='@'&&okT(x.slice(2))).map(x=>x.slice(2)).slice(0,MAXF)};
+}
+const cur=()=>(U.remDraft&&Date.now()-U.remDraft.ts<6e5)?U.remDraft:saved();
+/* بنقرا اللي المستخدم كتبه من الشاشة قبل أي إعادة رسم */
+function readDom(){
+  const s=cur(),o={w:s.w,h:s.h,d:s.d,f:s.f.slice(),ts:Date.now()};
+  RW.forEach(r=>{const on=document.getElementById('rem_on_'+r[0]),t=document.getElementById('rem_t_'+r[0]);if(on&&t)o[r[0]]=on.checked?(okT(t.value)?t.value:r[3]):null});
+  const f=[];for(let i=0;i<MAXF;i++){const e=document.getElementById('rem_f_'+i);if(e)f.push(okT(e.value)?e.value:FDEF[i]||'12:00')}
+  if(f.length||document.getElementById('remcard'))o.f=f;
+  return o;
+}
+const total=s=>(s.w?1:0)+(s.h?1:0)+(s.d?1:0)+s.f.length;
+
+function card(){
+  if(isCoach()||!C.user||!C.profile)return '';
+  const s=cur(),perm=window.Notification?Notification.permission:'denied',rows=RW.filter(r=>r[0]!=='d'||showD());
+  let h='<div class="card" id="remcard"><h3>⏰ '+esc(_('تذكيرات يومية'))+'</h3><div class="muted" style="margin:2px 0 8px;font-size:13px">'+esc(_('هيجيلك إشعار على موبايلك في الوقت اللي تختاره.'))+'</div>'
+    +'<button class="btn alt sm" data-act="rempreset" style="margin-bottom:6px">'+esc(_('ظبّطها على المواعيد المقترحة'))+'</button>';
+  rows.forEach(r=>{const v=s[r[0]];
+    h+='<div class="row sp" style="margin:8px 0;gap:8px"><label class="row" style="gap:8px;flex:1"><input type="checkbox" id="rem_on_'+r[0]+'"'+(v?' checked':'')+'><span>'+r[1]+' '+esc(_(r[2]))+'</span></label><input type="time" step="900" id="rem_t_'+r[0]+'" value="'+esc(v||r[3])+'" aria-label="'+esc(_(r[2]))+'" style="width:auto"></div>'});
+  h+='<div style="margin:12px 0 4px"><b>🍽️ '+esc(_('مواعيد الأكل'))+'</b><div class="muted" style="font-size:12px">'+esc(_('هيجيلك «سجّل أكلك» في كل ميعاد.'))+'</div></div>';
+  s.f.forEach((t,i)=>{h+='<div class="row sp" style="margin:6px 0;gap:8px"><input type="time" step="900" id="rem_f_'+i+'" value="'+esc(t)+'" aria-label="'+esc(_('ميعاد أكل'))+'" style="width:auto"><button class="x" data-act="remfdel" data-i="'+i+'" aria-label="'+esc(_('شيل'))+'">✕</button></div>'});
+  if(total(s)<MAXN&&s.f.length<MAXF)h+='<button class="btn line sm" data-act="remfadd" style="margin:4px 0 6px">＋ '+esc(_('ضيف ميعاد أكل'))+'</button>';
+  else if(total(s)>=MAXN)h+='<div class="muted" style="font-size:12px;margin:4px 0">'+esc(_('وصلت للحد الأقصى: 6 تذكيرات.'))+'</div>';
+  if(perm!=='granted')h+='<div class="muted" style="font-size:12px;margin:6px 0">'+esc(_('لازم تفعّل تنبيهات الجهاز علشان التذكيرات توصلك.'))+'</div><button class="btn alt block" data-act="ntperm" style="margin-bottom:8px">'+esc(_('فعّل تنبيهات الجهاز'))+'</button>';
+  return h+'<button class="btn block" data-act="remsave">'+esc(_('حفظ التذكيرات'))+'</button></div>';
+}
+function repaint(){const c=document.getElementById('remcard');if(c)c.outerHTML=card()}
+FX.remfadd=function(){const s=readDom();if(total(s)>=MAXN||s.f.length>=MAXF)return;s.f.push(FDEF[s.f.length]||'12:00');U.remDraft=s;repaint()};
+FX.remfdel=function(d){const s=readDom();s.f.splice(+d.i,1);U.remDraft=s;repaint()};
+FX.rempreset=function(){
+  const s=readDom();s.w=s.w||'18:00';s.h=s.h||'11:00';
+  const room=Math.max(0,Math.min(3,MAXN-(s.w?1:0)-(s.h?1:0)-(s.d?1:0)));
+  s.f=FDEF.slice(0,room);U.remDraft=s;repaint();toast(_('اتظبطت المواعيد. دوس حفظ التذكيرات.'));
+};
+FX.remsave=function(){
+  const s=readDom(),L=[];
+  ['w','h','d'].forEach(t=>{if(s[t]&&okT(s[t])&&(t!=='d'||showD()))L.push(t+'@'+s[t])});
+  [...new Set(s.f.filter(okT))].sort().slice(0,MAXF).forEach(t=>L.push('f@'+t));
+  const out=L.slice(0,MAXN);
+  try{if(out.length&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(r=>{if(r==='granted'&&typeof pushEnsure==='function')pushEnsure(true)})}catch(e){}
+  const c=compute(out);
+  CLOUD.setProfile(C.user.uid,Object.assign({remL:out},c)).then(()=>{
+    Object.assign(C.profile,{remL:out},c);U.remDraft=null;fxClose();
+    toast(out.length?_('اتحفظت التذكيرات'):_('اتقفلت التذكيرات'));render();
+  }).catch(e=>{try{bad(e)}catch(x){toast(_('تعذر الحفظ'))}});
+};
+/* الكارت القديم في الإعدادات بيتبدل بالجديد */
+{const o=vSet;vSet=function(){let h=o.apply(this,arguments);
+  try{if(!isCoach()){const re=/<div class="card" id="remcard">[\s\S]*?data-act="remsave">[^<]*<\/button><\/div>/;if(re.test(h))h=h.replace(re,()=>card())}}catch(e){}
+  return h}}
+/* زرار تحت خطة الأكل بيفتح نفس الكارت */
+FX.remopen=function(){U.remDraft=null;fxOpen('<div class="row sp" style="margin-bottom:8px"><span></span><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'+card())};
+{const o=planMealsHtml;planMealsHtml=function(){let h=o.apply(this,arguments);
+  try{if(!h||isCoach())return h;
+    const b='<button class="btn line sm" data-act="remopen">⏰ '+esc(_('تذكيرات الوجبات'))+'</button>';
+    const re=/(data-act="shopopen">[\s\S]*?<\/button>)(<\/div>)/;
+    if(re.test(h))h=h.replace(re,(m,a,z)=>a+b+z);
+    else h=h.replace(/<\/div>$/,'<div class="row" style="margin-top:8px">'+b+'</div></div>')}catch(e){}
+  return h}}
+window.__rzRem={saved:saved,card:card,compute:compute};
 })();
 
 /* ================= init ================= */
