@@ -196,6 +196,7 @@ nav.tabs svg{width:22px;height:22px}
 .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;background:var(--surface2);color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
 </style>
+<script>(function(){try{var s=JSON.parse(localStorage.getItem('hassanfit.v2')||'{}'),t=(s.settings&&s.settings.theme)||'auto',m=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.setAttribute('data-theme',t==='light'||(t==='auto'&&m)?'light':'dark')}catch(e){}})()</script>
 <link rel="stylesheet" href="ryze-theme.css">
 </head>
 <body>
@@ -233,6 +234,7 @@ let LANG='ar',UIL='ar';try{const sl=localStorage.getItem('hassanfit.lang');if(sl
 const _=s=>{if(LANG!=='en'||!window.EN)return s;const h=Object.prototype.hasOwnProperty;if(UIL!=='en'&&window.TL&&h.call(window.TL,s))return window.TL[s];return h.call(window.EN,s)?window.EN[s]:s};
 const _n=(n,s)=>{const e=_(s);if(LANG!=='en'||e.indexOf('|')<0)return e;const p=e.split('|');return +n===1?p[0]:p[1]};
 document.documentElement.lang=UIL;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+try{const TT={en:'99 RYZE – Fitness and coaching app',fr:'99 RYZE – Application de fitness et de coaching',es:'99 RYZE – Aplicación de fitness y entrenamiento',ru:'99 RYZE – Приложение для фитнеса и тренировок'}[UIL];if(TT){document.title=TT;const h=document.querySelector('body > h1,#app h1,h1');if(h)h.textContent=TT}}catch(e){}
 {const ap=document.getElementById('app');if(ap){ap.lang=LANG;ap.dir=LANG==='ar'?'rtl':'ltr'}
  const lb=document.getElementById('langbtn');if(lb){lb.textContent=UIL.toUpperCase();lb.setAttribute('aria-label','Language');
   lb.onclick=()=>{const ov=document.createElement('div');ov.id='rzlang';ov.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';const bx=document.createElement('div');bx.style.cssText='background:#22252B;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;max-width:340px;width:100%;display:grid;gap:8px;direction:ltr';window.RZLANGS.forEach(x=>{const b=document.createElement('button');b.className='btn '+(x[0]===UIL?'':'alt');b.textContent=x[1];b.dir=x[0]==='ar'?'rtl':'ltr';b.onclick=()=>{try{localStorage.setItem('hassanfit.lang',x[0])}catch(e){};location.reload()};bx.appendChild(b)});ov.appendChild(bx);ov.onclick=e=>{if(e.target===ov)ov.remove()};document.body.appendChild(ov)}}}const $=s=>document.querySelector(s);
@@ -280,7 +282,7 @@ const EXS=[
 ['russian',_('روسيان تويست'),'بطن',_('وزن الجسم')],['abwheel',_('عجلة بطن'),'بطن',_('أخرى')],['hangleg',_('رفع رجل معلق'),'بطن',_('وزن الجسم')],['mount',_('ماونتن كلايمبر'),'بطن',_('وزن الجسم')],
 ['burpee',_('بيربي'),'جسم كامل',_('وزن الجسم')],['kbswing',_('كيتل بيل سوينج'),'جسم كامل',_('كيتل بيل')],['thruster',_('ثراستر'),'جسم كامل',_('دامبل')],['farmer',_('مشي المزارع'),'جسم كامل',_('دامبل')]
 ].map(a=>({id:a[0],n:a[1],m:a[2],e:a[3]}));
-(window.EXLIB||[]).forEach(x=>{if(!EXS.some(e=>e.id===x.id))EXS.push({id:x.id,n:_(x.n),m:x.m,e:_(x.e)})});
+(window.EXLIB||[]).forEach(x=>{if(!EXS.some(e=>e.id===x.id)){let nm=_(x.n);if(LANG==='en'&&nm===x.n&&x.en)nm=x.en;EXS.push({id:x.id,n:nm,m:x.m,e:_(x.e)})}});
 (window.FEDB||[]).forEach(x=>EXS.push({id:'fe_'+x.i,n:_(x.n),m:x.m,e:_(x.e)}));
 const exLib=id=>window.exGet?window.exGet(id):null;
 function exArr(){if(U.pickMode==='cplan'&&U.cc&&U.cc.edit)return U.cc.edit.program.days[U.pi].ex;if(U.pickMode==='routine'&&U.re)return U.re.ex;return null}
@@ -578,7 +580,7 @@ function bars(vals,labels,hl){
 function beep(f,d){try{const AC=window.__ac||(window.__ac=new(window.AudioContext||window.webkitAudioContext)());const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n||200)}catch(e){}}
 function mmss(s){s=Math.max(0,Math.round(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
-function applyTheme(){const t=(S.settings&&S.settings.theme)||'auto';const r=document.documentElement;r.setAttribute('data-theme','dark')}
+function applyTheme(){const t=(S.settings&&S.settings.theme)||'auto';const r=document.documentElement;const lt=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches;r.setAttribute('data-theme',t==='light'||(t==='auto'&&lt)?'light':'dark')}
 
 /* ================= achievements ================= */
 const totalVol=()=>S.workouts.reduce((s,w)=>s+w.volume,0);
@@ -1910,7 +1912,7 @@ async function saveClientPlan(){
   }
   toast(_('جاري الحفظ…'));
   try{await CLOUD.setPlan(c.uid,plan);U.cc.detail.plan=plan;U.cc.edit=null;dropDraft(c.uid);renderCoachApp();window.scrollTo(0,0);toast(_('اتحفظت الخطة وهتظهر عند العميل'))}
-  catch(err){toast(_('تعذر حفظ الخطة. اتأكد إنك نشرت قواعد Firebase الجديدة'))}
+  catch(err){toast(_('تعذر حفظ الخطة، جرّب تاني'))}
 }
 function vMyCode(){
   const code=(C.profile&&C.profile.code)||'—';
@@ -2594,33 +2596,67 @@ const fxHead=(t,danger)=>'<div class="row sp" style="margin-bottom:8px"><h3 styl
 const LEGAL_EMAIL='hsalah78600@gmail.com';
 const LEGAL={
 ar:[
-['مين إحنا','99 RYZE تطبيق لمتابعة التمرين والأكل بين المدرب وعملائه. الإدارة هي اللي بتشغّل التطبيق وبتدير اشتراكات المدربين.'],
-['البيانات اللي بنجمعها','الاسم والإيميل ورقم الموبايل والصورة الشخصية (اختياري) والنوع والسن والطول والوزن والقياسات، وتمارينك وأكلك وشربك للمية ونومك وعاداتك ومزاجك، وصور التقدم اللي بتضيفها بنفسك، والرسايل (نص وصور وصوت) بينك وبين مدربك أو الإدارة.'],
-['بنستخدمها في إيه','عشان تشتغل ميزات التطبيق: تسجيل بياناتك، متابعة مدربك ليك، الإشعارات، ومساعد الذكاء الاصطناعي. مش بنبيع بياناتك ومفيش إعلانات.'],
-['مين بيشوف بياناتك','مدربك اللي ربطت نفسك بيه بالكود، وبس. الإدارة بتشوف بيانات الحساب والاشتراك وبتقدر تراسلك. غير كده محدش. تقدر تفصل نفسك عن مدربك في أي وقت وهو ساعتها مش هيشوف حاجة.'],
-['الخدمات اللي بنستعين بيها','Google Firebase (تسجيل الدخول وتخزين البيانات)، Cloudflare (الاستضافة والإشعارات ومساعد الذكاء الاصطناعي)، وOpen Food Facts (البحث عن الأكل: بيتبعت لهم اسم الصنف بس). رسايلك للمساعد الذكي بتتبعت لنموذج ذكاء اصطناعي عشان يرد عليك، فما تكتبش فيها معلومات حساسة.'],
-['إمتى بتتمسح','بياناتك فاضلة محفوظة لحد ما تمسح حسابك. لو اشتراكك خلص، الحساب بيتقفل بس بياناتك فاضلة. تقدر في أي وقت تدوس «حذف حسابي وبياناتي» (من تبويب مدربي أو حسابي) فتتمسح نهائياً من السيرفر.'],
-['حقوقك','تشوف بياناتك وتنزّل نسخة منها (زرار تصدير)، وتعدّلها، وتفصل مدربك، وتمسح حسابك.'],
-['الأمان','بنستخدم تسجيل دخول مؤمّن وقواعد وصول بتمنع أي حد من قراءة بيانات غيره. ومع ذلك مفيش نظام آمن 100%. حافظ على باسوردك ومتشاركوش.'],
-['تنبيه صحي','التطبيق للمتابعة والتحفيز مش بديل عن الطبيب. استشر طبيبك قبل أي نظام غذائي أو تمرين، خصوصاً لو عندك مرض أو إصابة أو حمل. تقديرات السعرات والمساعد الذكي تقريبية وممكن تغلط.'],
-['شروط الاستخدام','الاستخدام لمن عمره 18 سنة أو أكتر (أو بموافقة ولي الأمر). التفعيل والاشتراك بيتم عن طريق مدربك أو الإدارة، وأي اتفاق مالي بيكون بينك وبينهم خارج التطبيق. ممنوع إساءة استخدام التطبيق أو رفع محتوى مسيء أو انتحال شخصية. بنقدّم الخدمة «كما هي» وممكن نحدّثها أو نوقفها أو نقفل حساب يخالف الشروط.'],
-['تواصل معانا','من رسايل الإدارة داخل التطبيق أو على: '+LEGAL_EMAIL]
+["مين إحنا","99 RYZE تطبيق لمتابعة التمرين والأكل بين المدرب وعملائه. الإدارة هي اللي بتشغّل التطبيق وبتدير اشتراكات المدربين."],
+["البيانات اللي بنجمعها","الاسم والإيميل ورقم الموبايل والصورة الشخصية (اختياري) والنوع والسن والطول والوزن والقياسات، وتمارينك وأكلك وشربك للمية ونومك وعاداتك ومزاجك، وصور التقدم اللي بتضيفها بنفسك، والرسايل (نص وصور وصوت) بينك وبين مدربك أو الإدارة."],
+["بنستخدمها في إيه","عشان تشتغل ميزات التطبيق: تسجيل بياناتك، متابعة مدربك ليك، والإشعارات. مش بنبيع بياناتك ومفيش إعلانات."],
+["مين بيشوف بياناتك","مدربك اللي ربطت نفسك بيه بالكود، وبس. الإدارة بتشوف بيانات الحساب والاشتراك وبتقدر تراسلك. غير كده محدش. تقدر تفصل نفسك عن مدربك في أي وقت وهو ساعتها مش هيشوف حاجة."],
+["إمتى بتتمسح","بياناتك فاضلة محفوظة لحد ما تمسح حسابك. لو اشتراكك خلص، الحساب بيتقفل بس بياناتك فاضلة. تقدر في أي وقت تدوس «حذف حسابي وبياناتي» (من تبويب مدربي أو حسابي) فتتمسح نهائياً من السيرفر."],
+["حقوقك","تشوف بياناتك وتنزّل نسخة منها (زرار تصدير)، وتعدّلها، وتفصل مدربك، وتمسح حسابك."],
+["الأمان","بنستخدم تسجيل دخول مؤمّن وقواعد وصول بتمنع أي حد من قراءة بيانات غيره. وبياناتك بتتخزن وبتتعالج عن طريق مزوّدي خدمات سحابية موثوقين بنختارهم بعناية. ومع ذلك مفيش نظام آمن 100%. حافظ على باسوردك ومتشاركوش."],
+["تنبيه صحي","التطبيق للمتابعة والتحفيز مش بديل عن الطبيب. استشر طبيبك قبل أي نظام غذائي أو تمرين، خصوصاً لو عندك مرض أو إصابة أو حمل. تقديرات السعرات تقريبية وممكن تغلط."],
+["شروط الاستخدام","الاستخدام لمن عمره 18 سنة أو أكتر (أو بموافقة ولي الأمر). التفعيل والاشتراك بيتم عن طريق مدربك أو الإدارة، وأي اتفاق مالي بيكون بينك وبينهم خارج التطبيق. ممنوع إساءة استخدام التطبيق أو رفع محتوى مسيء أو انتحال شخصية. بنقدّم الخدمة «كما هي» وممكن نحدّثها أو نوقفها أو نقفل حساب يخالف الشروط."],
+["تواصل معانا","من رسايل الإدارة داخل التطبيق أو على: "+LEGAL_EMAIL]
 ],
 en:[
-['Who we are','99 RYZE is an app for tracking training and nutrition between a coach and their clients. The 99 RYZE admin runs the app and manages coach subscriptions.'],
-['Data we collect','Name, email, phone number, optional profile photo, sex, age, height, weight and measurements; your workouts, food, water, sleep, habits and mood; progress photos you add yourself; and messages (text, images, voice) between you and your coach or the admin.'],
-['How we use it','To run the app: recording your data, letting your coach follow you, notifications and the AI assistant. We do not sell your data and there are no ads.'],
-['Who can see your data','Your coach (the one you linked to with their code) and nobody else. The admin sees account and subscription details and can message you. You can unlink from your coach at any time and they stop seeing your data.'],
-['Services we use','Google Firebase (sign-in and data storage), Cloudflare (hosting, notifications and the AI assistant), and Open Food Facts (food search: only the food name is sent). Your messages to the AI assistant are sent to an AI model so it can answer, so do not put sensitive information in them.'],
-['When it is deleted','Your data stays until you delete your account. If your subscription ends the account is locked but your data is kept. At any time you can tap “Delete my account and data” (in the My coach or My account tab) and it is permanently erased from the server.'],
-['Your rights','View your data, download a copy (export button), edit it, unlink your coach and delete your account.'],
-['Security','We use secure sign-in and access rules that stop anyone from reading other people’s data. No system is 100% secure, so keep your password private.'],
-['Health notice','The app is for tracking and motivation and is not a substitute for a doctor. Consult your doctor before any diet or training plan, especially with a condition, injury or pregnancy. Calorie estimates and the AI assistant are approximate and can be wrong.'],
-['Terms of use','For people aged 18 or over (or with a guardian’s consent). Activation and subscription are handled by your coach or the admin, and any payment arrangement is between you and them outside the app. Do not misuse the app, upload abusive content or impersonate others. The service is provided “as is” and may be updated, suspended, or an account closed for breaking these terms.'],
-['Contact','Use the admin messages inside the app, or email: '+LEGAL_EMAIL]
+["Who we are","99 RYZE is an app for tracking training and nutrition between a coach and their clients. The 99 RYZE admin runs the app and manages coach subscriptions."],
+["Data we collect","Name, email, phone number, optional profile photo, sex, age, height, weight and measurements; your workouts, food, water, sleep, habits and mood; progress photos you add yourself; and messages (text, images, voice) between you and your coach or the admin."],
+["How we use it","To run the app: recording your data, letting your coach follow you, and notifications. We do not sell your data and there are no ads."],
+["Who can see your data","Your coach (the one you linked to with their code) and nobody else. The admin sees account and subscription details and can message you. You can unlink from your coach at any time and they stop seeing your data."],
+["When it is deleted","Your data stays until you delete your account. If your subscription ends the account is locked but your data is kept. At any time you can tap “Delete my account and data” (in the My coach or My account tab) and it is permanently erased from the server."],
+["Your rights","View your data, download a copy (export button), edit it, unlink your coach and delete your account."],
+["Security","We use secure sign-in and access rules that stop anyone from reading other people’s data. Your data is stored and processed by trusted cloud service providers that we choose with care. No system is 100% secure, so keep your password private."],
+["Health notice","The app is for tracking and motivation and is not a substitute for a doctor. Consult your doctor before any diet or training plan, especially with a condition, injury or pregnancy. Calorie estimates are approximate and can be wrong."],
+["Terms of use","For people aged 18 or over (or with a guardian’s consent). Activation and subscription are handled by your coach or the admin, and any payment arrangement is between you and them outside the app. Do not misuse the app, upload abusive content or impersonate others. The service is provided “as is” and may be updated, suspended, or an account closed for breaking these terms."],
+["Contact","Use the admin messages inside the app, or email: "+LEGAL_EMAIL]
+],
+fr:[
+["Qui sommes-nous","99 RYZE est une application de suivi de l’entraînement et de l’alimentation entre un coach et ses clients. L’administrateur de 99 RYZE gère l’application et les abonnements des coachs."],
+["Données collectées","Nom, e-mail, numéro de téléphone, photo de profil (facultative), sexe, âge, taille, poids et mensurations ; vos entraînements, repas, eau, sommeil, habitudes et humeur ; les photos de progression que vous ajoutez vous-même ; et les messages (texte, images, voix) entre vous et votre coach ou l’administrateur."],
+["Comment nous les utilisons","Pour faire fonctionner l’application : enregistrer vos données, permettre à votre coach de vous suivre et envoyer des notifications. Nous ne vendons pas vos données et il n’y a aucune publicité."],
+["Qui peut voir vos données","Votre coach (celui auquel vous vous êtes lié avec son code) et personne d’autre. L’administrateur voit les informations de compte et d’abonnement et peut vous écrire. Vous pouvez vous délier de votre coach à tout moment ; il ne voit alors plus vos données."],
+["Quand elles sont supprimées","Vos données sont conservées jusqu’à la suppression de votre compte. Si votre abonnement se termine, le compte est verrouillé mais vos données sont conservées. À tout moment, vous pouvez appuyer sur « Supprimer mon compte et mes données » (dans l’onglet Mon coach ou Mon compte) : elles sont alors effacées définitivement du serveur."],
+["Vos droits","Consulter vos données, en télécharger une copie (bouton d’export), les modifier, vous délier de votre coach et supprimer votre compte."],
+["Sécurité","Nous utilisons une connexion sécurisée et des règles d’accès qui empêchent quiconque de lire les données des autres. Vos données sont stockées et traitées par des prestataires de services cloud fiables, que nous choisissons avec soin. Aucun système n’est sûr à 100 %, gardez donc votre mot de passe secret."],
+["Avis santé","L’application sert au suivi et à la motivation et ne remplace pas un médecin. Consultez votre médecin avant tout régime ou programme d’entraînement, surtout en cas de maladie, de blessure ou de grossesse. Les estimations de calories sont approximatives et peuvent être inexactes."],
+["Conditions d’utilisation","Réservé aux personnes de 18 ans ou plus (ou avec l’accord d’un tuteur). L’activation et l’abonnement sont gérés par votre coach ou l’administrateur, et tout arrangement de paiement se fait entre vous et eux, en dehors de l’application. N’utilisez pas l’application de façon abusive, ne publiez pas de contenu offensant et n’usurpez l’identité de personne. Le service est fourni « tel quel » et peut être modifié ou suspendu, et un compte peut être fermé en cas de non-respect de ces conditions."],
+["Contact","Via les messages de l’administrateur dans l’application, ou par e-mail : "+LEGAL_EMAIL]
+],
+es:[
+["Quiénes somos","99 RYZE es una aplicación para el seguimiento del entrenamiento y la alimentación entre un entrenador y sus clientes. El administrador de 99 RYZE gestiona la aplicación y las suscripciones de los entrenadores."],
+["Datos que recopilamos","Nombre, correo electrónico, número de teléfono, foto de perfil (opcional), sexo, edad, estatura, peso y medidas; tus entrenamientos, comidas, agua, sueño, hábitos y estado de ánimo; las fotos de progreso que añades tú mismo; y los mensajes (texto, imágenes, voz) entre tú y tu entrenador o el administrador."],
+["Cómo los usamos","Para que la aplicación funcione: registrar tus datos, permitir que tu entrenador te haga seguimiento y enviar notificaciones. No vendemos tus datos y no hay anuncios."],
+["Quién puede ver tus datos","Tu entrenador (el que vinculaste con su código) y nadie más. El administrador ve los datos de la cuenta y de la suscripción y puede escribirte. Puedes desvincularte de tu entrenador en cualquier momento y dejará de ver tus datos."],
+["Cuándo se eliminan","Tus datos se conservan hasta que elimines tu cuenta. Si tu suscripción termina, la cuenta se bloquea pero tus datos se conservan. En cualquier momento puedes pulsar «Eliminar mi cuenta y mis datos» (en la pestaña Mi entrenador o Mi cuenta) y se borran de forma permanente del servidor."],
+["Tus derechos","Ver tus datos, descargar una copia (botón de exportar), editarlos, desvincular a tu entrenador y eliminar tu cuenta."],
+["Seguridad","Usamos inicio de sesión seguro y reglas de acceso que impiden que nadie lea los datos de otras personas. Tus datos se almacenan y procesan con proveedores de servicios en la nube de confianza que elegimos con cuidado. Ningún sistema es 100 % seguro, así que mantén tu contraseña en privado."],
+["Aviso de salud","La aplicación sirve para el seguimiento y la motivación y no sustituye a un médico. Consulta con tu médico antes de cualquier dieta o plan de entrenamiento, sobre todo si tienes una enfermedad, una lesión o estás embarazada. Las estimaciones de calorías son aproximadas y pueden ser incorrectas."],
+["Condiciones de uso","Para personas de 18 años o más (o con consentimiento de un tutor). La activación y la suscripción las gestiona tu entrenador o el administrador, y cualquier acuerdo de pago es entre tú y ellos, fuera de la aplicación. No hagas un uso indebido de la aplicación, no subas contenido ofensivo ni suplantes a otras personas. El servicio se ofrece «tal cual» y puede actualizarse o suspenderse, y una cuenta puede cerrarse si incumple estas condiciones."],
+["Contacto","Usa los mensajes del administrador dentro de la aplicación o escribe a: "+LEGAL_EMAIL]
+],
+ru:[
+["Кто мы","99 RYZE — приложение для отслеживания тренировок и питания между тренером и его клиентами. Администратор 99 RYZE управляет приложением и подписками тренеров."],
+["Какие данные мы собираем","Имя, электронная почта, номер телефона, фото профиля (по желанию), пол, возраст, рост, вес и замеры; ваши тренировки, питание, вода, сон, привычки и настроение; фото прогресса, которые вы добавляете сами; а также сообщения (текст, изображения, голос) между вами и вашим тренером или администратором."],
+["Как мы их используем","Для работы приложения: запись ваших данных, возможность тренеру следить за вашим прогрессом и уведомления. Мы не продаём ваши данные, рекламы нет."],
+["Кто видит ваши данные","Ваш тренер (тот, к кому вы привязались по его коду) и больше никто. Администратор видит данные аккаунта и подписки и может вам написать. Вы можете в любой момент отвязаться от тренера, и он перестанет видеть ваши данные."],
+["Когда данные удаляются","Ваши данные хранятся, пока вы не удалите аккаунт. Если подписка закончилась, аккаунт блокируется, но данные сохраняются. В любой момент можно нажать «Удалить мой аккаунт и данные» (на вкладке «Мой тренер» или «Мой аккаунт») — они будут безвозвратно стёрты с сервера."],
+["Ваши права","Просматривать свои данные, скачивать копию (кнопка экспорта), изменять их, отвязать тренера и удалить аккаунт."],
+["Безопасность","Мы используем защищённый вход и правила доступа, которые не позволяют никому читать чужие данные. Ваши данные хранятся и обрабатываются надёжными поставщиками облачных услуг, которых мы тщательно выбираем. Ни одна система не защищена на 100 %, поэтому храните пароль в тайне."],
+["О здоровье","Приложение предназначено для отслеживания и мотивации и не заменяет врача. Проконсультируйтесь с врачом перед любой диетой или программой тренировок, особенно при заболевании, травме или беременности. Оценки калорий приблизительны и могут быть неточными."],
+["Условия использования","Для лиц от 18 лет (или с согласия опекуна). Активацией и подпиской занимается ваш тренер или администратор, а любые денежные договорённости заключаются между вами и ними вне приложения. Не злоупотребляйте приложением, не загружайте оскорбительный контент и не выдавайте себя за других. Сервис предоставляется «как есть» и может обновляться или приостанавливаться, а аккаунт может быть закрыт за нарушение этих условий."],
+["Контакты","Через сообщения администратора в приложении или по e-mail: "+LEGAL_EMAIL]
 ]};
 FX.legal=function(){
-  const L=LEGAL[LANG==='en'?'en':'ar'];
+  const L=LEGAL[LANG==='en'?(LEGAL[UIL]?UIL:'en'):'ar'];
   fxOpen(fxHead(_('الشروط وسياسة الخصوصية'))+'<div class="legal">'+L.map(s=>'<h4 style="margin:14px 0 4px">'+esc(s[0])+'</h4><div class="muted" style="line-height:1.8;color:var(--fg)">'+esc(s[1])+'</div>').join('')+'</div><a href="https://99ryze.pages.dev/privacy" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;color:var(--accent,var(--fg));text-decoration:underline">'+esc(_('فتح الصفحة على الويب'))+'</a><button class="btn block" style="margin-top:12px" data-act="fxclose">'+_('تمام')+'</button>');
 };
 /* ===== delete account ===== */
@@ -2828,7 +2864,7 @@ function adhCard(c){
 
 /* ===== food tools: photo estimate + barcode ===== */
 function foodTools(){
-  return '<div class="card"><div class="grid2"><label class="btn block" style="cursor:pointer;text-align:center">📷 '+_('صوّر وجبتك')+'<input type="file" id="fpic" accept="image/*" capture="environment" hidden></label><button class="btn line block" data-act="bcscan">▮▯▮ '+_('باركود')+'</button></div><div class="muted" style="font-size:12px;margin-top:8px">'+_('التصوير بيقدّر الأكل بالذكاء الاصطناعي (تقريبي، عدّل الجرامات). الباركود بيجيب القيم من Open Food Facts.')+'</div></div>';
+  return '<div class="card"><div class="grid2"><label class="btn block" style="cursor:pointer;text-align:center">📷 '+_('صوّر وجبتك')+'<input type="file" id="fpic" accept="image/*" capture="environment" hidden></label><button class="btn line block" data-act="bcscan">▮▯▮ '+_('باركود')+'</button></div><div class="muted" style="font-size:12px;margin-top:8px">'+_('التصوير بيقدّر الأكل بالذكاء الاصطناعي (تقريبي، عدّل الجرامات). الباركود بيجيب القيم من قاعدة بيانات أكل عامة.')+'</div></div>';
 }
 async function aiCall(path,body){
   const tok=await CLOUD.idToken();
@@ -2970,7 +3006,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='108';
+const APP_BUILD='109';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -2981,26 +3017,7 @@ const APP_BUILD='108';
 function aboutUi(){const m=$('#main');if(!m||m.querySelector('.aboutf')||!m.querySelector('[data-act="signout"]'))return;
   const d=document.createElement('div');d.className='aboutf';d.textContent='99 RYZE · '+_('الإصدار')+' 1.0.'+APP_BUILD;m.appendChild(d)}
 (function(){const r0=render;render=function(){const x=r0.apply(this,arguments);try{aboutUi()}catch(e){}return x};const a=renderCoachApp;renderCoachApp=function(){const x=a.apply(this,arguments);try{aboutUi()}catch(e){}return x}})();
-/* first-run tour */
-const TOUR_KEY='forma.tour.v1';let TOUR_I=0;
-const tourSeen=()=>{try{return localStorage.getItem(TOUR_KEY)==='1'}catch(e){return true}};
-const tourDone=()=>{try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}};
-function tourSteps(){return isCoach()?[
-  ['👥',_('عملاؤك في مكان واحد'),_('تابع التزام كل عميل وآخر نشاط له واشتراكه من شاشة واحدة.')],
-  ['📝',_('خطط جاهزة بسرعة'),_('اعمل خطة أكل وتمرين لكل عميل، أو اطلب مسودة بالذكاء الاصطناعي. وأي تعديل تخرج منه من غير حفظ بيتحفظ كمسودة.')],
-  ['📢',_('تواصل وتجديدات'),_('ابعت رسالة جماعية، ذكّر الغايبين، وجدّد الاشتراكات بضغطة.')]
-]:[
-  ['💪',_('سجّل يومك'),_('تمرينك وأكلك ومياهك ونومك وعاداتك، كل حاجة في مكانها.')],
-  ['🤝',_('مدربك معاك'),_('بياناتك بتتجمّع وتوصل لمدربك تلقائي من أي قسم، من غير ما تفتكر تبعتها.')],
-  ['🔔',_('خليك على اتصال'),_('فعّل التنبيهات من حسابك، وثبّت التطبيق على الشاشة الرئيسية.')]]}
-function tourRender(){const st=tourSteps(),s=st[TOUR_I],last=TOUR_I===st.length-1;
-  fxOpen('<div class="tour"><div class="em" aria-hidden="true">'+s[0]+'</div><h3>'+esc(s[1])+'</h3><div class="muted">'+esc(s[2])+'</div><div class="dots">'+st.map((x,i)=>'<i class="'+(i===TOUR_I?'on':'')+'"></i>').join('')+'</div>'
-   +'<button class="btn block" data-act="tournext">'+esc(last?_('ابدأ'):_('التالي'))+'</button>'+(last?'':'<button class="linkbtn" data-act="fxclose">'+esc(_('تخطّي'))+'</button>')+'</div>')}
-FX.tournext=function(){const st=tourSteps();if(TOUR_I>=st.length-1){fxClose();return}TOUR_I++;tourRender()};
-const tourTimer=setInterval(()=>{
-  if(tourSeen()){clearInterval(tourTimer);return}
-  try{if(!C.user||!C.profile||document.getElementById('fxov')||U.modal||gate())return}catch(e){return}
-  clearInterval(tourTimer);tourDone();TOUR_I=0;tourRender()},1500);
+/* (build 109) الشرح التلقائي القديم اتشال. الشرح بقى لكل تبويب لوحده (f698_tabguide) */
 
 /* ===== role polish: coach search/filters, admin summary, client greeting, empty states ===== */
 const cfSt=()=>U.cc.cf||(U.cc.cf={q:'',f:'all'});
@@ -3200,7 +3217,7 @@ FX.ptickmeal=function(d){const pl=dietPlan(),it=((pl&&pl.meals)||[]).filter(y=>y
     if(a.pl!=null)x+='<div style="margin-top:8px"><div class="row sp" style="font-size:13px"><span>'+esc(_('الالتزام بخطة الأكل'))+'</span><b class="num">'+a.pl+'%</b></div><div class="pbar" style="margin-top:3px"><i style="width:'+a.pl+'%"></i></div></div>';
     if(t.pt){x+='<div style="margin-top:12px;font-size:13px"><b>'+esc(_('خطة الأكل النهاردة'))+': '+t.pd+' / '+t.pt+'</b><div class="row wrap" style="gap:6px;margin-top:6px">'
       +PS_DEF_T.concat(['سناكس']).concat(MEALS).filter((m,i,a)=>a.indexOf(m)===i&&t.pm&&t.pm[m]).map(m=>{const v=t.pm[m];return '<span class="pill'+(v[0]===v[1]?' good':'')+'">'+esc(_(m))+' '+v[0]+'/'+v[1]+'</span>'}).join('')+'</div>'
-      +((t.pdn&&t.pdn.length)?'<div class="muted" style="margin-top:6px;font-size:12px">'+esc(_('اللي أكله: '))+t.pdn.map(esc).join('، ')+'</div>':'')+'</div>'}
+      +((t.pdn&&t.pdn.length)?'<div class="muted" style="margin-top:6px;font-size:12px">'+esc(_('اللي أكله: '))+t.pdn.map(esc).join(LANG==='ar'?'، ':', ')+'</div>':'')+'</div>'}
     return h.replace(/<\/div>$/,x+'</div>')};
 })();
 
@@ -3211,7 +3228,10 @@ function settingsCard(){
   const t=(S.settings&&S.settings.theme)||'auto';
   const chip=(act,v,l,on)=>'<button class="chip'+(on?' on':'')+'" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'">'+esc(l)+'</button>';
   return '<div class="card" id="setcard"><h3>⚙️ '+esc(_('إعدادات التطبيق'))+'</h3>'
+   +'<div class="approw"><div class="muted">'+esc(_('الشكل'))+'</div><div class="chips">'+[['auto',_('تلقائي')],['light',_('فاتح')],['dark',_('داكن')]].map(x=>chip('theme',x[0],x[1],x[0]===t)).join('')+'</div></div>'
    +'<div class="approw"><div class="muted">'+esc(_('اللغة'))+'</div><div class="chips">'+window.RZLANGS.map(x=>chip('setlang',x[0],x[1],x[0]===UIL)).join('')+'</div></div></div>'}
+/* الشكل واللغة ظاهرين كمان في صفحة الإعدادات بتاعة العميل */
+{const o=vSet;vSet=function(){let h=o.apply(this,arguments);try{const c=settingsCard(),i=h.indexOf('</h2>');h=i>=0?h.slice(0,i+5)+c+h.slice(i+5):c+h}catch(e){}return h}}
 FX.setlang=function(d){if(d.v===UIL)return;try{localStorage.setItem('hassanfit.lang',d.v)}catch(e){}location.reload()};
 (function(){const a0=accUi;accUi=function(){a0();
   if(document.getElementById('setcard'))return;
@@ -3219,10 +3239,10 @@ FX.setlang=function(d){if(d.v===UIL)return;try{localStorage.setItem('hassanfit.l
   (b.closest('.card')||b).insertAdjacentHTML('beforebegin',settingsCard())}})();
 /* browser / status-bar colour follows the chosen theme */
 function syncThemeColor(){try{const t=(S.settings&&S.settings.theme)||'auto';
-  const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content','#101215')}})}catch(e){}}
+  const light=document.documentElement.getAttribute('data-theme')==='light';
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>{if(i>0)m.remove();else{m.removeAttribute('media');m.setAttribute('content',light?'#F8FAFC':'#101215')}})}catch(e){}}
 (function(){const t0=applyTheme;applyTheme=function(){t0.apply(this,arguments);syncThemeColor()};
-  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeColor)}catch(e){}
+  try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{try{if(((S.settings&&S.settings.theme)||'auto')==='auto')applyTheme()}catch(e){}})}catch(e){}
   syncThemeColor()})();
 
 /* ===== chat: always open at the LAST message; reading is confirmed by a button ===== */
@@ -4264,7 +4284,7 @@ function perfCard(){
   const row=(x,wa)=>{
     const c=x.c,msg=bcPreset('idle').replace(/\{name\}/g,(c.name||'').split(' ')[0]).replace(/\{days\}/g,x.idle===null?'—':x.idle);
     const w=wa&&phOk(c.phone)?'<a class="btn alt sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+phDig(c.phone)+'?text='+encodeURIComponent(msg)+'">💬</a>':'';
-    return '<div class="item" style="gap:8px"><div class="grow"><b>'+dot(x.lv)+' '+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(x.a!==null?_('الالتزام')+' '+x.a+'%':_('مفيش بيانات التزام'))+(x.why.length?' · '+esc(x.why.join('، ')):'')+'</div></div>'+w+'<button class="btn line sm" data-act="copen" data-id="'+esc(c.uid)+'">'+_('فتح')+'</button></div>'};
+    return '<div class="item" style="gap:8px"><div class="grow"><b>'+dot(x.lv)+' '+esc(c.name||_('عميل'))+'</b><div class="muted" style="font-size:12px">'+(x.a!==null?_('الالتزام')+' '+x.a+'%':_('مفيش بيانات التزام'))+(x.why.length?' · '+esc(x.why.join(LANG==='ar'?'، ':', ')):'')+'</div></div>'+w+'<button class="btn line sm" data-act="copen" data-id="'+esc(c.uid)+'">'+_('فتح')+'</button></div>'};
   const risky=R.filter(x=>x.lv>0).sort((p,q)=>q.r-p.r||(q.idle||99)-(p.idle||99)).slice(0,10);
   const best=withA.slice().sort((p,q)=>q.a-p.a).slice(0,5);
   let h='<div class="card"><h3 style="margin:0 0 8px">'+esc(_('أداء العملاء'))+'</h3><div class="grid3" style="margin-bottom:10px"><div class="stat"><b>'+(avg===null?'—':avg+'%')+'</b><span>'+esc(_('متوسط الالتزام'))+'</span></div><div class="stat"><b style="color:var(--danger)">'+hi+'</b><span>'+esc(_('خطر عالي'))+'</span></div><div class="stat"><b>'+md+'</b><span>'+esc(_('محتاج انتباه'))+'</span></div></div>';
@@ -5064,7 +5084,7 @@ function dayCard(){
   return '<div class="card" id="daycard"><div class="row sp"><b style="font-size:17px">'+(m==='t'?'🏋️ '+esc(_('النهاردة يوم تمرين')):'😴 '+esc(_('النهاردة يوم راحة')))+'</b>'
    +'<button class="btn alt sm" data-act="daytog" data-v="'+other+'">'+esc(other==='r'?_('خليه يوم راحة'):_('خليه يوم تمرين'))+'</button></div>'
    +'<div class="muted" style="font-size:12px;margin:4px 0 8px">'+esc(m==='t'?_('الأكل والسعرات النهاردة على نظام أيام التمرين.'):_('الأكل والسعرات النهاردة على نظام أيام الراحة.'))+(dmGet(dkey())?' · '+esc(_('إنت اللي اخترت')):'')+'</div>'
-   +(t.length?'<div class="dstrip">'+strip+'</div><div class="muted" style="font-size:12px;margin-top:6px">'+esc(_('أيام تمرينك: '))+esc(t.map(i=>WD[i]).join('، '))+'</div>':'')+'</div>';
+   +(t.length?'<div class="dstrip">'+strip+'</div><div class="muted" style="font-size:12px;margin-top:6px">'+esc(_('أيام تمرينك: '))+esc(t.map(i=>WD[i]).join(LANG==='ar'?'، ':', '))+'</div>':'')+'</div>';
 }
 FX.daytog=function(d){
   const k=dkey(),v=d.v==='r'?'r':'t';S.settings.dm=S.settings.dm||{};
@@ -5228,24 +5248,6 @@ function profFields(d){
    +(mt&&mt.calories?'<br>'+esc(_('الماكروز المعتمدة: '))+fmt(mt.calories)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+mt.protein+' · '+esc(_('كارب'))+' '+mt.carbs+' · '+esc(_('دهون'))+' '+mt.fats:'')+'</div></div>'}
 {const o=planSummary;planSummary=function(c,d,t){let h=o.apply(this,arguments);try{h=profFields(d)+h}catch(e){}return h}}
 
-/* ---------- الشاشة التعريفية (3 خطوات) بعد ربط كود الدعوة ---------- */
-const INTRO=[['🔗',_('اتربطت بمدربك'),_('مدربك هيشوف تقدمك ويبعتلك خطة التمرين والأكل. أي تحديث منه هيوصلك هنا في التطبيق.')],
- ['🏋️',_('ابدأ يومك'),_('افتح تبويب التمرين وابدأ تمرين النهاردة، وسجّل أكلك من تبويب الأكل. كمّل بياناتك من الإعدادات أو استخدم حاسبة السعرات.')],
- ['💬',_('تابع وتواصل'),_('راسل مدربك من تبويب مدربي، وابعتله وجبة خارج الخطة أو اطلب أسبوع مضغوط لو انشغلت.')]];
-function openIntro(i){
-  i=Math.max(0,Math.min(2,i|0));const s=INTRO[i];
-  fxOpen('<div style="text-align:center;padding:8px 4px"><div style="font-size:54px">'+s[0]+'</div><h3 style="margin:8px 0">'+esc(s[1])+'</h3><div class="muted" style="line-height:1.8">'+esc(s[2])+'</div>'
-   +'<div class="row" style="justify-content:center;gap:6px;margin:14px 0">'+INTRO.map((x,j)=>'<i style="width:'+(j===i?22:8)+'px;height:8px;border-radius:8px;background:'+(j===i?'var(--accent)':'var(--line)')+'"></i>').join('')+'</div>'
-   +'<div class="grid2">'+(i>0?'<button class="btn alt" data-act="introgo" data-i="'+(i-1)+'">'+esc(_('السابق'))+'</button>':'<button class="btn alt" data-act="fxclose">'+esc(_('تخطّي'))+'</button>')
-   +(i<2?'<button class="btn" data-act="introgo" data-i="'+(i+1)+'">'+esc(_('التالي'))+'</button>':'<button class="btn" data-act="fxclose">'+esc(_('يلا نبدأ'))+'</button>')+'</div></div>');
-}
-FX.introgo=function(d){openIntro(+d.i)};
-function introMark(){try{S.settings.introPending=1;save()}catch(e){}}
-{const r0=render;render=function(){const r=r0.apply(this,arguments);
-  try{if(C.user&&C.profile&&!isCoach()){if(U.hadCoach===false&&C.profile.coachId)introMark();U.hadCoach=!!C.profile.coachId;if(C.profile.coachId&&!S.settings.introDone&&!S.settings.introPending&&!(S.workouts||[]).length&&!Object.keys(S.meals||{}).some(k=>(S.meals[k]||[]).length))introMark()}}catch(e){}
-  try{if(!isCoach()&&C.user&&C.profile&&C.profile.coachId&&S.settings&&S.settings.introPending&&!U.introTimer&&!document.getElementById('fxov')){
-    U.introTimer=setTimeout(()=>{U.introTimer=0;if(S.settings.introPending&&!document.getElementById('fxov')){S.settings.introPending=0;S.settings.introDone=1;save();openIntro(0)}},350)}}catch(e){}
-  return r}}
 })();
 
 /* ===== build 69: client requests (off-plan meal / compressed week), coach review + drafts, calculator & track, 3-step intro ===== */
@@ -5396,7 +5398,7 @@ function rqDraftHtml(r,c,det){
     const d=draftWk(r,det&&det.plan);
     if(!d)h+='<div class="muted" style="margin:6px 0">'+esc(_('العميل ملوش برنامج تمرين مكتوب في خطته. اعمل له برنامج من «تعديل الخطة» الأول، أو ابعت رد.'))+'</div>';
     else h+='<div class="muted" style="font-size:12px;margin:4px 0 6px">'+esc(_('توزيع مقترح حسب الأيام المتاحة ومتوسط الدقايق، بنقدّم أهم التمارين الأول:'))+'</div>'
-      +d.days.map((x,i)=>'<div class="item"><div class="grow" dir="auto"><b>'+(i+1)+'.</b> '+esc(x.n)+'<div class="muted" style="font-size:12px">'+x.ex.map(e=>esc(exName(e))).join('، ')+'</div></div></div>').join('')
+      +d.days.map((x,i)=>'<div class="item"><div class="grow" dir="auto"><b>'+(i+1)+'.</b> '+esc(x.n)+'<div class="muted" style="font-size:12px">'+x.ex.map(e=>esc(exName(e))).join(LANG==='ar'?'، ':', ')+'</div></div></div>').join('')
       +(d.dropped?'<div class="muted" style="font-size:12px;margin-top:4px">'+esc(_('اتأجّل للأسبوع الجاي: '))+d.dropped+'</div>':'');
     h+='<textarea id="rr_'+id+'" rows="2" maxlength="500" placeholder="'+esc(_('رد للعميل (اختياري)'))+'" style="margin-top:6px"></textarea>'
      +'<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">'+(d?'<button class="btn sm" data-act="rqwkok" data-id="'+id+'">'+esc(_('اعتماد الجدول المقترح'))+'</button><button class="btn alt sm" data-act="rqwkedit" data-id="'+id+'">'+esc(_('تعديل الجدول'))+'</button>':'')+'<button class="btn line sm" data-act="rqreply" data-id="'+id+'">'+esc(_('إرسال رد'))+'</button></div>'}
@@ -5926,7 +5928,7 @@ window.__makePdf=makePdf;
 const HD='h2,h3,h4';
 function decorate(root){
   try{(root||document).querySelectorAll('#main .card, #layer .sheet .card').forEach(c=>{
-    if(c.classList.contains('hascp')||c.querySelector(':scope > .cpb'))return;
+    if(c.id==='setcard'||c.classList.contains('hascp')||c.querySelector(':scope > .cpb'))return;
     const h=c.querySelector(HD);if(!h||h.closest('.card')!==c)return;
     if(c.textContent.trim().length<25)return;
     c.classList.add('hascp');const x=document.createElement('button');x.type='button';x.className='cpb';x.textContent='📄';x.dataset.cp='1';
@@ -6429,11 +6431,11 @@ function rzRing(c){
   return '<svg viewBox="0 0 280 280" class="rzring" role="img" aria-label="'+p+'%"><defs>'
    +'<linearGradient id="rzst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F9FC"/><stop offset=".45" stop-color="#9AA4B2"/><stop offset=".7" stop-color="#E9EEF4"/><stop offset="1" stop-color="#7C8794"/></linearGradient>'
    +'<radialGradient id="rzdisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1B222C"/><stop offset="1" stop-color="#0A0D12"/></radialGradient></defs>'
-   +'<circle cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>'
-   +'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="#10151C" stroke-width="30"/>'
-   +'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="30"/>'
-   +(p>0?'<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="url(#rzst)" stroke-width="24" stroke-linecap="round" stroke-dasharray="'+Math.max(2,(C0*p/100-6)).toFixed(1)+' '+C0.toFixed(1)+'" transform="rotate(-88 140 140)" style="filter:drop-shadow(0 0 7px rgba(240,246,252,.45))"/>':'')
-   +'<circle cx="140" cy="140" r="82" fill="url(#rzdisc)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/></svg>'}
+   +'<circle class="rzc0" cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>'
+   +'<circle class="rzc1" cx="140" cy="140" r="'+R+'" fill="none" stroke="#10151C" stroke-width="30"/>'
+   +'<circle class="rzc2" cx="140" cy="140" r="'+R+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="30"/>'
+   +(p>0?'<circle class="rzc3" cx="140" cy="140" r="'+R+'" fill="none" stroke="url(#rzst)" stroke-width="24" stroke-linecap="round" stroke-dasharray="'+Math.max(2,(C0*p/100-6)).toFixed(1)+' '+C0.toFixed(1)+'" transform="rotate(-88 140 140)" style="filter:drop-shadow(0 0 7px rgba(240,246,252,.45))"/>':'')
+   +'<circle class="rzc4" cx="140" cy="140" r="82" fill="url(#rzdisc)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/></svg>'}
 function rzCallouts(c){
   const kcal=fmt(c.tot.k)+' / '+fmt(c.t.kcal),wl=(Math.round(c.w/100)/10)+'L';
   return '<div class="rzco rzco1"><b>'+esc(_('تمرين اليوم'))+'</b><span>('+esc(c.wo?_('مكتمل'):_('لسه'))+')</span></div>'
@@ -6661,7 +6663,7 @@ FX.ceqsave=async function(){
   pl.equip=v;
   toast(_('جاري الحفظ…'));
   try{await CLOUD.setPlan(c.uid,pl);d.plan=pl;renderCoachApp();toast(_('اتحفظ. العميل هيشوف: ')+_(EQN[v]))}
-  catch(e){toast(_('تعذر الحفظ. اتأكد إنك نشرت قواعد Firebase الجديدة'))}
+  catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}
 };
 /* حفظ خطة المدرب بيبني plan جديد، فلازم equip يفضل فيه */
 {const s0=saveClientPlan;saveClientPlan=function(){
@@ -6895,10 +6897,10 @@ FX.cdsave=async function(){
   try{await CLOUD.coachDirSet(C.user.uid,d);
     if(isAdminUser()){await CLOUD.coachDirApprove(C.user.uid,true);d.approved=true}
     U.cdMine=d;toast(d.approved?_('اتحفظت ونزلت للعملاء'):_('اتبعت للإدارة. هتظهر بعد الموافقة'));renderCoachApp()}
-  catch(e){toast(_('تعذر الحفظ. اتأكد إن قواعد Firebase الجديدة اتنشرت'))}};
+  catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
 FX.cddel=async function(){
   if(!C.user)return;
-  try{await CLOUD.coachDirDelete(C.user.uid);U.cdMine=false;toast(_('اتشال من الدليل'));renderCoachApp()}catch(e){toast(_('تعذر الحفظ. اتأكد إن قواعد Firebase الجديدة اتنشرت'))}};
+  try{await CLOUD.coachDirDelete(C.user.uid);U.cdMine=false;toast(_('اتشال من الدليل'));renderCoachApp()}catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
 
 /* ---------- الأدمن: موافقة على ظهور الكباتن ---------- */
 function cdaLoad(force){
@@ -6908,7 +6910,7 @@ function cdaCard(){
   if(!isAdminUser())return '';cdaLoad();const L=U.cdAll;
   let h='<div class="card"><div class="row sp"><h3 style="margin:0">'+esc(_('ظهور الكباتن في الدليل'))+'</h3><button class="btn alt sm" data-act="cdarefresh">'+esc(_('تحديث'))+'</button></div>';
   if(!L)return h+'<div class="muted" style="margin-top:8px">'+esc(_('جاري التحميل…'))+'</div></div>';
-  if(L==='err')return h+'<div class="muted" style="margin-top:8px">'+esc(_('تعذر التحميل. اتأكد إن قواعد Firebase الجديدة اتنشرت'))+'</div></div>';
+  if(L==='err')return h+'<div class="muted" style="margin-top:8px">'+esc(_('تعذر التحميل، جرّب تاني'))+'</div></div>';
   if(!L.length)return h+'<div class="muted" style="margin-top:8px">'+esc(_('مفيش طلبات ظهور لسه.'))+'</div></div>';
   L.slice().sort((a,b)=>(a.approved?1:0)-(b.approved?1:0)||(b.ts||0)-(a.ts||0)).forEach(c=>{
     h+='<div class="cdc">'+avHtml(c,44)+'<div class="grow"><div class="row sp" style="gap:6px"><b>'+esc(c.name||'')+'</b><span class="tg4">'+esc(c.approved?_('ظاهر'):_('في انتظار الموافقة'))+'</span></div><div class="bio">'+esc(String(c.bio||'').slice(0,200))+'</div>'
@@ -6921,10 +6923,10 @@ function cdaCard(){
 FX.cdarefresh=function(){cdaLoad(true)};
 FX.cdapp=async function(x){
   try{await CLOUD.coachDirApprove(x.id,x.v==='1');const c=(U.cdAll||[]).find(z=>z.uid===x.id);if(c)c.approved=x.v==='1';U.dirL=null;toast(x.v==='1'?_('اتوافق وظهر للعملاء'):_('اتخفى'));renderCoachApp()}
-  catch(e){toast(_('تعذر الحفظ. اتأكد إن قواعد Firebase الجديدة اتنشرت'))}};
+  catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
 FX.cdrm=async function(x){
   try{await CLOUD.coachDirDelete(x.id);U.cdAll=(U.cdAll||[]).filter(z=>z.uid!==x.id);U.dirL=null;toast(_('اتحذف من الدليل'));renderCoachApp()}
-  catch(e){toast(_('تعذر الحفظ. اتأكد إن قواعد Firebase الجديدة اتنشرت'))}};
+  catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
 window.__rzSolo={tplOf,mineSync,applyTpl};
 })();
 
@@ -7151,7 +7153,7 @@ FX.dietdel=function(){delete S.profile.selfDiet;save();render();toast(_('اتش�
 
 /* بيانات كتاب الوصفات (build 106). المقادير بالجرام من قاعدة الأكل نفسها، والماكروز بتتحسب وقت التشغيل.
    R: [id, الاسم, النوع (b فطار / m غدا وعشا / s سناك / t حلو), الدقايق, علامات (v نباتي / e مصري), المكونات [[اسم الصنف, جم]], خطوات (أرقام من ST)]
-   PX: رقم الصورة في Pexels (صور مجانية). لو الصورة ماظهرتش بيتعرض رسم بديل. */
+   PX: رقم الصورة. لو الصورة ماظهرتش بيتعرض رسم بديل. */
 window.__RZRD={
 ST:[
 /*0*/'سخّن معلقة زيت زيتون في مقلاة وحمّر البصل والفلفل',
@@ -7292,7 +7294,7 @@ TR:[['شوكولاتة داكنة 70%',20],['آيس كريم فانيليا',70]
 };
 
 /* ===== build 106: كتاب الوصفات (للعملاء) وكتاب الوجبات (للمدرب فقط) =====
-   - الصور من Pexels وبتتحمّل بس لما الكارت يقرّب من الشاشة (IntersectionObserver). لو صورة فشلت بيفضل رسم بديل.
+   - الصور بتتحمّل بس لما الكارت يقرّب من الشاشة (IntersectionObserver). لو صورة فشلت بيفضل رسم بديل.
    - المقادير من قاعدة الأكل نفسها، فالسعرات والماكروز دايمًا متطابقة مع باقي التطبيق. */
 (function(){
 const D=window.__RZRD;if(!D)return;
@@ -7506,7 +7508,7 @@ function cardHtml(m){
     +'<span class="rbn">'+esc(ttl(m))+'</span><span class="rbm num">'+fmt(m.k)+' '+esc(_('سعر'))+' · '+esc(_('بروتين'))+' '+f1(m.p)+'</span></button>'+favBtn(m)+'</div>';
 }
 function rowHtml(m,edit){
-  const sub=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)+' '+x.g).join('، ');
+  const sub=m.L.filter(x=>!x.minor).map(x=>fName(x.fo)+' '+x.g).join(LANG==='ar'?'، ':', ');
   return '<div class="rbr"><button class="rbo" data-act="rbopen" data-id="'+esc(m.id)+'">'+photo(m,'sm','160','160')
     +'<span class="rbt"><b>'+esc(ttl(m))+'</b><span class="muted num">'+esc(macroLine(m))+'</span><span class="muted rbi">'+esc(sub)+'</span></span></button>'
     +favBtn(m)+(edit?'<button class="btn sm rbadd" data-act="rbquick" data-id="'+esc(m.id)+'" aria-label="'+esc(_('أضف لخطة العميل'))+'">+</button>':'')+'</div>';
@@ -7533,10 +7535,10 @@ function openBook(mode){
   rb={mode:mode,slot:'all',tag:'all',kc:'all',q:'',n:1,sel:null,por:1,meal:'',pslot:''};
   const ov=document.createElement('div');ov.className='rbov';ov.id='rbov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   const coach=mode==='m';
-  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div>'+(coach?'<button class="btn line sm" data-act="cmnew">'+esc(_('وجبة جديدة'))+'</button>':'<button class="btn line sm" data-act="shopopen">'+esc(_('قايمة المشتريات'))+'</button>')+'<button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+  ov.innerHTML='<div class="rbh"><div class="grow"><b class="rbtt">'+esc(_(coach?'كتاب الوجبات':'كتاب الوصفات'))+'</b><div class="muted" id="rbcnt"></div></div>'+(coach?'<button class="btn line sm" data-act="cmnew">'+esc(_('وجبة جديدة'))+'</button>':'<button class="btn line sm" data-act="shopopen">'+esc(_('قايمة المكوّنات'))+'</button>')+'<button class="x" data-act="rbclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
     +'<div class="rbse"><input id="rbsearch" type="search" autocomplete="off" placeholder="'+esc(_(coach?'ابحث في الوجبات':'ابحث في الوصفات'))+'" aria-label="'+esc(_('بحث'))+'"></div>'
     +'<div class="rbf" id="rbchips"></div>'
-    +'<div class="rbs" id="rbscroll"><div id="rblist"></div><div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div></div>';
+    +'<div class="rbs" id="rbscroll"><div id="rblist"></div></div>';
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   imgEvents(ov);
   ov.querySelector('#rbsearch').addEventListener('input',e=>{rb.q=e.target.value;rb.n=1;paint(false)});
@@ -7579,7 +7581,7 @@ function detHtml(m){
     const cur=rb.meal||DEFMEAL[m.slot];
     h+='<label class="f">'+esc(_('الوجبة'))+'</label>'+chips(MEALS.map(x=>[x,x]),cur,'rbmeal')
       +'<button class="btn block" style="margin-top:10px" data-act="rblog">'+esc(_('أضيفها لأكل النهاردة'))+'</button>'
-      +'<button class="btn line block" style="margin-top:8px" data-act="rbshop">'+esc(_('أضف المكونات لقايمة المشتريات'))+'</button>';
+      +'<button class="btn line block" style="margin-top:8px" data-act="rbshop">'+esc(_('أضف المكونات لقايمتي'))+'</button>';
   }else if(edit){
     const sl=planSlotsFor(U.cc.edit),cur=rb.pslot||U.cc.meal||sl[0];
     h+='<label class="f">'+esc(_('أضف في وجبة'))+'</label>'+chips(sl.map(x=>[x,x]),cur,'rbpslot')
@@ -7591,7 +7593,6 @@ function detHtml(m){
       +'<button class="btn line block" data-act="rbcopy">'+esc(_('انسخ الوجبة'))+'</button>';
   }
   if(coach&&m.custom)h+='<div class="grid2" style="margin-top:10px"><button class="btn line" data-act="cmedit" data-id="'+esc(m.id)+'">'+esc(_('تعديل الوجبة'))+'</button><button class="btn line" data-act="mydel" data-id="'+esc(m.id)+'" style="color:var(--danger)">'+esc(rb.cdel===m.id?_('دوس تاني للحذف'):_('حذف الوجبة'))+'</button></div>';
-  if(m.px)h+='<div class="muted rbcr">'+esc(_('الصور من Pexels (مجانية للاستخدام).'))+'</div>';
   return h;
 }
 function showDet(id){
@@ -7799,9 +7800,9 @@ window.__mbBtn=function(){
 window.__rzBook={rec:rec,mb:mb,gen:gen,ttl:ttl,all:recAll,mine:mine,crec:crec};
 })();
 
-/* ===== build 107: قايمة المشتريات + تبديل الصنف في النظام الغذائي =====
+/* ===== build 107: قايمة المكوّنات + تبديل الصنف في النظام الغذائي =====
    - القايمة بتتجمع من خطة الأكل (بتاعتك أو بتاعة المدرب) × عدد الأيام + مكونات الوصفات اللي ضفتها.
-   - الحالة (علامات الشراء، الوصفات، الأصناف اللي كتبتها) متخزنة في S.settings.shop فبتتزامن مع الحساب.
+   - الحالة (علامات الجاهز، الوصفات، الأصناف اللي كتبتها) متخزنة في S.settings.shop فبتتزامن مع الحساب.
    - التبديل بيشتغل على النظام الغذائي الشخصي بس، وبيحسب الكمية الجديدة عشان القيمة الغذائية تفضل قريبة. */
 (function(){
 const R1=x=>Math.round(x*10)/10;
@@ -7872,7 +7873,7 @@ function grouped(){
 }
 
 /* ---------- الواجهة ---------- */
-const CART='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8l1.4-7.2H6.2"/></svg>';
+const CART='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:6px"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m8.5 11 1.5 1.5 2.5-3M14.5 11.5h2.5M8.5 17l1.5 1.5 2.5-3M14.5 17.5h2.5"/></svg>';
 function tickRow(key,label,qty,on){
   return '<div class="pitem'+(on?' on':'')+'"><button class="ptick" data-act="shoptick" data-k="'+esc(key)+'" role="checkbox" aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'">'+(on?'✓':'')+'</button><div class="grow"><div class="pname">'+esc(label)+'</div></div>'+(qty?'<div class="muted num" style="font-size:12px;text-align:end">'+esc(qty)+'</div>':'')+'</div>';
 }
@@ -7881,12 +7882,12 @@ function shopHtml(){
   let tot=0,dn=0;
   G.forEach(g=>g.items.forEach(r=>{tot++;if(s.chk['p:'+r.key])dn++}));
   ex.forEach(x=>{tot++;if(s.chk['x:'+x.id])dn++});
-  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">'+CART+esc(_('قايمة المشتريات'))+'</h3><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
+  let h='<div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">'+CART+esc(_('قايمة المكوّنات'))+'</h3><button class="x" data-act="fxclose" aria-label="'+esc(_('قفل'))+'">✕</button></div>';
   h+='<label class="f">'+esc(_('القايمة تكفي كام يوم'))+'</label>'+chips(DAYS,String(s.days),'shopdays');
   if(!tot&&!rc.length){
     h+='<div class="card muted" style="margin-top:12px;line-height:1.8">'+esc(_('القايمة فاضية. ابنِ نظامك الغذائي أو أضف وصفات من كتاب الوصفات، وبعدين هتلاقي كل المكونات هنا.'))+'</div>';
   }else{
-    h+='<div class="row sp" style="margin:12px 0 4px"><span class="muted">'+esc(_('اشتريت {a} من {b}').replace('{a}',dn).replace('{b}',tot))+'</span><button class="btn line sm" data-act="shopclear">'+esc(_('امسح العلامات'))+'</button></div>';
+    h+='<div class="row sp" style="margin:12px 0 4px"><span class="muted">'+esc(_('جاهز {a} من {b}').replace('{a}',dn).replace('{b}',tot))+'</span><button class="btn line sm" data-act="shopclear">'+esc(_('امسح العلامات'))+'</button></div>';
     G.forEach(g=>{
       h+='<h4 style="margin:12px 0 2px">'+esc(_(g.t))+'</h4><div>'+g.items.map(r=>tickRow('p:'+r.key,r.label,qtyTxt(r),!!s.chk['p:'+r.key])).join('')+'</div>';
     });
@@ -7914,7 +7915,7 @@ function repaint(){
 }
 function openShop(){const o=fxOpen(shopHtml());o.querySelector('.sheet').style.maxHeight='92%'}
 function plainText(){
-  const s=shopS(),lines=[_('قايمة المشتريات')];
+  const s=shopS(),lines=[_('قايمة المكوّنات')];
   grouped().forEach(g=>{
     lines.push('',_(g.t));
     g.items.forEach(r=>lines.push((s.chk['p:'+r.key]?'[x] ':'[ ] ')+r.label+' - '+qtyTxt(r)));
@@ -7938,7 +7939,7 @@ FX.shopcopy=function(){
   try{navigator.clipboard.writeText(t).then(done,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()})}
   catch(e){toast(_('انسخ القايمة بإيدك'))}
 };
-FX.shopshare=function(){try{navigator.share({title:_('قايمة المشتريات'),text:plainText()}).catch(()=>{})}catch(e){}};
+FX.shopshare=function(){try{navigator.share({title:_('قايمة المكوّنات'),text:plainText()}).catch(()=>{})}catch(e){}};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='shopadd'){e.preventDefault();FX.shopaddx()}});
 
 /* إضافة مكونات وصفة (بتتنادى من كتاب الوصفات) */
@@ -7946,9 +7947,9 @@ function addRecipe(id,por){
   const s=shopS(),p=+por||1,i=s.rec.findIndex(x=>x.id===id);
   if(i>=0)s.rec[i].por=p;else s.rec.push({id:id,por:p});
   s.rec=s.rec.slice(-30);save();
-  toast(_('اتضافت المكونات لقايمة المشتريات'));
+  toast(_('اتضافت المكونات لقايمتك'));
 }
-window.__rzShop={rows:rows,add:addRecipe,open:openShop,qty:qtyTxt,text:plainText,btn:()=>'<button class="btn line sm" data-act="shopopen">'+CART+esc(_('قايمة المشتريات'))+'</button>'};
+window.__rzShop={rows:rows,add:addRecipe,open:openShop,qty:qtyTxt,text:plainText,btn:()=>'<button class="btn line sm" data-act="shopopen">'+CART+esc(_('قايمة المكوّنات'))+'</button>'};
 
 /* ---------- زرار القايمة تحت خطة الأكل ---------- */
 {const o=planMealsHtml;planMealsHtml=function(){let h=o.apply(this,arguments);
@@ -8231,6 +8232,387 @@ FX.remopen=function(){U.remDraft=null;fxOpen('<div class="row sp" style="margin-
   return h}}
 window.__rzRem={saved:saved,card:card,compute:compute};
 })();
+
+/* ===== build 109: عملاء من غير مدرب (لوحدهم) في قايمة لوحدها عند الأدمن =====
+   - العميل لما يختار «مع كابتن» أو «لوحدي» في الويزارد، الاختيار بيتسجّل في بروفايله (mode).
+   - العملاء القدام اللي بيستخدموا برنامج أو دايت جاهز بيتسجّلوا «لوحدي» لوحدهم أول ما يفتحوا التطبيق.
+   - الأدمن يشوف في تاب «المدربين» كارت بقايمة كل العملاء اللي مش مربوطين بكابتن (من نفس بيانات البحث). */
+(function(){
+const hasCoach=()=>!!(C.profile&&C.profile.coachId);
+const noCoachClient=()=>!!(C.user&&C.profile&&C.profile.role==='client'&&!C.profile.coachId&&!isCoach());
+function setMode(m){
+  try{if(!noCoachClient()||!CLOUD||!CLOUD.setProfile||C.profile.mode===m)return;
+    C.profile.mode=m;
+    Promise.resolve(CLOUD.setProfile(C.user.uid,{mode:m,modeAt:Date.now()})).catch(()=>{});
+  }catch(e){}}
+{const o=FX.wzpick;FX.wzpick=function(x){const r=o.apply(this,arguments);try{if(x&&x.k==='mode'&&(x.v==='solo'||x.v==='coach'))setMode(x.v)}catch(e){}return r}}
+{const o=render;render=function(){const r=o.apply(this,arguments);
+  try{if(!U.modeChk&&noCoachClient()&&!C.profile.mode&&S.profile&&(S.profile.tplId||S.profile.selfDiet)){U.modeChk=1;setMode('solo')}}catch(e){}
+  return r}}
+/* الملخص اللي بيروح للأدمن: هدف العميل ومكان تمرينه */
+{const o=makeSummary;makeSummary=function(){const s=o.apply(this,arguments);
+  try{if(!hasCoach()){s.goal=goalKey(S.profile);if(S.profile.soloPlace)s.place=S.profile.soloPlace;if(+S.profile.soloDays)s.days=+S.profile.soloDays}}catch(e){}
+  return s}}
+
+/* ---------- كارت الأدمن ---------- */
+const DAYS=864e5,PAGE=15;
+const S0=()=>(U.sol=U.sol||{f:'all',n:PAGE,err:0,busy:0});
+const isSoloTag=c=>c.mode==='solo'||(!c.mode&&c.summary&&(c.summary.place||c.summary.days));
+function rows(){const l=C.allCl&&C.allCl.list;return l?l.filter(c=>!c.coachId).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)):null}
+function idle(c){const la=c.summary&&c.summary.lastActive;if(!la)return null;try{return Math.max(0,Math.round((Date.now()-parseKey(la).getTime())/DAYS))}catch(e){return null}}
+function load(){
+  const s=S0();if(s.busy||(s.err&&Date.now()-s.err<30000)||typeof afLoad!=='function')return;
+  if(C.allCl&&Date.now()-C.allCl.ts<300000)return;
+  s.busy=1;
+  afLoad().then(()=>{s.busy=0;if(!C.allCl)s.err=Date.now()}).catch(()=>{s.busy=0;s.err=Date.now()}).then(()=>{try{if(isAdminUser()&&U.cc.tab==='admin')renderCoachApp()}catch(e){}});
+}
+function rowHtml(c){
+  const id=idle(c),sm=c.summary||{};
+  const tag=isSoloTag(c)?_('اختار يتمرن لوحده'):(c.mode==='coach'?_('اختار كابتن ولسه ماربطش'):_('لسه ماحسمش'));
+  const act=id==null?_('مفيش نشاط'):(id<=3?_('نشط'):(id<=14?_('خامل'):_('متوقف')));
+  const g=(GOAL5.find(x=>x[0]===sm.goal)||[])[1];
+  const bits=[_('انضم')+' '+fmtD(c.createdAt||Date.now())];
+  if(g)bits.push(_('الهدف')+': '+_(g));
+  if(sm.place)bits.push(_(sm.place==='home'?'البيت':'الجيم')+(sm.days?' · '+sm.days+' '+_('أيام'):''));
+  if(sm.weight)bits.push(sm.weight+' '+_('كجم'));
+  if(sm.workouts)bits.push(sm.workouts+' '+_('تمرين'));
+  bits.push(_('آخر نشاط')+': '+(id==null?'—':(id===0?_('النهاردة'):id+' '+_('يوم'))));
+  return '<div class="payreq"><div class="row sp" style="gap:8px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(c.name||_('عميل'))+pidBadge(c)+'</b><span class="tg4">'+esc(act)+'</span></div>'
+   +'<div class="muted" style="font-size:12px;overflow-wrap:anywhere">'+esc(c.email||'')+(c.phone?' · <span dir="ltr">'+esc(c.phone)+'</span>':'')+'</div>'
+   +'<div class="muted" style="font-size:12px;line-height:1.8">'+esc(bits.join(' · '))+'</div>'
+   +'<div style="margin-top:4px"><span class="tg4">'+esc(tag)+'</span>'+(c.blocked?' <span class="tg4">'+esc(_('موقوف'))+'</span>':'')+'</div></div>';
+}
+function soloCard(){
+  if(!isAdminUser())return '';
+  load();const s=S0(),L=rows();
+  let h='<div class="card" id="soloadm"><div class="row sp" style="gap:8px"><h3 style="margin:0">'+esc(_('عملاء من غير مدرب'))+'</h3><button class="btn line sm" data-act="soloref">'+esc(_('تحديث'))+'</button></div>'
+   +'<div class="muted" style="margin:4px 0 10px;font-size:13px;line-height:1.7">'+esc(_('عملاء مسجّلين ومش مربوطين بكابتن. بيتمرنوا ويتغذوا لوحدهم.'))+'</div>';
+  if(!L){
+    h+='<div class="muted">'+esc(s.err?_('تعذر التحميل. دوس تحديث.'):_('جاري التحميل…'))+'</div></div>';return h}
+  const solo=L.filter(isSoloTag),act7=L.filter(c=>{const i=idle(c);return i!=null&&i<=7});
+  h+='<div class="grid3" style="margin-bottom:10px"><div class="stat"><b>'+L.length+'</b><span>'+esc(_('عميل'))+'</span></div><div class="stat"><b>'+solo.length+'</b><span>'+esc(_('اختاروا لوحدهم'))+'</span></div><div class="stat"><b>'+act7.length+'</b><span>'+esc(_('نشطين آخر 7 أيام'))+'</span></div></div>';
+  h+=chips([['all',_('الكل')+' ('+L.length+')'],['solo',_('اختاروا لوحدهم')+' ('+solo.length+')'],['other',_('لسه ماحسموش')+' ('+(L.length-solo.length)+')']],s.f,'solof').replace('<div class="chips">','<div class="chips" style="flex-wrap:wrap">');
+  const V=s.f==='solo'?solo:(s.f==='other'?L.filter(c=>!isSoloTag(c)):L);
+  if(!V.length)h+='<div class="muted" style="margin-top:8px">'+esc(_('مفيش عملاء هنا لسه.'))+'</div>';
+  else h+=V.slice(0,s.n).map(rowHtml).join('');
+  if(V.length>s.n)h+='<button class="btn line block" style="margin-top:8px" data-act="solomore">'+esc(_('عرض المزيد'))+'</button>';
+  return h+'</div>';
+}
+FX.solof=d=>{const s=S0();s.f=d.v;s.n=PAGE;renderCoachApp()};
+FX.solomore=()=>{const s=S0();s.n+=PAGE;renderCoachApp()};
+FX.soloref=()=>{const s=S0();s.err=0;s.n=PAGE;C.allCl=null;renderCoachApp()};
+{const o=vAdmin;vAdmin=function(){let h=o.apply(this,arguments);
+  try{const k='<h2>'+_('المدربين')+'</h2>',c=soloCard();if(c){const i=h.indexOf(k);h=i>=0?h.slice(0,i)+c+h.slice(i):c+h}}catch(e){}
+  return h}}
+window.__rzSolo={rows:rows,card:soloCard,setMode:setMode};
+})();
+
+/* ===== build 109: شرح كل تبويب بالسبوتلايت =====
+   - أول ما العميل يفتح أي تبويب لأول مرة، بيظهر شرح الجزء ده بس، وكل خطوة بتنوّر الجزء اللي بيتشرح.
+   - الشرح بيظهر مرة واحدة بس لكل تبويب. بعد كده بيظهر بس لما يدوس زرار «؟» اللي فوق (موجود في كل التبويبات).
+   - «مش عايز الشرح» بتوقّف الظهور التلقائي لكل التبويبات. زرار «؟» يفضل شغال.
+   - الحالة متخزنة في S.settings.tgSeen / tgOff فبتتزامن مع الحساب. */
+(function(){
+const G={open:0,i:0,steps:[],k:'',tmr:0,miss:0,prev:null,auto:0};
+const $q=s=>{try{return document.querySelector(s)}catch(e){return null}};
+const cardOf=s=>()=>{const e=$q(s);return e&&(e.closest('.card')||e)};
+const parentOf=s=>()=>{const e=$q(s);return e&&e.parentNode};
+const navBtn=t=>'#nav button[data-v="'+t+'"]';
+const lastH2=()=>{const l=document.querySelectorAll('#main > h2');return l.length?l[l.length-1]:null};
+
+/* ---------- محتوى الشرح: [عنصر، عنوان، شرح] ---------- */
+function stepsFor(role,tab){
+  const N=(t,a,b)=>({s:navBtn(t),t:a,x:b});
+  if(role==='client'){switch(tab){
+    case 'home':return[
+      N('home',_('الرئيسية'),_('هنا بتشوف يومك كله في صفحة واحدة: تمرينك وأكلك ومياهك.')),
+      {s:'#rzTop',t:_('ملخص النهاردة'),x:_('السعرات اللي أكلتها واللي فاضلة لك. ومن هنا تبدأ تمرينك أو تسجّل وجبة.')},
+      {s:'.dgrid',t:_('تمارين الأسبوع'),x:_('كل ما تخلّص تمرين بتنوّر نقطة في اليوم ده. حاول تكمّل كل الأيام.')},
+      {s:'.dstreak',t:_('عادتك المتتالية'),x:_('كل يوم بتتمرن فيه بيزوّد العدد. حاول ما تقطعش السلسلة.')},
+      {s:'.dcoach',t:_('مدربك'),x:_('من هنا تبعت تقرير الأسبوع لمدربك وتفتح رسايله.')},
+      {s:cardOf('[data-act="wadd"]'),t:_('المياه'),x:_('دوس + مع كل كوباية تشربها.')}];
+    case 'train':return[
+      N('train',_('تمرين'),_('هنا بتختار تمرينك وتسجّل المجموعات والعدّات.')),
+      {s:cardOf('[data-act="start"]'),t:_('تمرين النهاردة'),x:_('اختار اليوم ودوس ابدأ. التطبيق هيوريك التمارين واحد واحد.')},
+      {s:parentOf('[data-act="startEmpty"]'),t:_('تمرين فاضي'),x:_('عايز تمرين من دماغك؟ ابدأ فاضي وضيف التمارين بنفسك، أو كرّر آخر تمرين عملته.')},
+      {s:parentOf('[data-act="newroutine"]'),t:_('روتيناتي'),x:_('احفظ مجموعة تمارين بتعملها كتير وابدأها بضغطة واحدة.')},
+      {s:lastH2,t:_('السجل'),x:_('كل تمرين بتخلّصه بيتسجّل هنا وتقدر ترجع له.')}];
+    case 'food':return[
+      N('food',_('أكل'),_('هنا بتسجّل اللي أكلته وتتابع سعراتك.')),
+      {s:'#main > h2 + .card',t:_('سعراتك النهاردة'),x:_('اللي أكلته واللي فاضل لك من السعرات والبروتين والكارب والدهون.')},
+      {s:parentOf('[data-act="meal"]'),t:_('اختار الوجبة'),x:_('فطار ولا غدا ولا عشا ولا سناكس؟ اختار الأول وبعدين ضيف الأكل.')},
+      {s:cardOf('#fsearch'),t:_('دوّر وضيف'),x:_('اكتب اسم الأكلة أو اختار قسم، وبعدين حدد الكمية. السعرات بتتحسب لوحدها.')},
+      {s:'.rbcard',t:_('كتاب الوصفات'),x:_('وصفات جاهزة بصور وسعرات، تضيفها ليومك بضغطة.')}];
+    case 'prog':return[
+      N('prog',_('تقدم'),_('هنا بتشوف شغلك بالأرقام: وزنك وتمارينك وأرقامك القياسية.')),
+      {s:cardOf('[data-act="addweight"]'),t:_('وزنك'),x:_('سجّل وزنك كل فترة، والرسم هيوريك بيتغير ازاي.')},
+      {s:'#main > .grid3',t:_('ملخص تمارينك'),x:_('عدد تمارينك، وإجمالي الأوزان اللي شلتها، وأطول سلسلة أيام.')},
+      {s:cardOf('[data-act="mrshare"]'),t:_('تقريرك الشهري'),x:_('ملخص شهرك. تقدر تشاركه أو تحفظه.')}];
+    case 'coach':return[
+      N('coach',_('مدربي'),_('هنا بتتواصل مع مدربك وتظبط بياناتك وحسابك.')),
+      {s:cardOf('[data-act="unlink"]'),t:_('مدربك'),x:_('ده مدربك. بيشوف تقدمك ويبعتلك الخطة. تقدر تفصل نفسك منه من هنا.')},
+      {s:cardOf('[data-act="join"]'),t:_('اربط مدربك'),x:_('عندك كود من مدربك؟ اكتبه هنا. ومن غير مدرب التطبيق شغال عادي.')},
+      {s:cardOf('[data-act="msend"]'),t:_('الرسايل'),x:_('ابعت رسالة أو صوت لمدربك وهيرد عليك هنا.')},
+      {s:cardOf('[data-act="saveprof"]'),t:_('بياناتك'),x:_('اسمك وسنك وطولك ووزنك. التطبيق بيحسب منها سعراتك.')},
+      {s:'#setcard',t:_('الإعدادات'),x:_('غيّر الشكل (فاتح أو داكن) واللغة من هنا.')}];
+    case 'ai':return[
+      N('ai',_('المساعد'),_('اسأل عن التمرين أو الأكل واستلم الإجابة على طول.')),
+      {s:'#aiq',t:_('أسئلة جاهزة'),x:_('دوس على أي سؤال وهيتبعت لوحده.')},
+      {s:'.aibar',t:_('اكتب سؤالك'),x:_('اكتب سؤالك هنا ودوس إرسال.')}];
+    case 'more':return[
+      N('more',_('المزيد'),_('باقي الأدوات: كارديو، قياسات الجسم، الحاسبات، التقويم وغيرها.')),
+      {s:'.tiles',t:_('كل الأدوات'),x:_('دوس على أي مربع علشان يفتح. وجواه زرار رجوع.')}];
+  }}else{switch(tab){
+    case 'clients':return[
+      N('clients',_('العملاء'),_('كل عملائك في مكان واحد: التزامهم واشتراكاتهم.')),
+      {s:'#main > .grid3',t:_('نظرة سريعة'),x:_('عدد عملائك، والنشطين، والمحتاجين متابعة.')},
+      {s:'.btnlike',t:_('ملف العميل'),x:_('دوس على أي عميل علشان تفتح ملفه: خطته وتقدمه ورسايله.')},
+      {s:cardOf('[data-act="accept"]'),t:_('تفعيل الاشتراك'),x:_('العميل الجديد لازم تفعّل اشتراكه علشان يبدأ.')},
+      {s:cardOf('[data-act="ext"]'),t:_('تجديد الاشتراك'),x:_('جدّد اشتراك العميل من هنا بضغطة.')}];
+    case 'code':return[
+      N('code',_('كودي'),_('الكود اللي تديه لعميلك علشان يربط نفسه بيك.')),
+      {s:cardOf('[data-act="copyinv"]'),t:_('كود الدعوة'),x:_('انسخ الكود أو رسالة الدعوة وابعتها لعميلك.')},
+      {s:cardOf('[data-act="cdsave"]'),t:_('ظهورك للعملاء الجُدد'),x:_('اطلب تظهر في دليل الكباتن، والإدارة بتوافق.')}];
+    case 'ai':return[
+      N('ai',_('المساعد'),_('مساعد للتغذية والتمارين والبدائل، يوفّر عليك وقت.')),
+      {s:'.sumg',t:_('ملخص سريع'),x:_('عملاؤك والمحتاجين متابعة وطلباتهم.')},
+      {s:'#aiq',t:_('أسئلة جاهزة'),x:_('دوس على أي سؤال وهيتبعت لوحده.')},
+      {s:'.aibar',t:_('اكتب سؤالك'),x:_('اكتب سؤالك هنا ودوس إرسال.')}];
+    case 'tools':return[
+      N('tools',_('أدواتي'),_('أدوات توفّر وقتك مع العملاء.')),
+      {s:'.rbcard',t:_('كتاب الوجبات'),x:_('وجبات جاهزة بالسعرات تضيفها لخطط عملائك.')},
+      {s:cardOf('[data-act="ctsendone"]'),t:_('عملاء محتاجين متابعة'),x:_('ابعت تذكير لأي عميل بضغطة.')},
+      {s:cardOf('[data-act="ctsend"]'),t:_('رسالة جماعية'),x:_('ابعت رسالة لكل عملائك مرة واحدة.')}];
+    case 'acct':return[
+      N('acct',_('حسابي'),_('بياناتك وإعدادات حسابك واشتراكك.')),
+      {s:cardOf('[data-act="saveprof"]'),t:_('بياناتك'),x:_('اسمك ورقمك. بيظهروا لعملائك.')},
+      {s:'#setcard',t:_('الإعدادات'),x:_('غيّر الشكل (فاتح أو داكن) واللغة من هنا.')},
+      {s:'#paycard',t:_('الاشتراك'),x:_('جدّد اشتراكك من هنا.')},
+      {s:cardOf('[data-act="signout"]'),t:_('الباسورد والخروج'),x:_('تغيير الباسورد وتسجيل الخروج والشروط وسياسة الخصوصية.')}];
+    case 'admin':return[
+      N('admin',_('المدربين'),_('إدارة المدربين والعملاء على المنصة.')),
+      {s:'#stcard',t:_('إحصائيات'),x:_('أرقام المنصة: المدربين والعملاء والاشتراكات.')},
+      {s:'#afind',t:_('بحث عن عميل'),x:_('دوّر على أي عميل في المنصة.')},
+      {s:'#soloadm',t:_('عملاء من غير مدرب'),x:_('العملاء اللي مش مربوطين بكابتن، ومنهم اللي اختار يتمرن لوحده.')},
+      {s:cardOf('[data-act="accept"]'),t:_('تفعيل مدرب'),x:_('اقبل المدرب الجديد وفعّل اشتراكه.')}];
+  }}
+  return[];
+}
+
+/* ---------- حالة المستخدم ---------- */
+function ctx(){try{
+  if(isCoach())return{role:'coach',id:U.cc.tab,k:'k:'+U.cc.tab};
+  return{role:'client',id:S.tab,k:'c:'+S.tab}}catch(e){return null}}
+const ST=()=>(S.settings=S.settings||{});
+const seen=k=>{const s=ST();return !!(s.tgOff||(s.tgSeen&&s.tgSeen[k]))};
+function mark(k){const s=ST();s.tgSeen=s.tgSeen||{};if(!s.tgSeen[k]){s.tgSeen[k]=1;try{save()}catch(e){}}}
+function markOff(){const s=ST();s.tgOff=1;try{save()}catch(e){}}
+
+/* ---------- ستايل ---------- */
+const css=document.createElement('style');
+css.textContent='#rzgd{position:fixed;inset:0;z-index:200;touch-action:none;-webkit-tap-highlight-color:transparent}'
+ +'#rzgd .g-d{position:fixed;background:rgba(6,9,14,.76)}'
+ +'#rzgd .g-r{position:fixed;border-radius:14px;border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.18);pointer-events:none}'
+ +'#rzgd .g-t{position:fixed;width:min(332px,calc(100vw - 24px));box-sizing:border-box;background:var(--surface,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccc);border-radius:16px;padding:14px 14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45);line-height:1.6}'
+ +'#rzgd .g-t .g-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}'
+ +'#rzgd .g-t .g-n{font-size:12px;color:var(--muted,#666);font-variant-numeric:tabular-nums}'
+ +'#rzgd .g-t h3{margin:0 0 4px;font-size:17px}'
+ +'#rzgd .g-t p{margin:0 0 12px;font-size:14px;line-height:1.8;color:var(--fg,#111)}'
+ +'#rzgd .g-t .g-x{background:none;border:0;color:var(--muted,#666);font-size:16px;min-width:32px;min-height:32px;border-radius:8px;cursor:pointer}'
+ +'#rzgd .g-t .g-f{display:flex;align-items:center;justify-content:space-between;gap:10px}'
+ +'#rzgd .g-t .g-dots{display:flex;gap:5px;align-items:center;margin-bottom:10px}'
+ +'#rzgd .g-t .g-dots i{width:7px;height:7px;border-radius:7px;background:var(--line,#ccc)}'
+ +'#rzgd .g-t .g-dots i.on{width:20px;background:var(--accent,#1E293B)}'
+ +'#rzgd .g-t .g-skip{background:none;border:0;color:var(--muted,#666);font-size:13px;text-decoration:underline;padding:6px 2px;min-height:36px;cursor:pointer}'
+ +'#rzgd .g-t .g-next{min-width:96px}'
+ +'#rzgd .g-t .g-a{position:absolute;width:14px;height:14px;background:var(--surface,#fff);border:1px solid var(--line,#ccc);transform:rotate(45deg)}'
+ +'#rzgd .g-t.g-dn .g-a{bottom:-8px;border-top:0;border-left:0}#rzgd .g-t.g-up .g-a{top:-8px;border-bottom:0;border-right:0}'
+ +'#helpbtn[hidden]{display:none!important}'
+ +'#helpbtn{background:var(--surface2,#eee);color:var(--fg,#111);border:1px solid var(--line,#ccc);border-radius:50%;width:38px;height:38px;min-width:0;padding:0;font-size:17px;font-weight:700;display:grid;place-items:center;cursor:pointer}'
+ +'@media (prefers-reduced-motion:no-preference){#rzgd .g-d,#rzgd .g-r{transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease}'
+ +'#rzgd .g-r{animation:rzgp 1.6s ease-in-out infinite}@keyframes rzgp{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.18)}50%{box-shadow:0 0 0 9px rgba(255,255,255,.04)}}'
+ +'#rzgd .g-t{animation:rzgi .25s ease both}@keyframes rzgi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}';
+document.head.appendChild(css);
+
+/* ---------- العرض ---------- */
+function resolveEl(s){try{return typeof s==='function'?s():$q(s)}catch(e){return null}}
+const vis=e=>{if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect();return r.width>8&&r.height>8};
+function build(c){const list=stepsFor(c.role,c.id).filter(st=>vis(resolveEl(st.s)));return list.slice(0,6)}
+function reveal(e){
+  if(e.closest('nav,header'))return;
+  const r=e.getBoundingClientRect(),vh=innerHeight;
+  const want=r.height>vh*.45?84:Math.max(84,Math.min(vh*.26,(vh-r.height)/2));
+  let sc=e.parentElement;
+  while(sc&&sc!==document.body&&sc!==document.documentElement){const oy=getComputedStyle(sc).overflowY;if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight+2)break;sc=sc.parentElement}
+  if(!sc||sc===document.body||sc===document.documentElement){const top=Math.max(0,scrollY+r.top-want);if(Math.abs(top-scrollY)>2)window.scrollTo(0,top);return}
+  const base=sc.getBoundingClientRect().top;
+  const top=Math.max(0,sc.scrollTop+(r.top-base)-want+base);
+  if(Math.abs(top-sc.scrollTop)>2)sc.scrollTop=top;
+}
+function place(){
+  const ov=document.getElementById('rzgd');if(!ov||!G.open)return;
+  const st=G.steps[G.i];if(!st)return;
+  const e=resolveEl(st.s);
+  if(!vis(e)){if(++G.miss>12)go(1);return}
+  G.miss=0;
+  const r=e.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,P=6;
+  const t=Math.max(4,r.top-P),l=Math.max(4,r.left-P),rt=Math.min(vw-4,r.right+P),b=Math.min(vh-4,r.bottom+P);
+  const set=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=Math.max(0,w)+'px';el.style.height=Math.max(0,h)+'px'};
+  const q=c=>ov.querySelector('.'+c);
+  set(q('g-d1'),0,0,vw,t);set(q('g-d2'),0,b,vw,vh-b);set(q('g-d3'),0,t,l,b-t);set(q('g-d4'),rt,t,vw-rt,b-t);
+  set(q('g-r'),l,t,rt-l,b-t);
+  const tip=q('g-t'),th=tip.offsetHeight,tw=tip.offsetWidth,gap=14;
+  let y,cls;
+  if(vh-b-gap>=th+8){y=b+gap;cls='g-up'}
+  else if(t-gap>=th+8){y=t-gap-th;cls='g-dn'}
+  else{y=vh-th-14-(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0);cls=''}
+  y=Math.max(8,y);
+  let x=(l+rt)/2-tw/2;x=Math.max(12,Math.min(vw-tw-12,x));
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.className='g-t'+(cls?' '+cls:'');
+  const ar=tip.querySelector('.g-a');if(ar){ar.style.display=cls?'':'none';ar.style.left=Math.max(16,Math.min(tw-30,(l+rt)/2-x-7))+'px'}
+}
+function paint(){
+  const ov=document.getElementById('rzgd');if(!ov)return;
+  const st=G.steps[G.i],n=G.steps.length,last=G.i===n-1;
+  const tip=ov.querySelector('.g-t');
+  tip.innerHTML='<div class="g-a"></div><div class="g-h"><span class="g-n">'+(G.i+1)+' / '+n+'</span><button type="button" class="g-x" data-g="close" aria-label="'+esc(_('قفل'))+'">✕</button></div>'
+   +'<h3 id="rzgt">'+esc(st.t)+'</h3><p id="rzgx">'+esc(st.x)+'</p>'
+   +'<div class="g-dots" aria-hidden="true">'+G.steps.map((s,i)=>'<i class="'+(i===G.i?'on':'')+'"></i>').join('')+'</div>'
+   +'<div class="g-f"><button type="button" class="g-skip" data-g="off">'+esc(_('مش عايز الشرح'))+'</button><button type="button" class="btn g-next" data-g="next">'+esc(last?_('تمام'):_('التالي'))+'</button></div>';
+  const e=resolveEl(st.s);if(e)reveal(e);
+  place();
+  const nb=tip.querySelector('.g-next');if(nb){try{nb.focus({preventScroll:true})}catch(x){}}
+}
+function go(d){
+  if(!G.open)return;
+  if(d>0&&G.i>=G.steps.length-1){close();return}
+  G.i=Math.max(0,Math.min(G.steps.length-1,G.i+d));G.miss=0;
+  const tip=document.querySelector('#rzgd .g-t');if(tip){tip.style.animation='none';void tip.offsetWidth;tip.style.animation=''}
+  paint();
+}
+function onKey(e){
+  if(!G.open)return;
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Tab'){const b=[...document.querySelectorAll('#rzgd button')];if(!b.length)return;const i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}
+}
+function onClick(e){
+  const b=e.target.closest&&e.target.closest('[data-g]');
+  e.stopPropagation();
+  if(!b)return;
+  const a=b.dataset.g;
+  if(a==='next')go(1);else if(a==='close')close();else if(a==='off'){markOff();close()}
+}
+function close(){
+  if(!G.open)return;G.open=0;clearInterval(G.tmr);G.tmr=0;
+  const ov=document.getElementById('rzgd');if(ov)ov.remove();
+  document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);
+  try{if(G.prev&&G.prev.isConnected)G.prev.focus({preventScroll:true})}catch(e){}
+  G.prev=null;
+}
+function show(c,auto){
+  if(G.open||!c)return false;
+  const steps=build(c);if(!steps.length)return false;
+  if(auto)mark(c.k);
+  G.steps=steps;G.i=0;G.k=c.k;G.miss=0;G.open=1;G.prev=document.activeElement;
+  const ov=document.createElement('div');ov.id='rzgd';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','rzgt');ov.setAttribute('aria-describedby','rzgx');
+  ov.innerHTML='<div class="g-d g-d1"></div><div class="g-d g-d2"></div><div class="g-d g-d3"></div><div class="g-d g-d4"></div><div class="g-r"></div><div class="g-t"></div>';
+  ov.addEventListener('click',onClick);
+  ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+  ov.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  document.body.appendChild(ov);
+  document.addEventListener('keydown',onKey,true);addEventListener('resize',place);addEventListener('scroll',place,true);
+  G.tmr=setInterval(place,160);
+  paint();
+  return true;
+}
+
+/* ---------- زرار «؟» + الظهور التلقائي ---------- */
+function ensureBtn(){
+  let b=document.getElementById('helpbtn');if(b)return b;
+  const h=document.querySelector('header.top'),lb=document.getElementById('langbtn');if(!h)return null;
+  b=document.createElement('button');b.type='button';b.id='helpbtn';b.className='helpbtn';b.textContent='?';b.hidden=true;
+  b.setAttribute('aria-label',_('شرح الصفحة دي'));b.title=_('شرح الصفحة دي');
+  b.addEventListener('click',()=>{const c=ctx();if(c)show(c,false)});
+  if(lb&&lb.parentNode===h)h.insertBefore(b,lb);else h.appendChild(b);
+  return b;
+}
+function blocked(c){
+  try{
+    const sp=document.getElementById('splash');if(sp)return true;
+    if(document.hidden)return true;
+    if(document.body.classList.contains('wall'))return true;
+    if(document.getElementById('fxov')||document.getElementById('ob3')||document.getElementById('rzlang')||document.querySelector('.rbov,.modal,#cfmov'))return true;
+    if(C.user&&!C.profile)return true;
+    if(gate())return true;
+    if(c.role==='coach'&&U.cc.sel)return true;
+    if(c.role==='client'&&(S.sub||S.active))return true;
+    if(!document.querySelector('#nav button.on[data-v]'))return true;
+  }catch(e){return true}
+  return false;
+}
+let lastK='';
+function tick(){
+  try{
+    const c=ctx(),b=ensureBtn();
+    const ok=!!c&&!!document.querySelector('#nav button.on[data-v]')&&!document.body.classList.contains('wall')&&!document.getElementById('splash');
+    if(b)b.hidden=!ok;
+    if(!c||G.open||window.__rzNoGuide){lastK='';return}
+    if(blocked(c)||seen(c.k)){lastK=seen(c.k)?c.k:'';return}
+    if(lastK!==c.k){lastK=c.k;return}
+    show(c,true);
+  }catch(e){}
+}
+setInterval(tick,400);
+window.__rzGuide={show:a=>show(ctx(),!!a),close:close,open:()=>!!G.open,steps:()=>G.steps.map(s=>s.t),ctx:ctx,seen:()=>Object.assign({},(S.settings&&S.settings.tgSeen)||{}),off:()=>!!(S.settings&&S.settings.tgOff),stepsFor:(r,t)=>stepsFor(r,t).map(s=>s.t)};
+})();
+
+/* ===== build 109: حركة خفيفة للواجهة =====
+   - دخول التبويب: الكروت بتطلع واحد ورا واحد، والحلقات والبارات بتتملي، وأيقونة التبويب بتنط نطة صغيرة.
+     كل ده بيحصل بس لما العميل يغيّر التبويب أو الصفحة، مش مع كل ضغطة زرار.
+   - ضغطة الزرار، ظهور الرسالة العايمة، وفتح النوافذ.
+   - كله transform/opacity بس وأقل من نص ثانية. وبيتقفل لو الجهاز مظبوط على «تقليل الحركة». */
+(function(){
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
+const can=()=>typeof Element.prototype.animate==='function'&&!(RM&&RM.matches)&&!window.__rzNoMotion;
+const EASE='cubic-bezier(.2,.75,.25,1)';
+const anim=(el,kf,o)=>{try{return el.animate(kf,Object.assign({easing:EASE,fill:'backwards'},o))}catch(e){return null}};
+let lastKey=null;
+function viewKey(){
+  try{return isCoach()?('k|'+U.cc.tab+'|'+(U.cc.sel||'')+'|'+(U.cc.edit?1:0)):('c|'+S.tab+'|'+(S.sub||'')+'|'+(S.active?1:0))}catch(e){return ''}}
+function enter(){
+  const m=document.getElementById('main');if(!m)return;
+  const kids=[...m.children].filter(e=>!/^(STYLE|SCRIPT|I)$/.test(e.tagName)).slice(0,10);
+  kids.forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:360,delay:Math.min(i,8)*40}));
+  m.querySelectorAll('.rzc3,.dprg').forEach(c=>{const d=c.getAttribute('stroke-dasharray');if(d)anim(c,[{strokeDasharray:'0 700'},{strokeDasharray:d}],{duration:900,delay:120})});
+  const rtl=document.documentElement.dir==='rtl';
+  m.querySelectorAll('.bar>i,.dtr>i').forEach(b=>{b.style.transformOrigin=rtl?'100% 50%':'0 50%';anim(b,[{transform:'scaleX(0)'},{transform:'none'}],{duration:650,delay:150})});
+  const n=document.querySelector('#nav button.on svg');
+  if(n)anim(n,[{transform:'scale(.7)'},{transform:'scale(1.12)',offset:.6},{transform:'none'}],{duration:340,easing:'ease-out'});
+}
+function after(){
+  try{if(!can())return;const k=viewKey();if(k===lastKey)return;lastKey=k;enter()}catch(e){}}
+{const o=render;render=function(){const r=o.apply(this,arguments);after();return r}}
+{const o=renderCoachApp;renderCoachApp=function(){const r=o.apply(this,arguments);after();return r}}
+/* النوافذ: بتنزلق من تحت أول ما تفتح بس (مش مع كل تحديث جواها) */
+{const o=fxOpen;fxOpen=function(){const had=!!document.getElementById('fxov');const r=o.apply(this,arguments);
+  try{if(!had&&can()&&r){anim(r,[{opacity:0},{opacity:1}],{duration:180});const sh=r.querySelector('.sheet');if(sh)anim(sh,[{transform:'translateY(36px)',opacity:.5},{transform:'none',opacity:1}],{duration:280})}}catch(e){}
+  return r}}
+const st=document.createElement('style');
+st.textContent='@media (prefers-reduced-motion:no-preference){'
+ +'.btn,.chip,.tile,.gbtn,button.btnlike,nav.tabs button{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease,filter .12s ease}'
+ +'.btn:active,.chip:active,.tile:active,.gbtn:active,button.btnlike:active{transform:scale(.97)}'
+ +'nav.tabs button:active{transform:scale(.92)}'
+ +'.toast:not([hidden]){animation:rzToast .24s ease-out}'
+ +'@keyframes rzToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}}';
+document.head.appendChild(st);
+window.__rzMotion={can:can,key:viewKey};
+})();
+
+/* كارت «إعدادات التطبيق» (الشكل واللغة) وكارت «عملاء من غير مدرب» للأدمن يفضلوا مفتوحين أول مرة علشان يتلاقوا من غير ما حد يدوّر */
+{const f0=foldUi;foldUi=function(){f0.apply(this,arguments);
+  try{['setcard','soloadm'].forEach(id=>{const s=document.getElementById(id);if(!s||!s.classList.contains('fold')||s.dataset.rzo)return;s.dataset.rzo='1';
+    const h=s.querySelector(':scope > .fh'),k=h&&(h.dataset.fk||h.textContent.trim());
+    if(k&&U.accOpen[k]===undefined){U.accOpen[k]=true;s.classList.add('open');h.setAttribute('aria-expanded','true')}})}catch(e){}}}
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
