@@ -3006,7 +3006,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='109';
+const APP_BUILD='110';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5928,7 +5928,7 @@ window.__makePdf=makePdf;
 const HD='h2,h3,h4';
 function decorate(root){
   try{(root||document).querySelectorAll('#main .card, #layer .sheet .card').forEach(c=>{
-    if(c.id==='setcard'||c.classList.contains('hascp')||c.querySelector(':scope > .cpb'))return;
+    if(c.id==='setcard'||c.classList.contains('nopdf')||c.classList.contains('hascp')||c.querySelector(':scope > .cpb'))return;
     const h=c.querySelector(HD);if(!h||h.closest('.card')!==c)return;
     if(c.textContent.trim().length<25)return;
     c.classList.add('hascp');const x=document.createElement('button');x.type='button';x.className='cpb';x.textContent='📄';x.dataset.cp='1';
@@ -8327,10 +8327,9 @@ function stepsFor(role,tab){
     case 'home':return[
       N('home',_('الرئيسية'),_('هنا بتشوف يومك كله في صفحة واحدة: تمرينك وأكلك ومياهك.')),
       {s:'#rzTop',t:_('ملخص النهاردة'),x:_('السعرات اللي أكلتها واللي فاضلة لك. ومن هنا تبدأ تمرينك أو تسجّل وجبة.')},
-      {s:'.dgrid',t:_('تمارين الأسبوع'),x:_('كل ما تخلّص تمرين بتنوّر نقطة في اليوم ده. حاول تكمّل كل الأيام.')},
-      {s:'.dstreak',t:_('عادتك المتتالية'),x:_('كل يوم بتتمرن فيه بيزوّد العدد. حاول ما تقطعش السلسلة.')},
+      {s:cardOf('[data-act="wadd"]'),t:_('المياه'),x:_('دوس + مع كل كوباية تشربها.')},
       {s:'.dcoach',t:_('مدربك'),x:_('من هنا تبعت تقرير الأسبوع لمدربك وتفتح رسايله.')},
-      {s:cardOf('[data-act="wadd"]'),t:_('المياه'),x:_('دوس + مع كل كوباية تشربها.')}];
+      {s:'#hmbtn',t:_('تفاصيل أكتر'),x:_('هنا تمارين الأسبوع وعادتك المتتالية والعادات والتحدي. دوس عليه لما تحب تشوفهم.')}];
     case 'train':return[
       N('train',_('تمرين'),_('هنا بتختار تمرينك وتسجّل المجموعات والعدّات.')),
       {s:cardOf('[data-act="start"]'),t:_('تمرين النهاردة'),x:_('اختار اليوم ودوس ابدأ. التطبيق هيوريك التمارين واحد واحد.')},
@@ -8613,6 +8612,83 @@ window.__rzMotion={can:can,key:viewKey};
   try{['setcard','soloadm'].forEach(id=>{const s=document.getElementById(id);if(!s||!s.classList.contains('fold')||s.dataset.rzo)return;s.dataset.rzo='1';
     const h=s.querySelector(':scope > .fh'),k=h&&(h.dataset.fk||h.textContent.trim());
     if(k&&U.accOpen[k]===undefined){U.accOpen[k]=true;s.classList.add('open');h.setAttribute('aria-expanded','true')}})}catch(e){}}}
+
+/* ===== بيلد 110: الرئيسية أقصر + إعدادات العميل أنضف ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#hmore{display:none}#hmore.open{display:block}'
+   +'#hmbtn{margin-top:14px;margin-bottom:10px}#hmbtn>span{flex:1;min-width:0}#hmbtn small{display:block;font-weight:500;font-size:12px;opacity:.72;margin-top:3px;line-height:1.5}'
+   +'#hmbtn::after{content:"▾";font-size:16px;opacity:.7;transition:transform .2s}#hmbtn[aria-expanded="true"]::after{transform:rotate(180deg)}'
+   +'.sgl{margin:20px 4px 8px;font-size:12px;font-weight:800;letter-spacing:.3px}';
+  document.head.appendChild(st);
+  const $=id=>document.getElementById(id);
+  /* الرئيسية: الأساسي ظاهر (ملخص اليوم، المياه، المدرب)، والباقي في «تفاصيل أكتر» */
+  function homeShort(){
+    if(isCoach()||S.tab!=='home'||S.sub)return;
+    const m=$('main');if(!m||m.querySelector('#hmbtn'))return;
+    const top=m.querySelector(':scope > #rzTop');if(!top)return;
+    const q=s=>m.querySelector(':scope > '+s);
+    const g=q('.greet');if(g)g.remove();
+    const water=[...m.children].find(e=>e.classList.contains('card')&&e.querySelector('[data-act="wadd"]'));
+    const dc=q('.dcoach'),coach=[];
+    if(dc){coach.push(dc);let p=dc.previousElementSibling;while(p&&(p.matches('.gbtn[data-ckc]')||p.classList.contains('dsec'))){coach.unshift(p);p=p.previousElementSibling}}
+    const more=[],push=e=>{if(e&&!more.includes(e)&&!coach.includes(e))more.push(e)};
+    push(q('.dgrid'));
+    const ds=q('.dstreak');
+    if(ds){const p=ds.previousElementSibling;if(p&&p.classList.contains('dsec'))push(p);push(ds);
+      const n=ds.nextElementSibling;if(n&&n.classList.contains('card')&&!n.classList.contains('dcoach'))push(n)}
+    push(q('.gbtn[data-home]'));
+    const it=q('.gbtn[data-itk]');if(it){if(it.querySelector('b'))coach.push(it);else push(it)}
+    const hb=[...m.children].find(e=>e.classList.contains('card')&&e.querySelector('[data-act="habit"]'));
+    push(hb);
+    if(hb){const t=hb.nextElementSibling;if(t&&t.classList.contains('card')&&t.classList.contains('muted')&&!t.querySelector('[data-act]'))push(t)}
+    [...m.children].forEach(e=>{if(e.classList.contains('card')&&(e.querySelector('[data-act="aiopen"]')||e.classList.contains('mvc')))push(e)});
+    if(!more.length)return;
+    const open=!!(S.settings&&S.settings.hmOpen);
+    const btn=document.createElement('button');btn.className='gbtn';btn.id='hmbtn';btn.dataset.act='hmore';
+    btn.setAttribute('aria-expanded',open?'true':'false');btn.setAttribute('aria-controls','hmore');
+    btn.innerHTML='<span>'+esc(_('تفاصيل أكتر'))+'<small>'+esc(_('تمارين الأسبوع · السلسلة · العادات · التحدي'))+'</small></span>';
+    const hm=document.createElement('div');hm.id='hmore';if(open)hm.classList.add('open');
+    let a=top;
+    if(water){a.insertAdjacentElement('afterend',water);a=water}
+    coach.forEach(e=>{a.insertAdjacentElement('afterend',e);a=e});
+    a.insertAdjacentElement('afterend',btn);btn.insertAdjacentElement('afterend',hm);
+    more.forEach(e=>hm.appendChild(e));
+  }
+  FX.hmore=function(){const b=$('hmbtn'),h=$('hmore');if(!b||!h)return;const o=!h.classList.contains('open');
+    h.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');
+    try{S.settings.hmOpen=o;save()}catch(e){}};
+  /* المزيد: «الإعدادات» تاخد الصف كله بدل ما تفضل لوحدها في نص صف */
+  function moreTidy(){
+    if(isCoach()||S.tab!=='more'||S.sub)return;
+    const t=document.querySelector('#main .tile[data-v="set"]');if(t)t.style.gridColumn='1 / -1'}
+  /* الإعدادات: أقسام واضحة بدل كروت متفرقة */
+  function settingsTidy(){
+    if(isCoach()||S.tab!=='more'||S.sub!=='set')return;
+    const m=$('main');if(!m||m.querySelector('.sgl'))return;
+    const h2=m.querySelector(':scope > h2');if(!h2)return;
+    const kids=[...m.children],q=s=>m.querySelector(':scope > '+s);
+    const setc=q('#setcard'),cpl=q('.card.cpl'),rem=q('#remcard'),trk=q('#trkcard'),calc=q('#calccard');
+    const guide=kids.find(e=>e.querySelector&&e.querySelector('[data-act="guideopen"]'));
+    const used=new Set([setc,cpl,rem,trk,calc,guide,h2].filter(Boolean));
+    const by=f=>kids.find(e=>e.classList&&e.classList.contains('card')&&!used.has(e)&&f(e));
+    const goals=by(e=>e.querySelectorAll('.stat').length>0),data=by(e=>!!e.querySelector('[data-act="export"],[data-act="reset"]'));
+    [goals,data].forEach(e=>e&&used.add(e));
+    const prof=kids.find(e=>e.classList.contains('card')&&!used.has(e)&&e.querySelector('input,select'));
+    if(prof){used.add(prof);prof.classList.add('nopdf');if(!prof.querySelector('h3')){const h=document.createElement('h3');h.textContent=_('بياناتي');prof.insertBefore(h,prof.firstChild);
+      if(cpl)U.accOpen[_('بياناتي')]=true}}
+    if(cpl)cpl.remove();
+    const lab=t=>{const d=document.createElement('div');d.className='muted sgl';d.textContent=_(t);return d};
+    const hi=kids.indexOf(h2),rest=kids.filter((e,i)=>i>hi&&!used.has(e)&&e.parentNode===m);
+    let a=h2;const put=e=>{if(e){a.insertAdjacentElement('afterend',e);a=e}};
+    put(lab('حسابي'));put(prof);put(goals);put(data);
+    put(lab('تذكيرات وأدوات'));put(rem);put(trk);put(calc);
+    put(lab('التطبيق'));put(setc);put(guide);
+    rest.forEach(put);
+  }
+  const r0=render;render=function(){const x=r0.apply(this,arguments);try{homeShort();moreTidy();settingsTidy()}catch(e){}return x};
+  window.__rzTidy={homeShort,moreTidy,settingsTidy};
+})();
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});

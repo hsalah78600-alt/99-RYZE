@@ -2323,8 +2323,6 @@ window.EN={
 "هنا بتشوف يومك كله في صفحة واحدة: تمرينك وأكلك ومياهك.": "See your whole day on one page: your workout, food and water.",
 "ملخص النهاردة": "Today’s summary",
 "السعرات اللي أكلتها واللي فاضلة لك. ومن هنا تبدأ تمرينك أو تسجّل وجبة.": "The calories you ate and what is left. Start your workout or log a meal from here.",
-"كل ما تخلّص تمرين بتنوّر نقطة في اليوم ده. حاول تكمّل كل الأيام.": "Each finished workout lights up a dot on that day. Try to complete every day.",
-"كل يوم بتتمرن فيه بيزوّد العدد. حاول ما تقطعش السلسلة.": "Every day you train adds to the count. Try not to break the streak.",
 "من هنا تبعت تقرير الأسبوع لمدربك وتفتح رسايله.": "Send your weekly check-in to your coach and open their messages from here.",
 "دوس + مع كل كوباية تشربها.": "Tap + for every glass you drink.",
 "هنا بتختار تمرينك وتسجّل المجموعات والعدّات.": "Pick your workout here and log your sets and reps.",
@@ -2407,5 +2405,11 @@ window.EN={
 "<button class=\"back\" data-act=\"cplanback\">← رجوع (التعديلات محفوظة كمسودة)</button><h2 style=\"margin-top:4px\">خطة ": "<button class=\"back\" data-act=\"cplanback\">← Back (changes saved as a draft)</button><h2 style=\"margin-top:4px\">Plan for ",
 "<div><label class=\"f\" for=\"pg\">الهدف</label><select id=\"pg\" data-p=\"gsub\">": "<div><label class=\"f\" for=\"pg\">Goal</label><select id=\"pg\" data-p=\"gsub\">",
 " صنف كميته تقديرية، راجعهم وبعدين دوس حفظ الخطة": " items have estimated amounts; review them, then press Save plan",
-"تقدمك": "Your progress"
+"تقدمك": "Your progress",
+"تفاصيل أكتر": "More details",
+"تمارين الأسبوع · السلسلة · العادات · التحدي": "Weekly workouts · Streak · Habits · Challenge",
+"هنا تمارين الأسبوع وعادتك المتتالية والعادات والتحدي. دوس عليه لما تحب تشوفهم.": "Your weekly workouts, streak, habits and the weekly challenge are here. Tap it whenever you want to see them.",
+"بياناتي": "My details",
+"تذكيرات وأدوات": "Reminders & tools",
+"التطبيق": "App"
 };
