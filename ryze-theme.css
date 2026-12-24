@@ -279,6 +279,8 @@ html[data-theme="light"] :focus-visible{outline-color:#1B2330}
 /* نصوص وحالات */
 html[data-theme="light"] .muted,html[data-theme="light"] .sync,html[data-theme="light"] .date{color:#505C6E}
 html[data-theme="light"] .sync.ok{color:#187A34}
+html[data-theme="light"] .rqp.wait{color:#8A4B00}
+html[data-theme="light"] .rqp.ok{color:#0F6B3B}
 html[data-theme="light"] .pill.good{background:#187A34;color:#fff}
 html[data-theme="light"] .pill.bad{background:#C62828;color:#fff}
 html[data-theme="light"] .pill.warn,html[data-theme="light"] .pill.mid{background:#B7791F;color:#fff}

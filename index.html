@@ -3006,7 +3006,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='110';
+const APP_BUILD='111';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -4053,7 +4053,7 @@ function intakeCard(p){
 
 /* ===== weekly check-in, coach alerts, invite link, diet templates, client report ===== */
 /* ----- invite link ?c=CODE ----- */
-(function(){try{const m=/[?&]c=([A-Za-z0-9]{4,10})/.exec(location.search);if(m){localStorage.setItem('gr.invite',m[1].toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}})();
+(function(){try{const m=/[?&]c=([A-Za-z0-9]{4,10})/.exec(location.search),r=/[?&]r=([A-Za-z0-9_-]{4,12})/.exec(location.search);if(m)localStorage.setItem('gr.invite',m[1].toUpperCase());if(r)localStorage.setItem('gr.ref',r[1]);if(m||r)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
 function inviteCode(){try{return localStorage.getItem('gr.invite')||''}catch(e){return''}}
 /* ----- weekly check-in (client) ----- */
 function ckLast(){const l=(S.checkins||[]).slice().sort((a,b)=>b.ts-a.ts);return l[0]||null}
@@ -4976,7 +4976,7 @@ FX.bctpl=function(d){const t=BCT.find(x=>x[0]===d.k),ta=$('#bc_t');if(!t||!ta||!
 
 /* ===== build 65: coach writes sets / reps / weight / note per exercise ===== */
 (function(){
-const RXK=['s','r','w','n'];
+const RXK=['s','r','w','n','wu','ss'];
 {const st=document.createElement('style');st.id='f510css';
  st.textContent='.rxr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rxr input{flex:1 1 28%;min-width:0;padding:6px 8px;font-size:13px}.rxr .rxn{flex:1 1 100%}.rxt{margin-top:4px;font-size:13px;color:var(--accent);font-weight:600}';
  document.head.appendChild(st)}
@@ -5255,7 +5255,7 @@ function profFields(d){
 const NUM=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)&&n>0?n:0};
 const myCoach=()=>!!(C.user&&C.profile&&C.profile.coachId&&!isCoach());
 const wkKey=()=>dkey(weekStart(new Date()));
-const typeName=t=>t==='off'?_('وجبة خارج الخطة'):_('أسبوعي مضغوط');
+const typeName=t=>t==='off'?_('وجبة خارج الخطة'):t==='book'?_('حجز جلسة'):_('أسبوعي مضغوط');
 const pend=r=>r&&r.st!=='done';
 U.rq=U.rq||{mine:[],t:0,busy:false};
 const st$=document.createElement('style');st$.id='f540css';
@@ -5281,13 +5281,13 @@ function rqRefresh(force){
   }).catch(()=>{U.rq.busy=false})}
 function rqStatusCard(){
   if(!myCoach())return '';
-  const L=(U.rq.mine||[]).filter(r=>pend(r)||Date.now()-(r.ts2||r.ts)<7*864e5).slice(0,4);if(!L.length)return '';
-  return '<div class="card" id="rqcard"><h3 style="margin:0 0 6px">📨 '+esc(_('طلباتك للمدرب'))+'</h3>'+L.map(r=>{
-    const done=r.st==='done';
-    return '<div class="item"><div class="grow"><b>'+esc(typeName(r.type))+'</b> <span class="muted" style="font-size:12px">'+esc(fmtD(r.ts))+'</span>'
+  const L=(U.rq.mine||[]).filter(r=>pend(r)||Date.now()-(r.ts2||r.ts)<7*864e5||bkUpcoming(r)).slice(0,5);if(!L.length)return '';
+  return bkSoonHtml()+'<div class="card" id="rqcard"><h3 style="margin:0 0 6px">📨 '+esc(_('طلباتك للمدرب'))+'</h3>'+L.map(r=>{
+    const done=r.st==='done',bk=r.type==='book';
+    return '<div class="item"><div class="grow"><b>'+esc(typeName(r.type))+'</b> <span class="muted" style="font-size:12px">'+esc(bk?bkWhen(r):fmtD(r.ts))+'</span>'
      +(done&&r.reply?'<div class="muted" style="font-size:13px;margin-top:4px;white-space:pre-line" dir="auto">'+esc(r.reply)+'</div>':'')
      +(done&&r.adj&&(r.adj.k||r.adj.c||r.adj.f)?'<div class="muted" style="font-size:12px">'+esc(_('تعديل باقي اليوم: '))+(r.adj.k||0)+' '+esc(_('سعرة'))+'</div>':'')+'</div>'
-     +'<span class="rqp '+(done?'ok':'wait')+'">'+esc(done?_('تم التعديل بواسطة الكوتش'):_('قيد المراجعة'))+'</span></div>'}).join('')+'</div>'}
+     +'<span class="rqp '+(done&&!(bk&&bkSt(r)==='no')?'ok':'wait')+'">'+esc(done?(bk?bkStTxt(r):_('تم التعديل بواسطة الكوتش')):_('قيد المراجعة'))+'</span></div>'}).join('')+'</div>'}
 function offForm(){
   const f=U.rq.f||(U.rq.f={});
   return '<div class="rqf"><h3 style="margin:0 0 6px">🍽️ '+esc(_('وجبة خارج الخطة'))+'</h3>'
@@ -5307,7 +5307,7 @@ function wkForm(){
    +'<div><label class="f" for="rq_m">'+esc(_('متوسط دقايق الجلسة'))+'</label><input id="rq_m" inputmode="numeric" maxlength="3" value="'+esc(p.sessionMinutes||45)+'"></div></div>'
    +'<label class="f" for="rq_why">'+esc(_('سبب الانشغال (باختصار)'))+'</label><textarea id="rq_why" rows="2" maxlength="200"></textarea>'
    +'<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" data-act="rqwk" id="rq_go">'+esc(_('ابعت للمدرب'))+'</button><button class="btn line" data-act="fxclose">'+esc(_('إلغاء'))+'</button></div></div>'}
-FX.rqopen=function(d){fxOpen(d.v==='wk'?wkForm():offForm())};
+FX.rqopen=function(d){fxOpen(d.v==='wk'?wkForm():d.v==='book'?bookForm():offForm())};
 document.addEventListener('change',ev=>{
   const t=ev.target;if(!t||t.id!=='rq_img')return;
   const f=t.files&&t.files[0],pv=$('#rq_pv');if(!f){if(pv)pv.innerHTML='';U.rq.img=null;return}
@@ -5385,6 +5385,7 @@ function draftWk(r,plan){
     if(t.ex.length<cap){t.ex.push(e);t.rx.push(((d.rx||[])[rk])||{})}else dropped++});
   return{days:S2.map((x,i)=>({n:x.names.join(' + ').slice(0,40)||('جلسة '+(i+1)),ex:x.ex,rx:x.rx.some(o=>o&&Object.keys(o).length)?x.rx:undefined})),dropped,cap}}
 function rqDraftHtml(r,c,det){
+  if(r.type==='book')return bkDraft(r);
   if(r.st==='done'){return (r.reply?'<div class="muted" style="margin-top:6px;white-space:pre-line" dir="auto">↩ '+esc(r.reply)+'</div>':'')+(r.adj&&(r.adj.k||r.adj.c||r.adj.f)?'<div class="muted" style="font-size:12px">'+esc(_('اتطبّق تعديل: '))+(r.adj.k||0)+' '+esc(_('سعرة'))+'</div>':'')}
   const id=esc(r.id);let h='<div class="card" style="background:var(--surface2);margin:8px 0 0"><b>📝 '+esc(_('مسودة مقترحة (للمدرب بس)'))+'</b>';
   if(r.type==='off'){
@@ -5410,7 +5411,7 @@ function rqCoachCard(c){
   return info+'<div class="card" id="rqcc"><h3 style="margin:0 0 6px">📨 '+esc(_('طلبات العميل'))+(vip?' <span class="pill good">⭐ VIP</span>':'')+'</h3>'
    +L.map(r=>'<div class="item" style="display:block"><div class="row sp"><b>'+esc(typeName(r.type))+'</b><span class="rqp '+(r.st==='done'?'ok':'wait')+'">'+esc(r.st==='done'?_('تم'):_('جديد'))+'</span></div>'
     +'<div class="muted" style="font-size:12px">'+esc(fmtD(r.ts))+'</div>'
-    +(r.type==='off'?'<div dir="auto" style="margin-top:4px">'+esc(r.txt||'')+'</div>'+(r.img?'<img class="rqimg" alt="" src="'+esc(r.img)+'">':'')
+    +(r.type==='book'?bkBody(r):r.type==='off'?'<div dir="auto" style="margin-top:4px">'+esc(r.txt||'')+'</div>'+(r.img?'<img class="rqimg" alt="" src="'+esc(r.img)+'">':'')
        +'<div class="muted" style="font-size:13px;margin-top:4px">'+(r.k?r.k+' '+esc(_('سعرة'))+' · P '+(r.p||0)+' · C '+(r.c||0)+' · F '+(r.f||0):esc(_('محتاج تقدير المدرب')))+'</div>'+(r.note?'<div class="muted" style="font-size:13px" dir="auto">'+esc(r.note)+'</div>':'')
       :'<div style="margin-top:4px">'+r.days+' '+esc(_('أيام'))+' · '+r.mins+' '+esc(_('دقيقة'))+'</div>'+(r.why?'<div class="muted" style="font-size:13px" dir="auto">'+esc(r.why)+'</div>':''))
     +rqDraftHtml(r,c,det)+'</div>').join('')+'</div>'}
@@ -5492,6 +5493,97 @@ function coachSumHtml(){
 window.__aiX=function(L){
   if(!isCoach())return L;
   return L.concat([_('اقترحلي بدائل لوجبة خارج الخطة بنفس الماكروز تقريباً'),_('إزاي أعدّل أسبوع مضغوط لعميل عنده 3 أيام بس؟'),_('لخّصلي عملائي: مين نشط ومين محتاج متابعة؟')]).filter((q,i,a)=>a.indexOf(q)===i)};
+
+/* ========== بيلد 111: حجز جلسات (عميل ↔ مدرب) جوه نفس نظام الطلبات ========== */
+{const s$=document.createElement('style');s$.id='bkcss';
+s$.textContent='.bkn{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--surface2);border:1px solid var(--accent)}.bkn b{display:block}.bkg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkg>div{min-width:0}.bkg input,.bkg select{width:100%;min-width:0}.bkl{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.bkl:first-of-type{border-top:0}.bkl .grow{min-width:0}';
+document.head.appendChild(s$)}
+const BKK={vid:['📹','مكالمة فيديو'],call:['📞','مكالمة صوتية'],gym:['🏋️','في الجيم']};
+const bkKind=k=>{const x=BKK[k]||BKK.vid;return x[0]+' '+_(x[1])};
+const bkAt=r=>+((r.book&&r.book.at)||r.at)||0;
+const bkSt=r=>(r&&r.book&&r.book.st)||'';
+const bkWhen=r=>{try{return AR(new Date(bkAt(r)),{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}catch(e){return ''}};
+const bkOk=r=>r&&r.type==='book'&&r.st==='done'&&(bkSt(r)==='ok'||bkSt(r)==='moved');
+const bkUpcoming=r=>bkOk(r)&&bkAt(r)>Date.now()-36e5;
+const bkStTxt=r=>{const s=bkSt(r);return s==='ok'?_('تم تأكيد الميعاد'):s==='moved'?_('اتغيّر الميعاد'):s==='no'?_('المدرب مش متاح'):_('تم')};
+function bkSoonHtml(){
+  try{const n=Date.now(),L=(U.rq.mine||[]).filter(r=>bkUpcoming(r)&&bkAt(r)-n<36*36e5).sort((a,b)=>bkAt(a)-bkAt(b));
+    if(!L.length)return '';const r=L[0];
+    return '<div class="bkn" id="bknote"><div style="font-size:26px">📅</div><div class="grow"><b>'+esc(_('عندك ميعاد قريب مع مدربك'))+'</b><span class="muted">'+esc(bkKind(r.kind))+' · '+esc(bkWhen(r))+'</span></div></div>'}catch(e){return ''}}
+/* ---- العميل: فورم الحجز ---- */
+function bookForm(){
+  const pad2=n=>String(n).padStart(2,'0'),now=new Date(Date.now()+864e5),mx=new Date(Date.now()+90*864e5);
+  const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  return '<div class="rqf"><h3 style="margin:0 0 6px">📅 '+esc(_('حجز جلسة'))+'</h3>'
+   +'<div class="muted" style="margin-bottom:6px">'+esc(_('اختار الميعاد اللي يناسبك. المدرب هيأكده أو يقترح ميعاد تاني.'))+'</div>'
+   +'<label class="f" for="bk_k">'+esc(_('نوع الجلسة'))+'</label><select id="bk_k">'+Object.keys(BKK).map(k=>'<option value="'+k+'">'+esc(bkKind(k))+'</option>').join('')+'</select>'
+   +'<div class="bkg"><div><label class="f" for="bk_d">'+esc(_('اليوم'))+'</label><input id="bk_d" type="date" min="'+iso(new Date())+'" max="'+iso(mx)+'" value="'+iso(now)+'"></div>'
+   +'<div><label class="f" for="bk_t">'+esc(_('الساعة'))+'</label><input id="bk_t" type="time" value="18:00"></div></div>'
+   +'<label class="f" for="bk_m">'+esc(_('المدة'))+'</label><select id="bk_m">'+[30,45,60].map(n=>'<option value="'+n+'">'+n+' '+esc(_('دقيقة'))+'</option>').join('')+'</select>'
+   +'<label class="f" for="bk_n">'+esc(_('ملاحظة للمدرب (اختياري)'))+'</label><textarea id="bk_n" rows="2" maxlength="200"></textarea>'
+   +'<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" data-act="rqbook" id="rq_go">'+esc(_('ابعت الطلب'))+'</button><button class="btn line" data-act="fxclose">'+esc(_('إلغاء'))+'</button></div></div>'}
+const bkParse=(d,t)=>{const a=String(d||'').split('-'),b=String(t||'').split(':');if(a.length!==3||b.length<2)return 0;const x=new Date(+a[0],+a[1]-1,+a[2],+b[0],+b[1],0,0);return isNaN(+x)?0:+x};
+FX.rqbook=async function(){
+  if(!myCoach())return;if(U.imp){toast(_('ده وضع العميل: الطلبات بتتبعت من حسابه هو.'));return}
+  const at=bkParse(($('#bk_d')||{}).value,($('#bk_t')||{}).value),kind=(($('#bk_k')||{}).value)||'vid',mins=+(($('#bk_m')||{}).value)||30,note=((($('#bk_n')||{}).value)||'').trim();
+  if(!at){toast(_('اختار اليوم والساعة'));return}
+  if(at<Date.now()+30*6e4){toast(_('الميعاد لازم يكون بعد نص ساعة على الأقل'));return}
+  if(at>Date.now()+91*864e5){toast(_('مش بنقبل حجز أبعد من 90 يوم'));return}
+  if((U.rq.mine||[]).filter(r=>r.type==='book'&&pend(r)).length>=3){toast(_('عندك 3 طلبات حجز مستنية. استنى رد المدرب الأول.'));return}
+  const go=$('#rq_go');if(go)go.disabled=true;
+  try{const data={type:'book',kind:BKK[kind]?kind:'vid',at,mins:[30,45,60].indexOf(mins)>=0?mins:30};if(note)data.note=note.slice(0,200);
+    await rqSend(data,_('حجز جلسة'),bkKind(data.kind)+' · '+AR(new Date(at),{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+    fxClose();toast(_('اتبعت طلب الحجز للمدرب ✓'));render()}
+  catch(e){if(go)go.disabled=false;toast(_('حصلت مشكلة، جرب تاني'))}};
+/* زرار الحجز في تبويب «مدربي» */
+{const o=vCoachTab;vCoachTab=function(){
+  let h=o.apply(this,arguments);
+  try{if(myCoach()){
+    const mine=(U.rq.mine||[]).filter(r=>r.type==='book'&&(pend(r)||bkUpcoming(r))).sort((a,b)=>bkAt(a)-bkAt(b)).slice(0,4);
+    const card='<div class="card" id="bkcard"><b style="font-size:17px;font-weight:700;display:block;margin:0 0 4px">📅 '+esc(_('حجز جلسة'))+'</b><div class="muted" style="font-size:13px;line-height:1.7;margin-bottom:8px">'+esc(_('عايز تتكلم مع مدربك أو تقابله؟ اختار الميعاد وهو يرد عليك.'))+'</div>'
+      +mine.map(r=>'<div class="bkl"><div class="grow"><b>'+esc(bkKind(r.kind))+'</b><div class="muted" style="font-size:12px">'+esc(bkWhen(r))+'</div></div><span class="rqp '+(bkUpcoming(r)?'ok':'wait')+'">'+esc(r.st==='done'?bkStTxt(r):_('قيد المراجعة'))+'</span></div>').join('')
+      +'<button class="btn alt block" style="margin-top:8px" data-act="rqopen" data-v="book">'+esc(_('احجز جلسة'))+'</button></div>';
+    h=h.replace('</h2>','</h2>'+card)}}catch(e){}
+  return h}}
+/* ---- المدرب: تفاصيل الطلب + الرد ---- */
+function bkBody(r){
+  return '<div style="margin-top:4px"><b>'+esc(bkKind(r.kind))+'</b> · '+esc(bkWhen(Object.assign({},r,{book:null})))+' · '+(+r.mins||30)+' '+esc(_('دقيقة'))+'</div>'
+   +(r.note?'<div class="muted" style="font-size:13px" dir="auto">'+esc(r.note)+'</div>':'')}
+function bkDraft(r){
+  const id=esc(r.id);
+  if(r.st==='done')return '<div class="muted" style="margin-top:6px"><span class="rqp '+(bkSt(r)==='no'?'wait':'ok')+'">'+esc(bkStTxt(r))+'</span>'+(bkSt(r)==='moved'?' '+esc(bkWhen(r)):'')+'</div>'
+    +(r.reply?'<div class="muted" style="margin-top:6px;white-space:pre-line" dir="auto">↩ '+esc(r.reply)+'</div>':'');
+  const pad2=n=>String(n).padStart(2,'0'),d=new Date(+r.at||Date.now());
+  const dv=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()),tv=pad2(d.getHours())+':'+pad2(d.getMinutes());
+  return '<div class="card" style="background:var(--surface2);margin:8px 0 0"><b>📅 '+esc(_('الميعاد'))+'</b>'
+   +'<div class="muted" style="font-size:12px;margin:4px 0 6px">'+esc(_('لو الميعاد مناسب دوس تأكيد. لو عايز تغيّره عدّل اليوم أو الساعة وبعدين دوس تأكيد.'))+'</div>'
+   +'<div class="bkg"><div><input id="bkd_'+id+'" type="date" value="'+dv+'" aria-label="'+esc(_('اليوم'))+'"></div><div><input id="bkt_'+id+'" type="time" value="'+tv+'" aria-label="'+esc(_('الساعة'))+'"></div></div>'
+   +'<textarea id="rr_'+id+'" rows="2" maxlength="500" placeholder="'+esc(_('رد للعميل (اختياري)'))+'" style="margin-top:6px"></textarea>'
+   +'<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="bkok" data-id="'+id+'">'+esc(_('تأكيد الميعاد'))+'</button><button class="btn line sm" data-act="bkno" data-id="'+id+'">'+esc(_('مش متاح'))+'</button></div></div>'}
+FX.bkok=async function(d){
+  const r=rqById(d.id);if(!r)return;
+  const at=bkParse(($('#bkd_'+d.id)||{}).value,($('#bkt_'+d.id)||{}).value);if(!at){toast(_('اختار اليوم والساعة'));return}
+  if(at<Date.now()-36e5){toast(_('الميعاد ده عدّى'));return}
+  const moved=Math.abs(at-(+r.at||0))>=6e4,reply=((($('#rr_'+d.id)||{}).value)||'').trim();
+  try{await rqFinish(r,{book:{st:moved?'moved':'ok',at},reply:(reply||(moved?_('الميعاد اللي طلبته مش مناسب، فاتحدد ميعاد تاني. شوفه في طلباتك.'):_('الميعاد اتأكد ✓ نتقابل في الميعاد.'))).slice(0,600)},_('اتأكد الميعاد ✓'))}
+  catch(e){toast(_('حصلت مشكلة، جرب تاني'))}};
+FX.bkno=async function(d){
+  const r=rqById(d.id);if(!r)return;const reply=((($('#rr_'+d.id)||{}).value)||'').trim();
+  try{await rqFinish(r,{book:{st:'no',at:+r.at||0},reply:(reply||_('مش هقدر في الميعاد ده. ابعت ميعاد تاني من فضلك.')).slice(0,600)})}
+  catch(e){toast(_('حصلت مشكلة، جرب تاني'))}};
+/* ---- المدرب: «مواعيد قادمة» في أول صفحة العملاء ---- */
+{const o=vClients0;vClients0=function(){let h=o.apply(this,arguments);
+  try{const n=Date.now(),L=(U.rqAll.L||[]).filter(r=>r.type==='book'&&(pend(r)||bkUpcoming(r))&&(pend(r)||bkAt(r)>=n-36e5)).sort((a,b)=>bkAt(a)-bkAt(b)).slice(0,6);
+    if(L.length){const card='<div class="card" id="bkcoach"><b style="font-size:17px;font-weight:700;display:block;margin:0 0 6px">📅 '+esc(_('مواعيد قادمة'))+'</b>'+L.map(r=>{
+      const c=(C.clients||[]).find(x=>x.uid===r.uid),nm=(c&&c.name)||r.name||_('عميل');
+      return '<button class="bkl" style="width:100%;background:none;border:0;color:inherit;text-align:start;font:inherit;padding:8px 0" data-act="ctopen" data-id="'+esc(r.uid)+'"><div class="grow"><b>'+esc(nm)+'</b><div class="muted" style="font-size:12px">'+esc(bkKind(r.kind))+' · '+esc(bkWhen(r))+'</div></div><span class="rqp '+(pend(r)?'wait':'ok')+'">'+esc(pend(r)?_('جديد'):_('مؤكد'))+'</span></button>'}).join('')+'</div>';
+      const k=h.indexOf('</h2>');h=k>-1?h.slice(0,k+5)+card+h.slice(k+5):card+h}}catch(e){}
+  return h}}
+
+/* كارت طلبات العميل بيتفتح لوحده لو فيه طلب حجز مستني */
+{const f0=foldUi;foldUi=function(){
+  try{const c=document.getElementById('rqcc');if(c&&!c.classList.contains('fold')&&c.querySelector('[data-act="bkok"]')){const h=c.querySelector('h3'),k=h&&h.textContent.trim();if(k&&U.accOpen[k]===undefined)U.accOpen[k]=true}}catch(e){}
+  f0.apply(this,arguments)}}
 
 /* ========== ربط كل ده بالرسم ========== */
 {const o=render;render=function(){
@@ -8688,6 +8780,217 @@ window.__rzMotion={can:can,key:viewKey};
   }
   const r0=render;render=function(){const x=r0.apply(this,arguments);try{homeShort();moreTidy();settingsTidy()}catch(e){}return x};
   window.__rzTidy={homeShort,moreTidy,settingsTidy};
+})();
+
+/* ===== بيلد 111: اقتراح الوزن + سوبر ست + إحماء + أسبوع تخفيف + نسخ اليوم ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.sgx{margin:10px 0 4px;padding:9px 12px;border-radius:12px;background:var(--surface2);font-size:13px;line-height:1.7;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sgx span{flex:1;min-width:150px}'
+   +'.xbd{margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.xbd .pill{margin:0}.xbd small{font-size:12px;opacity:.75}'
+   +'.rxo{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px}.rxo label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}.rxo input{width:auto;min-width:0;margin:0}'
+   +'.dlb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--surface2);line-height:1.7}';
+  document.head.appendChild(st);
+  const CARD='<div class="card"><div class="row sp"><div class="grow"><h3 style="margin:0">';
+  const r05=n=>Math.round(n*2)/2;
+  /* ---------- 1) اقتراح الوزن ---------- */
+  function lastSes(exId){for(let i=S.workouts.length-1;i>=0;i--){const e=(S.workouts[i].exercises||[]).find(x=>x.ex===exId);if(e&&e.sets&&e.sets.length)return e.sets}return null}
+  function repRange(t){const n=(String(t&&t.r||'').match(/\d+/g)||[]).map(Number).filter(x=>x>0);return n.length?[n[0],Math.max(n[0],n[n.length-1])]:[8,12]}
+  function suggestFor(e){
+    const ls=lastSes(e.ex);if(!ls)return null;
+    const top=Math.max.apply(null,ls.map(s=>+s.kg||0));
+    const at=ls.filter(s=>(+s.kg||0)===top),minR=Math.min.apply(null,at.map(s=>+s.reps||0));
+    if(!(minR>0))return null;
+    const rr=repRange(e.tgt),lo=rr[0],hi=rr[1];
+    if(!top)return{t:'bw',reps:minR+1};
+    const inc=top<20?1:(top<100?2.5:5);
+    if(minR>=hi)return{t:'up',kg:r05(top+inc),reps:lo};
+    if(minR>=lo)return{t:'same',kg:top,reps:Math.min(hi,minR+1)};
+    return{t:'hold',kg:top,reps:lo}}
+  function sgxHtml(s,i){
+    const T={up:'💡 آخر مرة كملت كل التكرارات. جرّب {w} كجم النهاردة',same:'💡 ثبّت {w} كجم وحاول تعمل {r} تكرار في كل مجموعة',hold:'💡 ثبّت {w} كجم لحد ما توصل {r} تكرار في كل مجموعة',bw:'💡 حاول تزوّد تكرار: {r} في كل مجموعة'}[s.t];
+    const txt=_(T).replace('{w}',s.kg).replace('{r}',s.reps);
+    return '<div class="sgx"><span dir="auto">'+esc(txt)+'</span>'+(s.t==='up'?'<button class="btn alt sm" data-act="sgapply" data-i="'+i+'" data-w="'+s.kg+'" data-r="'+s.reps+'">'+esc(_('طبّق'))+'</button>':'')+'</div>'}
+  FX.sgapply=function(d){
+    const a=S.active,e=a&&a.exercises[+d.i];if(!e)return;
+    e.sets.forEach(s=>{if(!s.done){s.kg=String(d.w);if(+d.r)s.reps=String(d.r)}});
+    saveLocal();render();toast(_('اتطبّق الوزن المقترح'))};
+  /* ---------- 2) سوبر ست وإحماء: عرض عند العميل ---------- */
+  function ssGroups(ex){const out={};let g=0,i=0;
+    while(i<ex.length){
+      if(ex[i].ss&&i+1<ex.length){const L=String.fromCharCode(65+g++);let j=i,n=1;out[j]={L,n};
+        while(ex[j].ss&&j+1<ex.length){j++;n++;out[j]={L,n}}i=j+1}
+      else i++}
+    return out}
+  {const o=startWorkout;startWorkout=function(name,exIds,sets){
+    o.apply(this,arguments);
+    try{const pr=PROGRAMS.coach,a=S.active;
+      const day=pr&&S.profile.program==='coach'&&a&&pr.days.find(d=>d.n===name&&(d.ex||[]).join()===(exIds||[]).join());
+      if(day&&day.rx){let ch=0;a.exercises.forEach((e,i)=>{const r=day.rx[i]||{};if(r.wu==='1'){e.wu=1;ch=1}if(r.ss==='1'){e.ss=1;ch=1}});if(ch){saveLocal();render()}}}catch(e){}}}
+  {const o=vActive;vActive=function(){
+    let h=o.apply(this,arguments);
+    try{const a=S.active;if(!a||a.pending)return h;
+      const parts=h.split(CARD);if(parts.length<2)return h;
+      const grp=ssGroups(a.exercises);
+      for(let k=1;k<parts.length;k++){
+        const e=a.exercises[k-1];if(!e)continue;
+        let b='';
+        if(e.wu)b+='<span class="pill">🔥 '+esc(_('إحماء'))+'</span>';
+        const g=grp[k-1];
+        if(g)b+='<span class="pill">🔗 '+esc(_('سوبر ست'))+' '+g.L+g.n+'</span>'+(g.n===1?'<small>'+esc(_('اعمل مجموعة من كل تمرين بالتبادل وخد راحة بعد آخر واحد'))+'</small>':'');
+        let ins=b?'<div class="xbd">'+b+'</div>':'';
+        if(!e.wu){const s=suggestFor(e);if(s)ins+=sgxHtml(s,k-1)}
+        if(ins)parts[k]=parts[k].replace('<div class="setrow',ins+'<div class="setrow')}
+      h=parts.join(CARD)}catch(e){}
+    return h}}
+  /* تمارين السوبر ست بتتفتح مع بعض علشان متدورش على التمرين التاني */
+  {const f0=foldUi;foldUi=function(){
+    try{const a=S&&S.active,m=document.getElementById('main');
+      if(a&&m){const cs=[...m.querySelectorAll(':scope > .card')].filter(c=>c.querySelector('[data-act="addset"]')),g=ssGroups(a.exercises);
+        const key=c=>{const h=c.querySelector('h3');return h?h.textContent.trim():''};
+        cs.forEach((c,i)=>{const me=g[i];if(!me)return;const k=key(c);if(!k||U.accOpen[k]!==undefined)return;
+          const same=cs.filter((x,j)=>g[j]&&g[j].L===me.L);
+          if(same.some(x=>key(x)&&U.accOpen[key(x)]===true))U.accOpen[k]=true})}}catch(e){}
+    f0.apply(this,arguments)}}
+  /* راحة بعد آخر تمرين في السوبر ست بس */
+  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="done"]');if(t)U.__rp=U.rest},true);
+  FX.done=function(d){
+    try{const a=S.active;if(!a)return;const i=+d.i,e=a.exercises[i],s=e&&e.sets[+d.j];if(!s||!s.done)return;
+      const g=ssGroups(a.exercises),m=g[i],nx=g[i+1];
+      if(m&&nx&&nx.L===m.L){U.rest=U.__rp||null;render()}}catch(e){}};
+  /* الإحماء مش بيتحسب في التمرين ولا الأرقام */
+  FX.finish=function(){
+    try{const a=S.active;if(!a)return;
+      const work=a.exercises.reduce((n,e)=>n+(e.wu?0:e.sets.filter(x=>x.done).length),0);
+      if(!work&&activeSets(a)>0){U.modal=null;try{renderLayer()}catch(e){}toast(_('علّم على مجموعة من تمارين التمرين الأساسية، مش الإحماء بس'))}}catch(e){}};
+  {const o=finishAndSave;finishAndSave=function(pub){
+    try{const a=S.active;if(a)a.exercises=a.exercises.filter(e=>!e.wu)}catch(e){}
+    return o.apply(this,arguments)}}
+  /* ---------- 3) المدرب: خانات الإحماء والسوبر ست + نسخ اليوم ---------- */
+  {const o=vPlanEditor;vPlanEditor=function(){
+    let h=o.apply(this,arguments);
+    try{const pg=U.cc&&U.cc.edit&&U.cc.edit.program;if(!pg)return h;
+      h=h.replace(/(data-rx="(\d+)\.(\d+)\.n"[^>]*>)<\/div>/g,(m,a,i,j)=>{
+        const r=((pg.days[+i]||{}).rx||[])[+j]||{};
+        return a+'</div><div class="rxo"><label><input type="checkbox" data-rxf="'+i+'.'+j+'.wu"'+(r.wu==='1'?' checked':'')+'> '+esc(_('إحماء'))+'</label>'
+          +'<label><input type="checkbox" data-rxf="'+i+'.'+j+'.ss"'+(r.ss==='1'?' checked':'')+'> '+esc(_('سوبر ست مع اللي بعده'))+'</label></div>'});
+      h=h.replace(/<button class="x" data-act="cdayrm" data-i="(\d+)"/g,(m,i)=>'<button class="x" data-act="cdaycp" data-i="'+i+'" aria-label="'+esc(_('نسخ اليوم'))+'" title="'+esc(_('نسخ اليوم'))+'">⧉</button>'+m)
+    }catch(e){}
+    return h}}
+  document.addEventListener('change',ev=>{
+    const t=ev.target;if(!t||!t.dataset||!t.dataset.rxf||!U.cc||!U.cc.edit||!U.cc.edit.program)return;
+    const [i,j,k]=t.dataset.rxf.split('.'),dy=U.cc.edit.program.days[+i];if(!dy||(k!=='wu'&&k!=='ss'))return;
+    dy.rx=dy.rx||[];dy.rx[+j]=dy.rx[+j]||{};dy.rx[+j][k]=t.checked?'1':'';
+    try{clearTimeout(window.__rxT);window.__rxT=setTimeout(()=>{try{saveDraft()}catch(e){}},400)}catch(e){}});
+  FX.cdaycp=function(d){
+    const pg=U.cc&&U.cc.edit&&U.cc.edit.program;if(!pg)return;const i=+d.i,s=pg.days[i];if(!s)return;
+    const c=JSON.parse(JSON.stringify(s));c.n=(String(s.n||'').trim()+' '+_('(نسخة)')).slice(0,40);
+    pg.days.splice(i+1,0,c);renderCoachApp();toast(_('اتنسخ اليوم. عدّل عليه زي ما تحب'))};
+  /* ---------- 4) أسبوع تخفيف ---------- */
+  function deloadDays(pg){const base=parseInt(pg.sets,10)||3;
+    return pg.days.map(d=>{const o={n:d.n,ex:(d.ex||[]).slice()};
+      o.rx=o.ex.map((_x,j)=>{const x=Object.assign({},((d.rx||[])[j])||{});
+        const s0=parseInt(x.s,10)||base;x.s=String(Math.max(2,Math.round(s0*.6)));
+        const w=parseFloat(String(x.w||'').replace(',','.'));if(w>0)x.w=String(r05(w*.9));
+        return x});
+      return o})}
+  const nextWk=()=>dkey(weekStart(new Date(Date.now()+7*864e5)));
+  const dlOn=pl=>!!(pl&&pl.wkx&&pl.wkx.deload&&pl.wkx.wk>=wkKey());
+  function dlCard(){
+    const det=U.cc&&U.cc.detail,pl=det&&det.plan,pg=pl&&pl.program;
+    if(!pg||!Array.isArray(pg.days)||!pg.days.length)return '';
+    if(dlOn(pl)&&U.accOpen[('🌿 '+_('أسبوع تخفيف')).trim()]===undefined)U.accOpen[('🌿 '+_('أسبوع تخفيف')).trim()]=true;
+    let h='<div class="card" id="dlcard"><h3 style="margin:0 0 6px">🌿 '+esc(_('أسبوع تخفيف'))+'</h3>'
+      +'<div class="muted" style="margin-bottom:8px;line-height:1.7">'+esc(_('بضغطة واحدة بنقلّل المجموعات للنص تقريباً ونخفّف الوزن 10% لأسبوع واحد، وبعدها البرنامج العادي يرجع لوحده. مفيد كل 4-6 أسابيع.'))+'</div>';
+    if(dlOn(pl)){
+      const now=pl.wkx.wk===wkKey();
+      h+='<div class="dlb">'+esc(now?_('أسبوع التخفيف شغّال دلوقتي عند العميل.'):_('أسبوع التخفيف مجدول للأسبوع الجاي.'))+'</div><button class="btn danger sm" data-act="dlclear">'+esc(_('إلغاء أسبوع التخفيف'))+'</button>'}
+    else h+='<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="dlset" data-v="now">'+esc(_('الأسبوع ده'))+'</button><button class="btn alt sm" data-act="dlset" data-v="next">'+esc(_('الأسبوع الجاي'))+'</button></div>';
+    return h+'</div>'}
+  {const o=vClientDetail;vClientDetail=function(){let h=o.apply(this,arguments);try{const c=U.cc&&U.cc.sel;if(c&&U.cc.detail&&!U.cc.detail.loading)h=dlCard()+h}catch(e){}return h}}
+  FX.dlset=async function(d){
+    const det=U.cc&&U.cc.detail,c=U.cc&&U.cc.sel;if(!det||!c)return;
+    const pl=det.plan,pg=pl&&pl.program;if(!pg||!Array.isArray(pg.days)||!pg.days.length){toast(_('العميل ملوش برنامج تمرين مكتوب'));return}
+    if(pl.wkx&&pl.wkx.wk>=wkKey()&&!pl.wkx.deload){toast(_('فيه جدول مضغوط شغّال لهذا الأسبوع. خلّصه الأول.'));return}
+    const wk=d.v==='next'?nextWk():wkKey();
+    const plan=Object.assign({},pl,{updated:Date.now(),wkx:{wk,days:deloadDays(pg),deload:1}});
+    try{await CLOUD.setPlan(c.uid,plan);det.plan=plan;
+      try{pushNotify(c.uid,_('أسبوع تخفيف 🌿'),_('مدربك خفّف تمرينك: مجموعات أقل ووزن أخف. ركّز على الشكل والراحة.'),'dl-'+wk)}catch(e){}
+      toast(_('اتفعّل أسبوع التخفيف ✓'));renderCoachApp()}
+    catch(e){toast(_('حصلت مشكلة، جرب تاني'))}};
+  FX.dlclear=async function(){
+    const det=U.cc&&U.cc.detail,c=U.cc&&U.cc.sel;if(!det||!c||!dlOn(det.plan))return;
+    const plan=Object.assign({},det.plan,{updated:Date.now()});delete plan.wkx;
+    try{await CLOUD.setPlan(c.uid,plan);det.plan=plan;toast(_('اتلغى أسبوع التخفيف'));renderCoachApp()}
+    catch(e){toast(_('حصلت مشكلة، جرب تاني'))}};
+  /* حفظ خطة المدرب ما يمسحش تخفيف الأسبوع الجاي */
+  {const s0=saveClientPlan;saveClientPlan=function(){
+    const C0=CLOUD,orig=C0&&C0.setPlan;let patched=false;
+    try{if(orig){C0.setPlan=function(uid,plan){
+      try{const old=(U.cc&&U.cc.detail&&U.cc.detail.plan)||{};
+        if(old.wkx&&old.wkx.wk>wkKey()&&!plan.wkx)plan.wkx=old.wkx}catch(e){}
+      return orig.call(C0,uid,plan)};patched=true}}catch(e){}
+    const p=s0.apply(this,arguments);
+    if(patched)try{C0.setPlan=orig}catch(e){}
+    return p}}
+  /* العميل: شريط توضيح لأسبوع التخفيف */
+  {const o=vTrain;vTrain=function(){let h=o.apply(this,arguments);
+    try{const pl=C&&C.plan;if(!isCoach()&&pl&&pl.wkx&&pl.wkx.deload&&pl.wkx.wk===wkKey())
+      h='<div class="card dlb" id="dlbanner">🌿 <b>'+esc(_('أسبوع تخفيف'))+'</b><div class="muted">'+esc(_('مجموعات أقل ووزن أخف الأسبوع ده. ركّز على الشكل والراحة، وبعدها نرجع للبرنامج العادي.'))+'</div></div>'+h}catch(e){}
+    return h}}
+  window.__rzX={suggestFor,ssGroups,deloadDays,repRange};
+})();
+
+/* ===== بيلد 111: «ادعُ صاحبك» (رابط دعوة بيوصّل صاحبك لنفس المدرب، والمدرب يشوف مين جه بدعوة مين) ===== */
+(function(){
+  const st=document.createElement('style');st.id='invcss';
+  st.textContent='.invf{display:flex;gap:12px;align-items:center}.invf .grow{min-width:0}.invf .ic{font-size:28px}';
+  document.head.appendChild(st);
+  const clientHere=()=>!!(C.user&&C.profile&&C.profile.role!=='coach'&&!isCoach());
+  function invLink(){
+    const base=location.origin+location.pathname.replace(/index\.html$/,'');
+    const code=(C.profile&&C.profile.coachId&&C.coach&&C.coach.code)||'';
+    const q=[];if(code)q.push('c='+encodeURIComponent(code));q.push('r='+encodeURIComponent(String(C.user.uid).slice(0,8)));
+    return base+'?'+q.join('&')}
+  function invMsg(){return _('أنا بتمرن بتطبيق 99 RYZE وعاجبني. جرّبه من الرابط ده: ')+invLink()}
+  FX.invfr=async function(){
+    if(!clientHere())return;
+    const msg=invMsg();
+    try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(msg);toast(_('اتنسخ رابط الدعوة. ابعته لصاحبك'))}
+    catch(e){fxOpen('<h3 style="margin:0 0 8px">🎁 '+esc(_('ادعُ صاحبك'))+'</h3><div class="muted" style="margin-bottom:8px">'+esc(_('انسخ الرسالة وابعتها لصاحبك'))+'</div><div class="card" style="overflow-wrap:anywhere;user-select:all" dir="auto">'+esc(msg)+'</div><button class="btn line block" data-act="fxclose" style="margin-top:10px">'+esc(_('تمام'))+'</button>')}};
+  /* الكارت في تبويب «مدربي» (بعد كارت الحجز لو موجود) */
+  {const o=vCoachTab;vCoachTab=function(){
+    let h=o.apply(this,arguments);
+    try{if(clientHere()&&CLOUD&&CLOUD.configured){
+      const card='<div class="card" id="invcard"><div class="invf"><div class="ic">🎁</div><div class="grow"><b style="font-size:17px;font-weight:700;display:block;margin:0 0 2px">'+esc(_('ادعُ صاحبك'))+'</b><div class="muted" style="font-size:13px;line-height:1.7">'+esc(_('ابعت له رابط التطبيق وتتمرّنوا مع بعض.'))+'</div></div></div><button class="btn alt block" style="margin-top:10px" data-act="invfr">'+esc(_('ابعت الدعوة'))+'</button></div>';
+      const m=/<div class="card" id="bkcard">[\s\S]*?data-v="book">[^<]*<\/button><\/div>/.exec(h);
+      if(m)h=h.slice(0,m.index+m[0].length)+card+h.slice(m.index+m[0].length);
+      else h=h.replace('</h2>','</h2>'+card)}}catch(e){}
+    return h}}
+  /* بعد التسجيل: نسجّل مين دعاني (مرة واحدة، لعميل جديد بس) */
+  async function refApply(u){
+    let ref='';try{ref=localStorage.getItem('gr.ref')||''}catch(e){}
+    if(!ref||!u||!C.profile)return;
+    try{localStorage.removeItem('gr.ref')}catch(e){}
+    const p=C.profile;
+    if(p.role==='coach'||isCoach()||p.refBy)return;
+    if(String(u.uid).indexOf(ref)===0)return;
+    if(!(+p.createdAt>Date.now()-3*864e5))return;
+    try{await CLOUD.setProfile(u.uid,{refBy:ref});p.refBy=ref}catch(e){}}
+  {const a0=afterLogin;afterLogin=async function(u){
+    const r=await a0.apply(this,arguments);
+    try{await refApply(u)}catch(e){}
+    return r}}
+  /* المدرب: علامة «جاي بدعوة من …» على كارت العميل */
+  {const o=vClients0;vClients0=function(){let h=o.apply(this,arguments);
+    try{h=h.replace(/(<button class="card btnlike" data-act="copen" data-id="([^"]+)">)/g,(m,tag,id)=>{
+      const c=(C.clients||[]).find(x=>x.uid===id);if(!c||!c.refBy)return m;
+      const inv=(C.clients||[]).find(x=>x.uid!==id&&String(x.uid).indexOf(c.refBy)===0);
+      return tag+'<div style="margin-bottom:6px"><span class="pill">🎁 '+esc(inv?_('جاي بدعوة من ')+(inv.name||_('عميل')):_('جاي بدعوة من صاحب'))+'</span></div>'})}catch(e){}
+    return h}}
+  /* كود المدرب اللي جه من رابط الدعوة بيتكتب لوحده في خانة التسجيل */
+  try{const ic=inviteCode();if(ic&&!U.aCode)U.aCode=ic}catch(e){}
+  window.__rzInv={invLink,refApply};
 })();
 
 /* ================= init ================= */
