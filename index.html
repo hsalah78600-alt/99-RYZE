@@ -290,7 +290,7 @@ function exMark(id){const bt=document.querySelector('#plist button[data-id="'+St
 function exClose(){const bk=U.exBack;U.modal=bk||null;U.exBack=null;U.exi=null;renderLayer();if(bk){const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=U.exScroll||0}else if(U.pickDirty){U.pickDirty=0;render()}}
 function exAdd(id){const a=exArr();if(a)a.push(id);else if(S.active){S.active.exercises.push(newEx(id));saveLocal()}else return false;U.pc=U.pc||{};U.pc[id]=(U.pc[id]||0)+1;U.pickDirty=1;return true}
 function exRm(id){const a=exArr();let i;if(a){i=a.lastIndexOf(id);if(i<0)return false;a.splice(i,1)}else if(S.active){const l=S.active.exercises;i=l.map(e=>e.ex).lastIndexOf(id);if(i<0)return false;l.splice(i,1);saveLocal()}else return false;U.pc=U.pc||{};if(U.pc[id])U.pc[id]--;U.pickDirty=1;return true}
-const MUSCLES=['صدر','ضهر','رجل','كتف','دراع','بطن','جسم كامل','كارديو','هايروكس','إطالة'];
+const MUSCLES=['صدر','ضهر','رجل','كتف','دراع','بطن','جسم كامل','كارديو','هايروكس','كروس فيت','تأهيل','إطالة'];
 const PROGRAMS={
  ppl:{n:_('دفع / سحب / رجل'),days:[
   {n:_('يوم الدفع'),ex:['bench','incdb','ohp','latr','tri']},{n:_('يوم السحب'),ex:['pullup','row','crow','rear','bic']},{n:_('يوم الرجل'),ex:['squat','legp','rdl','legc','calf']}]},
@@ -773,12 +773,12 @@ function ntInboxHtml(){
   return h+'</div>';
 }
 function ntClientMsgs(m){
-  ntState();const cm=m.filter(x=>x.from==='coach'),last=cm.length?cm[cm.length-1].ts:0;
+  ntState();const cm=m.filter(x=>x.from==='coach'||x.from==='admin'),last=cm.length?cm[cm.length-1].ts:0;
   if(NT.seen.cm===undefined){NT.seen.cm=last;ntPersist();return}
   const fresh=cm.filter(x=>x.ts>NT.seen.cm);if(!fresh.length)return;
   NT.seen.cm=last;ntPersist();
   if(S.tab==='coach'&&!document.hidden)return;
-  fresh.slice(-3).forEach(x=>ntPush({id:'cm'+x.ts,kind:'msg',ts:x.ts,txt:_('رسالة من مدربك')+': '+String(x.txt).slice(0,80)}));
+  fresh.slice(-3).forEach(x=>ntPush({id:'cm'+x.ts,kind:'msg',ts:x.ts,txt:(x.from==='admin'?_('رسالة من الإدارة'):_('رسالة من مدربك'))+': '+String(x.txt).slice(0,80)}));
 }
 function ntCoach(list){
   ntState();let ch=false;
@@ -1037,7 +1037,11 @@ async function loadCoachInfo(){
   try{const c=await CLOUD.profile(p.coachId);if(c){C.coach=Object.assign({uid:p.coachId},c);if(!isCoach()&&S.tab==='coach')render()}}catch(e){}
 }
 function loadAdminInfo(){
-  if(!isCoach())return;
+  if(!isCoach()){
+    /* عميل من غير كابتن: محتاج بيانات الإدارة عشان يراسلها */
+    if(C.profile&&!C.profile.coachId&&CLOUD.adminInfo&&!C.adminInfo&&!U.admTry){U.admTry=1;CLOUD.adminInfo().then(a=>{if(a){C.adminInfo=a;if(S.tab==='coach')render()}}).catch(()=>{U.admTry=0})}
+    return;
+  }
   if(isAdminUser()){pubAdmin();return}
   if(CLOUD.adminInfo)CLOUD.adminInfo().then(a=>{C.adminInfo=a;if(U.cc.tab==='acct')renderCoachApp()}).catch(()=>{});
 }
@@ -1597,8 +1601,13 @@ function subLine(c){
 function navBadges(){
   const set=(v,n)=>{const b=document.querySelector('#nav button[data-v="'+v+'"]');if(!b)return;const o=b.querySelector('.bdg.mb');if(o)o.remove();
     if(n>0){const i=document.createElement('i');i.className='bdg mb';i.textContent=n>9?'9+':String(n);b.appendChild(i)}};
-  if(!isCoach())return;
-  if(isAdminUser())set('admin',(C.coaches||[]).filter(c=>c.uid!==(C.user&&C.user.uid)&&unreadIn(c)).length);
+  if(!isCoach()){
+    /* عميل من غير كابتن: رسايل الإدارة الجديدة على تبويب «مدربي» */
+    const me=C.user&&C.user.uid;
+    if(me&&C.profile&&!C.profile.coachId){const t=rdTs(me);set('coach',(C.msgs||[]).filter(m=>m.from==='admin'&&m.ts>t).length)}
+    return;
+  }
+  if(isAdminUser())set('admin',(C.coaches||[]).filter(c=>c.uid!==(C.user&&C.user.uid)&&unreadIn(c)).length+((C.allCl&&C.allCl.list)||[]).filter(c=>!c.coachId&&unreadIn(c)).length);
   else{const me=C.user&&C.user.uid,t=rdTs(me);set('acct',(C.msgs||[]).filter(m=>m.from==='admin'&&m.ts>t).length)}
 }
 (function(){const st=document.createElement('style');
@@ -1660,6 +1669,8 @@ function vCoachTab(){
   const p=C.profile||{};
   if(!p.coachId){
     h+=_('<div class="card"><h3>اكتب كود مدربك</h3><div class="muted" style="margin-bottom:10px">مدربك هيشوف تمارينك وأكلك ووزنك وقياساتك ونومك وعاداتك بعد ما تربط نفسك بيه، وتقدر تفصل في أي وقت.</div><div class="row"><input id="jcode" placeholder="مثلا K7M2QX" autocapitalize="characters" autocomplete="off" style="direction:ltr;text-transform:uppercase" aria-label="كود المدرب"><button class="btn" data-act="join">اربط</button></div></div>');
+    {const k=_('رسايل الإدارة');if(U.accOpen&&U.accOpen[k]===undefined)U.accOpen[k]=true}
+    h+=adminSection();loadAdminInfo();
   }else{
     h+=_('<div class="card"><div class="row sp"><div><div class="muted">مدربك</div><h3 style="margin:0">')+esc(p.coachName||_('مدرب'))+_('</h3></div><button class="btn danger sm" data-act="unlink">فصل</button></div><div class="muted" style="margin:10px 0">آخر مزامنة: <span id="lastsync">')+(S.lastSync?esc(ago(S.lastSync)):_('لسه'))+_('</span></div><button class="btn block" data-act="syncnow">ابعت بياناتي دلوقتي</button><div class="muted" style="margin-top:8px">بياناتك بتتبعت لوحدها بعد كل تسجيل، والزر ده للتأكيد.</div></div>');
     h+=coachContact();h+='<div class="card"><h3>'+_('رسايل')+'</h3><div class="stack msgs" id="msgs">'+msgsHtml(C.msgs,'client')+'</div>'+composerHtml('msend',_('اكتب لمدربك'))+'</div>';
@@ -2071,12 +2082,12 @@ function renderLayer(){
     const x=exLib(U.exi);
     b='<div class="row sp"><h3 style="margin:0">'+esc(_(x.n))+_('</h3><button class="x" data-act="closemodal" aria-label="قفل">✕</button></div>')
      +'<div id="exanim" style="background:rgba(127,140,170,.12);border-radius:12px;margin:10px 0 4px;padding:6px"></div>'
-     +'<h4 style="margin:6px 0">'+_('طريقة الأداء')+'</h4><ol id="exsteps" style="padding-inline-start:22px;margin:0 0 14px;line-height:1.9"></ol>'
+     +'<h4 style="margin:6px 0">'+_('طريقة الأداء')+'</h4><ol id="exsteps" style="padding-inline-start:22px;margin:0 0 14px;line-height:1.9"></ol>'+(x.m==='تأهيل'?'<div class="muted" style="font-size:12px;margin:-4px 0 12px;line-height:1.7">'+esc(_('تمارين تأهيل عامة. لو عندك إصابة أو ألم حاد، استشر دكتور أو أخصائي علاج طبيعي قبل ما تبدأ.'))+'</div>':'')
      +'<div class="grid2" style="margin-bottom:10px"><button class="btn" data-act="exadd" data-id="'+esc(x.id)+'">'+_('أضيف التمرين')+'</button><button class="btn line" data-act="exrm" data-id="'+esc(x.id)+'">'+_('أشيل التمرين')+'</button></div>'
      +'<a class="btn block" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" href="https://www.youtube.com/results?search_query='+encodeURIComponent((x.en||x.n)+' exercise proper form tutorial male')+'">▶ '+_('شوف فيديو على يوتيوب')+'</a>';
   }else if(m==='achat'&&U.ach){
-    const c=(C.coaches||[]).find(x=>x.uid===U.ach)||{};
-    b='<div class="row sp"><div class="row" style="gap:10px;align-items:center">'+avHtml(c,40)+'<h3 style="margin:0">'+esc(c.name||_('مدرب'))+'</h3></div><button class="x" data-act="closemodal" aria-label="'+_('قفل')+'">✕</button></div><div class="stack msgs" id="amsgs" style="margin-top:10px;max-height:46vh;overflow:auto">'+msgsHtml(U.amsgs||[],'admin')+'</div>'+composerHtml('asend',_('اكتب للمدرب'))+'<div style="margin-top:12px">'+callBlock(c.phone)+'</div>';
+    const cc=(C.coaches||[]).find(x=>x.uid===U.ach),cl=cc?null:((C.allCl&&C.allCl.list)||[]).find(x=>x.uid===U.ach),c=cc||cl||{};
+    b='<div class="row sp"><div class="row" style="gap:10px;align-items:center">'+avHtml(c,40)+'<h3 style="margin:0">'+esc(c.name||(cl?_('عميل'):_('مدرب')))+'</h3></div><button class="x" data-act="closemodal" aria-label="'+_('قفل')+'">✕</button></div><div class="stack msgs" id="amsgs" style="margin-top:10px;max-height:46vh;overflow:auto">'+msgsHtml(U.amsgs||[],'admin')+'</div>'+composerHtml('asend',cl?_('اكتب للعميل'):_('اكتب للمدرب'))+'<div style="margin-top:12px">'+callBlock(c.phone)+'</div>';
   }else if(m==='finish'&&S.active){
     const a=S.active;
     b=_('<h3>خلّصت تمرينك</h3><div class="grid3" style="margin-bottom:12px"><div class="stat"><b>')+Math.max(1,Math.round((Date.now()-a.start)/60000))+_('</b><span>دقيقة</span></div><div class="stat"><b>')+activeSets(a)+_('</b><span>مجموعة</span></div><div class="stat"><b>')+fmt(activeVol(a))+_('</b><span>كجم حجم</span></div></div><label class="f" for="fnote">ملاحظة لنفسك (اختياري)</label><textarea id="fnote" placeholder="حسّيت بإيه؟"></textarea>')+_('<button class="btn block" style="margin-top:12px" data-act="savepriv">حفظ التمرين</button>')+_('<button class="btn line block" style="margin-top:8px" data-act="closemodal">رجوع للتمرين</button>');
@@ -2599,7 +2610,7 @@ ar:[
 ["مين إحنا","99 RYZE تطبيق لمتابعة التمرين والأكل بين المدرب وعملائه. الإدارة هي اللي بتشغّل التطبيق وبتدير اشتراكات المدربين."],
 ["البيانات اللي بنجمعها","الاسم والإيميل ورقم الموبايل والصورة الشخصية (اختياري) والنوع والسن والطول والوزن والقياسات، وتمارينك وأكلك وشربك للمية ونومك وعاداتك ومزاجك، وصور التقدم اللي بتضيفها بنفسك، والرسايل (نص وصور وصوت) بينك وبين مدربك أو الإدارة."],
 ["بنستخدمها في إيه","عشان تشتغل ميزات التطبيق: تسجيل بياناتك، متابعة مدربك ليك، والإشعارات. مش بنبيع بياناتك ومفيش إعلانات."],
-["مين بيشوف بياناتك","مدربك اللي ربطت نفسك بيه بالكود، وبس. الإدارة بتشوف بيانات الحساب والاشتراك وبتقدر تراسلك. غير كده محدش. تقدر تفصل نفسك عن مدربك في أي وقت وهو ساعتها مش هيشوف حاجة."],
+["مين بيشوف بياناتك","مدربك اللي ربطت نفسك بيه بالكود، وبس. الإدارة بتشوف بيانات الحساب والاشتراك وبتقدر تراسلك. ولو مش مربوط بكابتن، الإدارة بتشوف كمان برنامج تمرينك ونظام أكلك وتمارينك وأكلك المسجّلين عشان تتابعك. غير كده محدش. تقدر تفصل نفسك عن مدربك في أي وقت وهو ساعتها مش هيشوف حاجة."],
 ["إمتى بتتمسح","بياناتك فاضلة محفوظة لحد ما تمسح حسابك. لو اشتراكك خلص، الحساب بيتقفل بس بياناتك فاضلة. تقدر في أي وقت تدوس «حذف حسابي وبياناتي» (من تبويب مدربي أو حسابي) فتتمسح نهائياً من السيرفر."],
 ["حقوقك","تشوف بياناتك وتنزّل نسخة منها (زرار تصدير)، وتعدّلها، وتفصل مدربك، وتمسح حسابك."],
 ["الأمان","بنستخدم تسجيل دخول مؤمّن وقواعد وصول بتمنع أي حد من قراءة بيانات غيره. وبياناتك بتتخزن وبتتعالج عن طريق مزوّدي خدمات سحابية موثوقين بنختارهم بعناية. ومع ذلك مفيش نظام آمن 100%. حافظ على باسوردك ومتشاركوش."],
@@ -2611,7 +2622,7 @@ en:[
 ["Who we are","99 RYZE is an app for tracking training and nutrition between a coach and their clients. The 99 RYZE admin runs the app and manages coach subscriptions."],
 ["Data we collect","Name, email, phone number, optional profile photo, sex, age, height, weight and measurements; your workouts, food, water, sleep, habits and mood; progress photos you add yourself; and messages (text, images, voice) between you and your coach or the admin."],
 ["How we use it","To run the app: recording your data, letting your coach follow you, and notifications. We do not sell your data and there are no ads."],
-["Who can see your data","Your coach (the one you linked to with their code) and nobody else. The admin sees account and subscription details and can message you. You can unlink from your coach at any time and they stop seeing your data."],
+["Who can see your data","Your coach (the one you linked to with their code) and nobody else. The admin sees account and subscription details and can message you. If you are not linked to a coach, the admin also sees your training program, meal plan and logged workouts and meals, so they can follow up with you. You can unlink from your coach at any time and they stop seeing your data."],
 ["When it is deleted","Your data stays until you delete your account. If your subscription ends the account is locked but your data is kept. At any time you can tap “Delete my account and data” (in the My coach or My account tab) and it is permanently erased from the server."],
 ["Your rights","View your data, download a copy (export button), edit it, unlink your coach and delete your account."],
 ["Security","We use secure sign-in and access rules that stop anyone from reading other people’s data. Your data is stored and processed by trusted cloud service providers that we choose with care. No system is 100% secure, so keep your password private."],
@@ -2623,7 +2634,7 @@ fr:[
 ["Qui sommes-nous","99 RYZE est une application de suivi de l’entraînement et de l’alimentation entre un coach et ses clients. L’administrateur de 99 RYZE gère l’application et les abonnements des coachs."],
 ["Données collectées","Nom, e-mail, numéro de téléphone, photo de profil (facultative), sexe, âge, taille, poids et mensurations ; vos entraînements, repas, eau, sommeil, habitudes et humeur ; les photos de progression que vous ajoutez vous-même ; et les messages (texte, images, voix) entre vous et votre coach ou l’administrateur."],
 ["Comment nous les utilisons","Pour faire fonctionner l’application : enregistrer vos données, permettre à votre coach de vous suivre et envoyer des notifications. Nous ne vendons pas vos données et il n’y a aucune publicité."],
-["Qui peut voir vos données","Votre coach (celui auquel vous vous êtes lié avec son code) et personne d’autre. L’administrateur voit les informations de compte et d’abonnement et peut vous écrire. Vous pouvez vous délier de votre coach à tout moment ; il ne voit alors plus vos données."],
+["Qui peut voir vos données","Votre coach (celui auquel vous vous êtes lié avec son code) et personne d’autre. L’administrateur voit les informations de compte et d’abonnement et peut vous écrire. Si vous n’êtes lié à aucun coach, l’administrateur voit aussi votre programme d’entraînement, votre plan alimentaire ainsi que vos séances et repas enregistrés, afin de vous suivre. Vous pouvez vous délier de votre coach à tout moment ; il ne voit alors plus vos données."],
 ["Quand elles sont supprimées","Vos données sont conservées jusqu’à la suppression de votre compte. Si votre abonnement se termine, le compte est verrouillé mais vos données sont conservées. À tout moment, vous pouvez appuyer sur « Supprimer mon compte et mes données » (dans l’onglet Mon coach ou Mon compte) : elles sont alors effacées définitivement du serveur."],
 ["Vos droits","Consulter vos données, en télécharger une copie (bouton d’export), les modifier, vous délier de votre coach et supprimer votre compte."],
 ["Sécurité","Nous utilisons une connexion sécurisée et des règles d’accès qui empêchent quiconque de lire les données des autres. Vos données sont stockées et traitées par des prestataires de services cloud fiables, que nous choisissons avec soin. Aucun système n’est sûr à 100 %, gardez donc votre mot de passe secret."],
@@ -2635,7 +2646,7 @@ es:[
 ["Quiénes somos","99 RYZE es una aplicación para el seguimiento del entrenamiento y la alimentación entre un entrenador y sus clientes. El administrador de 99 RYZE gestiona la aplicación y las suscripciones de los entrenadores."],
 ["Datos que recopilamos","Nombre, correo electrónico, número de teléfono, foto de perfil (opcional), sexo, edad, estatura, peso y medidas; tus entrenamientos, comidas, agua, sueño, hábitos y estado de ánimo; las fotos de progreso que añades tú mismo; y los mensajes (texto, imágenes, voz) entre tú y tu entrenador o el administrador."],
 ["Cómo los usamos","Para que la aplicación funcione: registrar tus datos, permitir que tu entrenador te haga seguimiento y enviar notificaciones. No vendemos tus datos y no hay anuncios."],
-["Quién puede ver tus datos","Tu entrenador (el que vinculaste con su código) y nadie más. El administrador ve los datos de la cuenta y de la suscripción y puede escribirte. Puedes desvincularte de tu entrenador en cualquier momento y dejará de ver tus datos."],
+["Quién puede ver tus datos","Tu entrenador (el que vinculaste con su código) y nadie más. El administrador ve los datos de la cuenta y de la suscripción y puede escribirte. Si no estás vinculado a un entrenador, el administrador también ve tu programa de entrenamiento, tu plan de comidas y tus entrenamientos y comidas registrados, para poder hacerte seguimiento. Puedes desvincularte de tu entrenador en cualquier momento y dejará de ver tus datos."],
 ["Cuándo se eliminan","Tus datos se conservan hasta que elimines tu cuenta. Si tu suscripción termina, la cuenta se bloquea pero tus datos se conservan. En cualquier momento puedes pulsar «Eliminar mi cuenta y mis datos» (en la pestaña Mi entrenador o Mi cuenta) y se borran de forma permanente del servidor."],
 ["Tus derechos","Ver tus datos, descargar una copia (botón de exportar), editarlos, desvincular a tu entrenador y eliminar tu cuenta."],
 ["Seguridad","Usamos inicio de sesión seguro y reglas de acceso que impiden que nadie lea los datos de otras personas. Tus datos se almacenan y procesan con proveedores de servicios en la nube de confianza que elegimos con cuidado. Ningún sistema es 100 % seguro, así que mantén tu contraseña en privado."],
@@ -2647,7 +2658,7 @@ ru:[
 ["Кто мы","99 RYZE — приложение для отслеживания тренировок и питания между тренером и его клиентами. Администратор 99 RYZE управляет приложением и подписками тренеров."],
 ["Какие данные мы собираем","Имя, электронная почта, номер телефона, фото профиля (по желанию), пол, возраст, рост, вес и замеры; ваши тренировки, питание, вода, сон, привычки и настроение; фото прогресса, которые вы добавляете сами; а также сообщения (текст, изображения, голос) между вами и вашим тренером или администратором."],
 ["Как мы их используем","Для работы приложения: запись ваших данных, возможность тренеру следить за вашим прогрессом и уведомления. Мы не продаём ваши данные, рекламы нет."],
-["Кто видит ваши данные","Ваш тренер (тот, к кому вы привязались по его коду) и больше никто. Администратор видит данные аккаунта и подписки и может вам написать. Вы можете в любой момент отвязаться от тренера, и он перестанет видеть ваши данные."],
+["Кто видит ваши данные","Ваш тренер (тот, к кому вы привязались по его коду) и больше никто. Администратор видит данные аккаунта и подписки и может вам написать. Если вы не привязаны к тренеру, администратор также видит вашу программу тренировок, план питания и записанные тренировки и приёмы пищи, чтобы вас сопровождать. Вы можете в любой момент отвязаться от тренера, и он перестанет видеть ваши данные."],
 ["Когда данные удаляются","Ваши данные хранятся, пока вы не удалите аккаунт. Если подписка закончилась, аккаунт блокируется, но данные сохраняются. В любой момент можно нажать «Удалить мой аккаунт и данные» (на вкладке «Мой тренер» или «Мой аккаунт») — они будут безвозвратно стёрты с сервера."],
 ["Ваши права","Просматривать свои данные, скачивать копию (кнопка экспорта), изменять их, отвязать тренера и удалить аккаунт."],
 ["Безопасность","Мы используем защищённый вход и правила доступа, которые не позволяют никому читать чужие данные. Ваши данные хранятся и обрабатываются надёжными поставщиками облачных услуг, которых мы тщательно выбираем. Ни одна система не защищена на 100 %, поэтому храните пароль в тайне."],
@@ -3006,7 +3017,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='111';
+const APP_BUILD='112';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -5092,7 +5103,18 @@ FX.daytog=function(d){
   Object.keys(S.settings.dm).sort().slice(0,-14).forEach(x=>delete S.settings.dm[x]);
   save();render();toast(v==='r'?_('اتظبط النهاردة على يوم راحة'):_('اتظبط النهاردة على يوم تمرين'));
 };
-{const h0=vHome;vHome=function(){let h=h0.apply(this,arguments);try{h=dayCard()+h}catch(e){}return h}}
+/* عميل من غير خطة أيام من مدرب: كارت «النهاردة يوم تمرين ولا راحة» بردو (بيتظبط بإيده) */
+function soloDayCard(){
+  if(isCoach())return '';
+  const m=dayMode(C.plan),other=m==='t'?'r':'t',done=!!rzDone();
+  const ttl=done?'✅ '+esc(_('اتمرنت النهاردة')):(m==='t'?'🏋️ '+esc(_('النهاردة يوم تمرين')):'😴 '+esc(_('النهاردة يوم راحة')));
+  const sub=done?_('برافو، خلّصت تمرين النهاردة.'):(m==='r'?_('النهاردة راحة. العضلات بترتاح وتبني.'):_('جاهز؟ ابدأ تمرينك من الكارت اللي تحت.'));
+  return '<div class="card" id="daycard"><div class="row sp"><b style="font-size:17px">'+ttl+'</b>'
+   +(done?'':'<button class="btn alt sm" data-act="daytog" data-v="'+other+'">'+esc(other==='r'?_('خليه يوم راحة'):_('خليه يوم تمرين'))+'</button>')+'</div>'
+   +'<div class="muted" style="font-size:12px;margin-top:4px">'+esc(sub)+(dmGet(dkey())?' · '+esc(_('إنت اللي اخترت')):'')+'</div></div>';
+}
+window.__dayApi={mode:function(){try{const v=dmGet(dkey());if(v)return v;return hasDay(C.plan)?dayMode(C.plan):null}catch(e){return null}}};
+{const h0=vHome;vHome=function(){let h=h0.apply(this,arguments);try{h=(dayCard()||soloDayCard())+h}catch(e){}return h}}
 {const o=planMealsHtml;planMealsHtml=function(){
   let h=o.apply(this,arguments);if(!h)return h;
   try{if(hasDay(C.plan)){const m=dayMode(C.plan),t='<h2>'+esc(_('خطة أكلك من المدرب'))+'</h2>';
@@ -6551,9 +6573,15 @@ function rzWorkoutCard(){
    +'<div class="rzmeta"><span>🏃 '+total+' '+esc(_('تمارين'))+'</span><span>⏱ ~'+mins+' '+esc(_('دقيقة'))+'</span></div>'
    +'<div class="muted rzst">'+esc(_('تقدّم التمرين'))+'</div><div class="rzsteps">'+st+'</div>'
    +(act?'<button class="btn block rzbtn" data-act="tab" data-v="train">'+esc(_('متابعة التمرين الحالي'))+'</button>':'<button class="btn block rzbtn" data-act="start" data-i="'+i+'">'+esc(_('ابدأ التمرين'))+'</button>')+'</div>'}
+function rzPlanItems(meal){
+  let pl=null;try{pl=window.__dietPlan?window.__dietPlan():null}catch(e){}
+  const it=((pl&&pl.meals)||[]).filter(x=>x.meal===meal);if(!it.length)return '';
+  return '<div class="rzpl" style="margin:0 0 10px"><div class="muted" style="font-size:11px;margin-bottom:2px">'+esc(_('أصناف الوجبة من خطتك'))+'</div>'
+   +it.slice(0,6).map(x=>'<div class="row sp" style="padding:5px 0;border-top:1px solid var(--line);gap:8px"><span style="min-width:0;overflow-wrap:anywhere">'+mealLabel(x)+'</span><span class="muted num" style="font-size:11px;white-space:nowrap">'+fmt(x.k)+' '+esc(_('سعر'))+'</span></div>').join('')
+   +(it.length>6?'<div class="muted" style="font-size:11px;padding-top:4px">+'+(it.length-6)+'</div>':'')+'</div>'}
 function rzMealCard(){
   const m=rzNextMeal();
-  return '<div class="card rzml"><h3 class="rzt">'+esc(_('الوجبة القادمة'))+': '+esc(_(m.next))+'</h3>'
+  return '<div class="card rzml"><h3 class="rzt">'+esc(_('الوجبة القادمة'))+': '+esc(_(m.next))+'</h3>'+rzPlanItems(m.next)
    +'<div class="rzmac"><div><span class="muted">'+esc(_('بروتين'))+'</span><b class="num">'+m.p+'g</b></div><div><span class="muted">'+esc(_('كربوهيدرات'))+'</span><b class="num">'+m.c+'g</b></div><div><span class="muted">'+esc(_('دهون'))+'</span><b class="num">'+m.f+'g</b></div></div>'
    +'<div class="muted" style="font-size:11px;text-align:center;margin-bottom:8px">'+esc(_('المتبقي من هدفك اليوم موزّع على الوجبات اللي فاضلة'))+'</div>'
    +'<button class="btn alt block" data-act="rzmeal" data-v="'+esc(m.next)+'">'+esc(_('تسجيل الوجبة'))+'</button></div>'}
@@ -7019,7 +7047,7 @@ FX.cdapp=async function(x){
 FX.cdrm=async function(x){
   try{await CLOUD.coachDirDelete(x.id);U.cdAll=(U.cdAll||[]).filter(z=>z.uid!==x.id);U.dirL=null;toast(_('اتحذف من الدليل'));renderCoachApp()}
   catch(e){toast(_('تعذر الحفظ، جرّب تاني'))}};
-window.__rzSolo={tplOf,mineSync,applyTpl};
+window.__rzSolo={tplOf,mineSync,applyTpl};window.__rzTplOf=tplOf;
 })();
 
 /* ===== build 105: أنظمة أكل جاهزة للعميل من غير كابتن (مولّد على سعراتك وماكروزك واختياراتك) ===== */
@@ -8369,10 +8397,11 @@ function rowHtml(c){
   if(sm.weight)bits.push(sm.weight+' '+_('كجم'));
   if(sm.workouts)bits.push(sm.workouts+' '+_('تمرين'));
   bits.push(_('آخر نشاط')+': '+(id==null?'—':(id===0?_('النهاردة'):id+' '+_('يوم'))));
-  return '<div class="payreq"><div class="row sp" style="gap:8px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(c.name||_('عميل'))+pidBadge(c)+'</b><span class="tg4">'+esc(act)+'</span></div>'
+  return '<div class="payreq"><div class="row sp" style="gap:8px"><b style="min-width:0;overflow-wrap:anywhere">'+esc(c.name||_('عميل'))+pidBadge(c)+'</b><span>'+msgMark(c)+'<span class="tg4">'+esc(act)+'</span></span></div>'
    +'<div class="muted" style="font-size:12px;overflow-wrap:anywhere">'+esc(c.email||'')+(c.phone?' · <span dir="ltr">'+esc(c.phone)+'</span>':'')+'</div>'
    +'<div class="muted" style="font-size:12px;line-height:1.8">'+esc(bits.join(' · '))+'</div>'
-   +'<div style="margin-top:4px"><span class="tg4">'+esc(tag)+'</span>'+(c.blocked?' <span class="tg4">'+esc(_('موقوف'))+'</span>':'')+'</div></div>';
+   +'<div style="margin-top:4px"><span class="tg4">'+esc(tag)+'</span>'+(c.blocked?' <span class="tg4">'+esc(_('موقوف'))+'</span>':'')+'</div>'
+   +'<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="achat" data-id="'+esc(c.uid)+'">💬 '+esc(_('راسل'))+'</button><button class="btn line sm" data-act="solo_open" data-id="'+esc(c.uid)+'">📋 '+esc(_('برنامجه وأكله'))+'</button></div></div>';
 }
 function soloCard(){
   if(!isAdminUser())return '';
@@ -8390,10 +8419,62 @@ function soloCard(){
   if(V.length>s.n)h+='<button class="btn line block" style="margin-top:8px" data-act="solomore">'+esc(_('عرض المزيد'))+'</button>';
   return h+'</div>';
 }
+/* ---------- تفاصيل عميل من غير مدرب: بياناته وبرنامجه ونظام أكله (للأدمن بس) ---------- */
+FX.solo_open=function(d){
+  if(!isAdminUser())return;
+  const c=((C.allCl&&C.allCl.list)||[]).find(x=>x.uid===d.id);if(!c)return;
+  const me=U.sd={uid:c.uid,c,loading:true};renderCoachApp();window.scrollTo(0,0);
+  CLOUD.readChunks(c.uid).then(docs=>{const T=defState(),ok=applyChunksTo(T,docs);if(U.sd===me){me.loading=false;me.T=T;me.ok=ok}})
+   .catch(()=>{if(U.sd===me){me.loading=false;me.err=1}}).then(()=>{if(U.sd===me&&isAdminUser())renderCoachApp()})};
+FX.solo_back=function(){U.sd=null;renderCoachApp();window.scrollTo(0,0)};
+function sdProgram(p){
+  const tf=window.__rzTplOf,t=p.program==='mine'&&p.tplId&&tf&&tf(p.tplId);
+  if(t)return {name:_(t.name),days:t.d.map(dy=>({n:_(dy[0]),ex:dy[1].map(e=>esc(exName(e[0]))+' '+e[1]+'×'+e[2])}))};
+  const g=PROGRAMS[p.program];
+  if(g&&p.program!=='mine'&&p.program!=='coach')return {name:g.n,days:g.days.map(dy=>({n:dy.n,ex:dy.ex.map(id=>esc(exName(id)))}))};
+  return null}
+function vSoloDetail(){
+  const s=U.sd,c=s.c;
+  let h='<button class="back" data-act="solo_back">← '+esc(_('عملاء من غير مدرب'))+'</button>';
+  h+='<div class="card"><div class="row sp" style="gap:8px;align-items:flex-start"><div style="min-width:0"><b style="font-size:17px;overflow-wrap:anywhere">'+esc(c.name||_('عميل'))+'</b>'
+   +'<div class="muted" style="font-size:12px;overflow-wrap:anywhere;margin-top:2px">'+esc(c.email||'')+(c.phone?' · <span dir="ltr">'+esc(c.phone)+'</span>':'')+'</div>'
+   +'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(_('انضم')+' '+fmtD(c.createdAt||Date.now()))+'</div></div>'
+   +'<button class="btn sm" data-act="achat" data-id="'+esc(c.uid)+'">💬 '+esc(_('راسل'))+'</button></div></div>';
+  if(s.loading)return h+'<div class="card" aria-busy="true"><div class="sk" style="height:14px;width:45%"></div><div class="sk" style="height:12px;margin-top:12px"></div><div class="sk" style="height:12px;width:75%;margin-top:8px"></div></div>';
+  if(s.err)return h+'<div class="card muted" style="line-height:1.8">'+esc(_('تعذر تحميل بيانات العميل. لو الخطأ «صلاحيات»، انشر قواعد Firebase المحدّثة (ملف firestore.rules.txt) من Firebase Console ← Rules ← Publish.'))+'</div>';
+  if(!s.ok)return h+'<div class="card muted">'+esc(_('العميل لسه معملش مزامنة لبياناته.'))+'</div>';
+  const T=s.T,p=T.profile,tg=targets(p,null);
+  const wt=T.weights.length?T.weights[T.weights.length-1].kg:pk(p,'weight');
+  h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('بيانات العميل'))+'</b><div class="muted" style="line-height:1.9">'+esc((p.sex==='m'?_('ذكر'):_('أنثى'))+' · '+pk(p,'age')+' '+_('سنة')+' · '+pk(p,'height')+' '+_('سم')+' · '+wt+' '+_('كجم')+' · '+_('الهدف')+': '+goalLabel(p))+'</div>'
+   +(p.soloPlace?'<div class="muted" style="margin-top:4px">'+esc(_(p.soloPlace==='home'?'البيت':'الجيم')+(p.soloDays?' · '+p.soloDays+' '+_('أيام في الأسبوع'):''))+'</div>':'')+'</div>';
+  const pg=sdProgram(p);
+  h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('برنامج التمرين'))+'</b>';
+  if(pg){h+='<b>'+esc(pg.name)+'</b><div style="margin-top:8px;font-size:13px;line-height:1.9">'+pg.days.map(dy=>'<div style="margin-bottom:6px"><b>'+esc(dy.n)+'</b><div class="muted">'+dy.ex.join(' · ')+'</div></div>').join('')+'</div>'}
+  else h+='<div class="muted">'+esc(_('لسه ما اختارش برنامج.'))+'</div>';
+  const rt=(T.routines||[]).filter(r=>r&&r.n);
+  if(rt.length)h+='<div class="muted" style="margin-top:6px;font-size:12px">'+esc(_('روتينات محفوظة')+': '+rt.map(r=>r.n).join('، '))+'</div>';
+  h+='</div>';
+  const d=p.selfDiet,dm=(d&&d.meals)||[];
+  h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('نظام الأكل'))+'</b>';
+  if(dm.length){
+    const tt=d.targets||tg;
+    h+='<div class="row sp" style="gap:8px"><b>'+esc(d.name?_(d.name):'')+'</b><span class="muted num" style="font-size:12px">'+fmt(tt.kcal)+' '+esc(_('سعر'))+' · '+_('ب')+' '+fmt(tt.p)+' · '+_('ك')+' '+fmt(tt.c)+' · '+_('د')+' '+fmt(tt.f)+'</span></div>';
+    MEALS.forEach(m=>{const it=dm.filter(x=>x.meal===m);if(!it.length)return;
+      h+='<div class="muted" style="margin:10px 0 2px">'+esc(_(m))+'</div>'+it.map(x=>'<div class="row sp" style="padding:4px 0;border-top:1px solid var(--line);gap:8px"><span style="min-width:0;overflow-wrap:anywhere">'+mealLabel(x)+'</span><span class="muted num" style="font-size:12px;white-space:nowrap">'+fmt(x.k)+'</span></div>').join('')});
+  }else h+='<div class="muted">'+esc(_('لسه معملش نظام أكل.'))+'</div><div class="muted" style="font-size:12px;margin-top:6px">'+esc(_('هدفه اليومي')+': '+fmt(tg.kcal)+' '+_('سعر')+' · '+_('بروتين')+' '+fmt(tg.p))+'</div>';
+  h+='</div>';
+  const W=T.workouts.slice().reverse().slice(0,6);
+  h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('آخر تمارين'))+'</b>'+(W.length?W.map(w=>'<div class="item"><div class="grow"><b>'+esc(wn(w.name))+'</b><div class="muted">'+esc(fmtDate(w.date))+' · '+w.dur+' '+esc(_('دقيقة'))+' · '+w.sets+' '+esc(_('مجموعة'))+'</div></div></div>').join(''):'<div class="muted">'+esc(_('مفيش تمارين متسجلة.'))+'</div>')+'</div>';
+  const days=[];for(let i=6;i>=0;i--){const dd=new Date();dd.setDate(dd.getDate()-i);days.push(dd)}
+  const DN=[_('أحد'),_('اثنين'),_('ثلاثاء'),_('أربع'),_('خميس'),_('جمعة'),_('سبت')];
+  h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('السعرات آخر 7 أيام'))+'</b>'+bars(days.map(x=>Math.round(sumDay(T.meals,dkey(x)).k)),days.map(x=>DN[x.getDay()]),6)+'</div>';
+  return h}
 FX.solof=d=>{const s=S0();s.f=d.v;s.n=PAGE;renderCoachApp()};
 FX.solomore=()=>{const s=S0();s.n+=PAGE;renderCoachApp()};
 FX.soloref=()=>{const s=S0();s.err=0;s.n=PAGE;C.allCl=null;renderCoachApp()};
-{const o=vAdmin;vAdmin=function(){let h=o.apply(this,arguments);
+{const o=vAdmin;vAdmin=function(){
+  try{if(U.sd&&isAdminUser())return vSoloDetail()}catch(e){U.sd=null}
+  let h=o.apply(this,arguments);
   try{const k='<h2>'+_('المدربين')+'</h2>',c=soloCard();if(c){const i=h.indexOf(k);h=i>=0?h.slice(0,i)+c+h.slice(i):c+h}}catch(e){}
   return h}}
 window.__rzSolo={rows:rows,card:soloCard,setMode:setMode};
@@ -8725,7 +8806,7 @@ window.__rzMotion={can:can,key:viewKey};
     const dc=q('.dcoach'),coach=[];
     if(dc){coach.push(dc);let p=dc.previousElementSibling;while(p&&(p.matches('.gbtn[data-ckc]')||p.classList.contains('dsec'))){coach.unshift(p);p=p.previousElementSibling}}
     const more=[],push=e=>{if(e&&!more.includes(e)&&!coach.includes(e))more.push(e)};
-    push(q('.dgrid'));
+    const dg=q('.dgrid');
     const ds=q('.dstreak');
     if(ds){const p=ds.previousElementSibling;if(p&&p.classList.contains('dsec'))push(p);push(ds);
       const n=ds.nextElementSibling;if(n&&n.classList.contains('card')&&!n.classList.contains('dcoach'))push(n)}
@@ -8739,10 +8820,11 @@ window.__rzMotion={can:can,key:viewKey};
     const open=!!(S.settings&&S.settings.hmOpen);
     const btn=document.createElement('button');btn.className='gbtn';btn.id='hmbtn';btn.dataset.act='hmore';
     btn.setAttribute('aria-expanded',open?'true':'false');btn.setAttribute('aria-controls','hmore');
-    btn.innerHTML='<span>'+esc(_('تفاصيل أكتر'))+'<small>'+esc(_('تمارين الأسبوع · السلسلة · العادات · التحدي'))+'</small></span>';
+    btn.innerHTML='<span>'+esc(_('تفاصيل أكتر'))+'<small>'+esc(_('السلسلة · العادات · التحدي'))+'</small></span>';
     const hm=document.createElement('div');hm.id='hmore';if(open)hm.classList.add('open');
     let a=top;
     if(water){a.insertAdjacentElement('afterend',water);a=water}
+    if(dg){a.insertAdjacentElement('afterend',dg);a=dg}
     coach.forEach(e=>{a.insertAdjacentElement('afterend',e);a=e});
     a.insertAdjacentElement('afterend',btn);btn.insertAdjacentElement('afterend',hm);
     more.forEach(e=>hm.appendChild(e));
@@ -8991,6 +9073,470 @@ window.__rzMotion={can:can,key:viewKey};
   /* كود المدرب اللي جه من رابط الدعوة بيتكتب لوحده في خانة التسجيل */
   try{const ic=inviteCode();if(ic&&!U.aCode)U.aCode=ic}catch(e){}
   window.__rzInv={invLink,refApply};
+})();
+
+/* ===== بيلد 112: الأناتومي 3D في تاب التمرين (جسم بيلف 360° والعضلات اللي بتتمرن النهاردة بتنوّر) ===== */
+(function(){
+  const GR=['traps','delts','chest','biceps','triceps','forearms','abs','obliques','lats','lowback','glutes','quads','hams','calves'];
+  const GN={traps:'الترابيس',delts:'الأكتاف',chest:'الصدر',biceps:'الباي',triceps:'التراي',forearms:'السواعد',abs:'البطن',obliques:'جوانب البطن',lats:'الضهر العريض',lowback:'أسفل الضهر',glutes:'الجلوت',quads:'الفخد الأمامي',hams:'الفخد الخلفي',calves:'السمانة'};
+  const SEC={chest:['delts','triceps'],lats:['biceps','traps'],delts:['triceps','traps'],quads:['glutes'],hams:['glutes','lowback'],glutes:['hams'],biceps:['forearms'],triceps:['delts'],abs:['obliques'],traps:['delts'],lowback:['glutes'],calves:[],forearms:[],obliques:['abs']};
+  const IDM={bench:'chest',incbar:'chest',incdb:'chest',dbbench:'chest',pushup:'chest',declpush:'chest',fly:'chest',pecdeck:'chest',chestpress:'chest',cablecross:'chest',dips:'chest,triceps',
+    pullup:'lats,biceps',chinup:'lats,biceps',row:'lats',dbrow:'lats',lat:'lats',crow:'lats',tbar:'lats',deadlift:'lowback,glutes,hams',facepull:'delts,traps',shrug:'traps',hyper:'lowback,glutes',invrow:'lats',
+    squat:'quads,glutes',front:'quads,glutes',legp:'quads,glutes',hack:'quads',rdl:'hams,glutes',legc:'hams',legext:'quads',lunge:'quads,glutes',bulg:'quads,glutes',calf:'calves',calfs:'calves',hipthrust:'glutes',gobl:'quads,glutes',stepup:'quads,glutes',
+    ohp:'delts',barohp:'delts',arnold:'delts',latr:'delts',rear:'delts',frontr:'delts',upright:'delts,traps',pike:'delts',
+    bic:'biceps',barcurl:'biceps',ham:'biceps,forearms',preacher:'biceps',conc:'biceps',tri:'triceps',skull:'triceps',ohtri:'triceps',closegrip:'triceps,chest',kick:'triceps',
+    crunch:'abs',leg:'abs',plank:'abs',cabcrunch:'abs',russian:'obliques',abwheel:'abs',hangleg:'abs',mount:'abs',
+    burpee:'quads,chest,glutes',kbswing:'glutes,hams',thruster:'quads,delts,glutes',farmer:'forearms,traps,glutes'};
+  const RX=(r,s)=>r.test(s);
+  /* العضلات الأساسية للتمرين (قائمة) */
+  function primOf(id){
+    const L=window.exGet?window.exGet(id):null;
+    if(L&&L.mu&&L.mu.length)return L.mu;
+    if(IDM[id])return IDM[id].split(',');
+    const e=(typeof exOf==='function'?exOf(id):null)||{};
+    const s=((L&&(L.n+' '+(L.en||'')))||'')+' '+(e.n||'');
+    const m=(L&&L.m)||e.m||'';
+    const t=s.toLowerCase();
+    if(m==='صدر')return RX(/ديبس|متوازي|dip/,t)?['chest','triceps']:['chest'];
+    if(m==='ضهر'){
+      if(RX(/شراج|ترابس|shrug|trap|سحب عمودي|upright/,t))return ['traps'];
+      if(RX(/فيس بول|face pull|rear|خلفي/,t))return ['delts','traps'];
+      if(RX(/هايبر|اكستنشن|ديدلفت|deadlift|good morning|جود مورنينج|extension|superman|سوبرمان|hyper/,t))return ['lowback','glutes','hams'];
+      return ['lats'];
+    }
+    if(m==='كتف'){return RX(/شراج|shrug|ترابس/,t)?['traps']:['delts']}
+    if(m==='دراع'){
+      if(RX(/رسغ|wrist|سواعد|forearm|قبضة|grip/,t))return ['forearms'];
+      if(RX(/ترايسبس|triceps|tricep|pushdown|بوش داون|skull|سكل|kick|كيك|extension|اكستنشن|بنش ضيق|close|dips|ديبس|تراي /,t))return ['triceps'];
+      return ['biceps'];
+    }
+    if(m==='بطن'){return RX(/روسيان|twist|لف|oblique|جانبي|side|bicycle|دراجة|heel|wood|woodchop|كوع لركبة|elbow to knee/,t)?['obliques','abs']:['abs']}
+    if(m==='رجل'){
+      if(RX(/سمانة|calf|calves|ساق|ظنبوب|tibial|heel raise/,t))return ['calves'];
+      if(RX(/ليج كيرل|leg curl|curl|هامسترنج|hamstring|رومانيان|romanian|rdl|ديدلفت|deadlift|good morning|جود مورنينج|نورديك|nordic|glute ham|جلوت هام/,t))return ['hams','glutes'];
+      if(RX(/هيب|hip thrust|جلوت|glute|kickback|كيك باك|bridge|جسر|مشي الوحش|monster|clam|كلام/,t))return ['glutes'];
+      return ['quads','glutes'];
+    }
+    if(m==='إطالة'){
+      if(RX(/هامسترنج|hamstring/,t))return ['hams'];
+      if(RX(/سمانة|calf|ساق/,t))return ['calves'];
+      if(RX(/فخذ أمامي|كوادريسبس|quad|ثني الورك|hip flexor/,t))return ['quads'];
+      if(RX(/جلوت|حرقفية|glute|piriformis|الكمثرية/,t))return ['glutes'];
+      if(RX(/صدر|chest/,t))return ['chest'];
+      if(RX(/ظهر|ضهر|back|lat/,t))return ['lats','lowback'];
+      if(RX(/كتف|shoulder|رقبة|neck/,t))return ['traps','delts'];
+      if(RX(/ساعد|رسغ|wrist|forearm/,t))return ['forearms'];
+      return [];
+    }
+    if(m==='جسم كامل')return ['quads','glutes','delts','traps','abs'];
+    if(m==='كارديو')return ['quads','calves','hams'];
+    if(m==='هايروكس')return ['quads','glutes','lats','abs'];
+    return [];
+  }
+  function muOf(id){const p=primOf(id),s=[];p.forEach(x=>(SEC[x]||[]).forEach(y=>{if(p.indexOf(y)<0&&s.indexOf(y)<0)s.push(y)}));return{p,s}}
+  /* مجموع النهاردة: اللي اتعمل فعلاً واللي في خطة النهاردة */
+  function todayScores(){
+    const done={},plan={};let doneN=0;
+    const add=(o,ids,w,sw)=>{ids.p.forEach(g=>{o[g]=(o[g]||0)+w});ids.s.forEach(g=>{o[g]=(o[g]||0)+w*sw})};
+    const k=dkey();
+    (S.workouts||[]).filter(w=>w.date===k).forEach(w=>(w.exercises||[]).forEach(e=>{const n=(e.sets||[]).length||1;doneN++;add(done,muOf(e.ex),n,.35)}));
+    if(S.active&&S.active.exercises)S.active.exercises.forEach(e=>{const n=(e.sets||[]).filter(s=>s.done).length;if(n){doneN++;add(done,muOf(e.ex),n,.35)}});
+    let planned=[];
+    try{
+      if(S.active&&S.active.exercises)planned=S.active.exercises.map(e=>e.ex);
+      else{const nd=nextDay(),d=nd.pr.days[nd.i];planned=(d&&d.ex)||[]}
+    }catch(e){}
+    planned.forEach(id=>add(plan,muOf(id),3,.35));
+    const norm=o=>{let m=0;GR.forEach(g=>{if(o[g]>m)m=o[g]});const r={};GR.forEach(g=>{if(o[g])r[g]=o[g]/m});return r};
+    return{done:norm(done),plan:norm(plan),doneN};
+  }
+  function dayState(){
+    let st=null;
+    try{st=window.__dayApi?window.__dayApi.mode():null}catch(e){}
+    return st;
+  }
+
+  /* ---------- مجسم 3D (رسم برمجي على canvas من غير مكتبات) ---------- */
+  let SEGL=14,QL=1;
+  const M={V:[],F:[],UV:[]};      // vertices [x,y,z], faces {i:[a,b,c,d], g:groupIndex|-1, t:tone, o:interior point}
+  function V(p,u,v){M.V.push(p);M.UV.push([u||0,v||0]);return M.V.length-1}
+  function rotZ(p,c,a){const s=Math.sin(a),co=Math.cos(a),x=p[0]-c[0],y=p[1]-c[1];return[c[0]+x*co-y*s,c[1]+x*s+y*co,p[2]]}
+  const rp=(p,a,piv)=>a?rotZ(p,piv,a):p;
+  /* ellipsoid: c center, r radii, g group, a tilt (rad, around piv or c) */
+  function ell(c,r,g,a,lat,piv){
+    lat=Math.round((lat||8)*QL);piv=piv||c;const base=M.V.length,lon=SEGL,o=rp(c,a,piv);
+    for(let i=0;i<=lat;i++){const th=Math.PI*i/lat,sy=Math.cos(th),sr=Math.sin(th);
+      for(let j=0;j<lon;j++){const ph=2*Math.PI*j/lon;
+        V(rp([c[0]+r[0]*sr*Math.sin(ph),c[1]+r[1]*sy,c[2]+r[2]*sr*Math.cos(ph)],a,piv),ph,th)}}
+    for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){const a0=base+i*lon+j,a1=base+i*lon+(j+1)%lon,b0=base+(i+1)*lon+j,b1=base+(i+1)*lon+(j+1)%lon;
+      M.F.push({i:[a0,a1,b1,b0],g:g,t:0.94+0.06*Math.cos(i*1.7),o:o})}
+  }
+  /* loft: rings [[y,rx,rz,dx,dz]] around cx,cz */
+  function loft(rings,cx,cz,g,a,piv){
+    const base=M.V.length,lon=SEGL,cen=[];
+    rings.forEach(R=>{cen.push(rp([cx+(R[3]||0),R[0],cz+(R[4]||0)],a,piv));
+      for(let j=0;j<lon;j++){const ph=2*Math.PI*j/lon;
+        V(rp([cx+(R[3]||0)+R[1]*Math.sin(ph),R[0],cz+(R[4]||0)+R[2]*Math.cos(ph)],a,piv),ph,0)}});
+    for(let i=0;i<rings.length-1;i++){const o=[(cen[i][0]+cen[i+1][0])/2,(cen[i][1]+cen[i+1][1])/2,(cen[i][2]+cen[i+1][2])/2];
+      for(let j=0;j<lon;j++){const a0=base+i*lon+j,a1=base+i*lon+(j+1)%lon,b0=base+(i+1)*lon+j,b1=base+(i+1)*lon+(j+1)%lon;
+        M.F.push({i:[a0,a1,b1,b0],g:g,t:0.95+0.05*Math.cos(i*1.3),o:o})}}
+    [0,rings.length-1].forEach(ri=>{const ci=V(cen[ri].slice(),0,0),rb=M.V.length,o=cen[ri===0?1:ri-1];
+      for(let j=0;j<lon;j++)V(M.V[base+ri*lon+j].slice(),M.UV[base+ri*lon+j][0],0);
+      for(let j=0;j<lon;j++){M.F.push({i:[rb+j,ci,ci,rb+(j+1)%lon],g:g,t:1,o:o})}});
+  }
+  let built=false,GI={};
+  function build(hi){
+    const q=hi?2:1;if(built&&QL===q)return;built=true;QL=q;SEGL=hi?30:14;M.V=[];M.F=[];M.UV=[];GR.forEach((g,i)=>GI[g]=i);
+    const m=f=>{f(1);f(-1)},G=g=>GI[g];
+    /* الجسم الأساسي (جلد محايد) */
+    loft([[183,1.5,1.5],[181,5.5,6],[177,8.2,8.8],[171,9.6,10.2],[165,9.2,9.9],[160,7.4,8],[157,5.4,5.8]],0,0,-1,0,[0,170,0]);   // راس
+    loft([[160,5.2,5.4],[154,5.8,6],[149,7.4,7.2]],0,0,-1);                                                                          // رقبة
+    loft([[152,9,7],[148,15.5,8.6],[144,20.8,10],[138,21.4,11.2],[131,20,11.8],[124,17.6,10.8],[116,14.8,9.5],[108,13.2,8.7],[100,14.6,9.5],[92,16.8,10.8],[84,16,10.4]],0,0,-1);
+    m(s=>{
+      const x0=s*26,piv=[s*22.5,142,0],tl=s*0.08;                             // دراع (بتميل للخارج شوية)
+      loft([[142,7,7],[134,6.2,6.2],[124,5.4,5.5],[115,4.8,5],[108,5,5.2],[100,4.2,4.5],[92,3.3,3.6]],x0,0,-1,tl,piv);
+      ell([x0,86.5,1.2],[3.4,6.2,2.5],-1,tl,6,piv);
+      const lx=s*8.8;                                                         // رجل
+      loft([[88,9.8,10],[76,9.4,9.4],[66,8.4,8.4],[57,6.8,7],[51,5.6,6]],lx,0,-1);
+      loft([[51,5.6,6],[44,5.9,6.6,0,-0.8],[36,6.1,7,0,-1.2],[26,5,5.4],[14,3.8,4.1],[5,3.5,3.7]],lx,0,-1);
+      ell([lx,3.2,5],[4.4,3.4,9.8],-1,0,6);
+    });
+    /* العضلات (طبقة فوق الجلد، بتنوّر لما تتحدد) */
+    m(s=>{
+      const x0=s*26,piv=[s*22.5,142,0],tl=s*0.08;
+      ell([s*9.6,132.5,6.8],[10.6,8.2,5],G('chest'),s*0.06,8);               // صدر
+      ell([s*23.2,141.5,0.2],[7.6,8.6,7.8],G('delts'),0,8);                  // أكتاف
+      ell([s*9,150,-3],[11,7.5,5.6],G('traps'),s*-0.35,7);                   // ترابيس علوي
+      ell([s*5,133,-10],[9.4,14,3.2],G('traps'),0,8);                        // ترابيس أوسط
+      ell([s*14,124,-7],[9.6,14.6,4.4],G('lats'),s*0.14,8);                  // ضهر عريض
+      ell([s*4.8,101,-9],[5.6,9.8,3.4],G('lowback'),0,7);                    // أسفل الضهر
+      ell([x0,129,3.6],[4.7,10.8,3.9],G('biceps'),tl,8,piv);                 // باي
+      ell([x0,128.5,-3.8],[5,11.4,4],G('triceps'),tl,8,piv);                 // تراي
+      ell([x0+0.3,102.5,0.2],[5,13.6,4.9],G('forearms'),tl,8,piv);           // سواعد
+      [118,110.6,103.2].forEach(y=>ell([s*4.2,y,8.9],[4,3.6,2.2],G('abs'),0,6)); // بطن
+      ell([s*14,108,2.5],[4.6,11.5,6.8],G('obliques'),s*0.1,7);              // جوانب البطن
+      ell([s*8.8,88,-7.2],[9.4,9.2,7.6],G('glutes'),0,8);                    // جلوت
+      ell([s*9.4,68,3.2],[8.2,19.5,7],G('quads'),0,9);                       // فخد أمامي
+      ell([s*8.8,67,-4.4],[7.8,19.2,6],G('hams'),0,9);                       // فخد خلفي
+      ell([s*9,32,-5.2],[6,13.2,5],G('calves'),0,8);                         // سمانة
+    });
+  }
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function rgb(c,d){
+    if(!c)return d;let m=/^#([0-9a-f]{6})$/i.exec(c);if(m){const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]}
+    m=/^#([0-9a-f]{3})$/i.exec(c);if(m){const h=m[1];return[17*parseInt(h[0],16),17*parseInt(h[1],16),17*parseInt(h[2],16)]}
+    m=/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);return m?[+m[1],+m[2],+m[3]]:d}
+  function isLight(){const c=rgb(css('--bg'),rgb(getComputedStyle(document.body).backgroundColor,[14,17,21]));return (c[0]*0.299+c[1]*0.587+c[2]*0.114)>140}
+  let lastTh=0;
+
+  function AnatSW(cv){
+    build(false);
+    const ctx=cv.getContext('2d'),W=cv.clientWidth||300,H=cv.clientHeight||340,dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st={th:lastTh,vel:0,drag:false,lx:0,last:0,idle:0,data:{done:{},plan:{}},stop:false,t0:performance.now(),tgt:null};
+    const nV=M.V.length,nF=M.F.length,sx=new Float32Array(nV),sy=new Float32Array(nV),sz=new Float32Array(nV),X0=new Float32Array(nV),Y0=new Float32Array(nV),Z0=new Float32Array(nV);
+    M.V.forEach((v,i)=>{X0[i]=v[0];Y0[i]=v[1];Z0[i]=v[2]});
+    const FN=M.F.map(f=>{const a=M.V[f.i[0]],b=M.V[f.i[1]],c=M.V[f.i[2]],d=M.V[f.i[3]];
+      const ux=c[0]-a[0],uy=c[1]-a[1],uz=c[2]-a[2],vx=d[0]-b[0],vy=d[1]-b[1],vz=d[2]-b[2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      const cx=(a[0]+b[0]+c[0]+d[0])/4-f.o[0],cy=(a[1]+b[1]+c[1]+d[1])/4-f.o[1],cz=(a[2]+b[2]+c[2]+d[2])/4-f.o[2];
+      return(nx*cx+ny*cy+nz*cz<0)?[-nx,-ny,-nz]:[nx,ny,nz]});
+    const GV=GR.map(()=>[]);
+    {const seen=new Set();M.F.forEach(f=>{if(f.g<0)return;f.i.forEach(v=>{const key=f.g*100000+v;if(!seen.has(key)){seen.add(key);GV[f.g].push(v)}})})}
+    const zs=new Float32Array(nF),fn=new Float32Array(nF*3);
+    function colors(){
+      const light=isLight();
+      return{light,ac:light?[232,80,30]:[255,112,58],base:light?[205,212,224]:[46,54,68],mus:light?[176,186,203]:[70,82,102],rim:light?[255,255,255]:[150,170,210]};
+    }
+    let col=colors(),colT=0;
+    const Lg=[-0.45,0.55,0.7],ll=Math.hypot(Lg[0],Lg[1],Lg[2]);Lg[0]/=ll;Lg[1]/=ll;Lg[2]/=ll;
+    function draw(now){
+      const t=(now-st.t0)/1000;
+      if(now-colT>1500){col=colors();colT=now}
+      const c=Math.cos(st.th),s=Math.sin(st.th),scale=H/196,cxp=W/2,cyp=H*0.975,persp=520;
+      for(let i=0;i<nV;i++){const x=X0[i]*c+Z0[i]*s,z=-X0[i]*s+Z0[i]*c,k=persp/(persp-z);sx[i]=cxp+x*k*scale;sy[i]=cyp-Y0[i]*k*scale;sz[i]=z}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+      const fg=ctx.createRadialGradient(cxp,cyp,2,cxp,cyp,W*0.4);
+      fg.addColorStop(0,col.light?'rgba(30,41,59,.28)':'rgba(79,140,255,.26)');fg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.save();ctx.translate(cxp,cyp);ctx.scale(1,0.16);ctx.translate(-cxp,-cyp);ctx.fillStyle=fg;ctx.beginPath();ctx.arc(cxp,cyp,W*0.4,0,7);ctx.fill();ctx.restore();
+      const pul=0.8+0.2*Math.sin(t*3.2);
+      const lv=g=>{if(g<0)return 0;const n=GR[g];return Math.max(st.data.done[n]||0,(st.data.plan[n]||0)*0.42)};
+      const isDone=g=>g>=0&&(st.data.done[GR[g]]||0)>0;
+      const order=[];
+      for(let k=0;k<nF;k++){const f=M.F[k],n=FN[k];
+        const nz=-n[0]*s+n[2]*c;if(nz<=-0.03)continue;
+        fn[k*3]=n[0]*c+n[2]*s;fn[k*3+1]=n[1];fn[k*3+2]=nz;
+        const q=f.i;zs[k]=(sz[q[0]]+sz[q[1]]+sz[q[2]]+sz[q[3]])*0.25+(f.g>=0?1.8:0);order.push(k)}
+      order.sort((a,b)=>zs[a]-zs[b]);
+      const hz=Lg[2]+1,hl=Math.hypot(Lg[0],Lg[1],hz);
+      for(let o=0;o<order.length;o++){const k=order[o],f=M.F[k],g=f.g,q=f.i,nx=fn[k*3],ny=fn[k*3+1],nzz=fn[k*3+2];
+        const d=Math.max(0,nx*Lg[0]+ny*Lg[1]+nzz*Lg[2]);
+        const sp=Math.pow(Math.max(0,(nx*Lg[0]+ny*Lg[1]+nzz*hz)/hl),28);
+        const rimf=Math.pow(1-Math.max(0,nzz),3);
+        const b=g<0?col.base:col.mus,lit=(0.4+0.6*d)*f.t;
+        let r=b[0]*lit,gg=b[1]*lit,bb=b[2]*lit;
+        const level=lv(g);
+        if(level>0){const e=level*(isDone(g)?pul:0.5),A=col.ac,bo=(col.light?0.85:1.2)*(0.5+0.6*d);
+          r=r*(1-e*0.7)+A[0]*e*bo;gg=gg*(1-e*0.7)+A[1]*e*bo;bb=bb*(1-e*0.7)+A[2]*e*bo}
+        const spv=(g<0?10:24)*sp+rimf*(col.light?8:22);
+        r=Math.min(255,r+spv*col.rim[0]/255);gg=Math.min(255,gg+spv*col.rim[1]/255);bb=Math.min(255,bb+spv*col.rim[2]/255);
+        const fill='rgb('+(r|0)+','+(gg|0)+','+(bb|0)+')';
+        ctx.fillStyle=fill;ctx.strokeStyle=fill;ctx.lineWidth=0.7;
+        ctx.beginPath();ctx.moveTo(sx[q[0]],sy[q[0]]);ctx.lineTo(sx[q[1]],sy[q[1]]);ctx.lineTo(sx[q[2]],sy[q[2]]);ctx.lineTo(sx[q[3]],sy[q[3]]);ctx.closePath();ctx.fill();ctx.stroke();
+      }
+      /* سبوتلايت: هالة ضوء على العضلات اللي اتمرنت */
+      ctx.globalCompositeOperation=col.light?'multiply':'lighter';
+      GR.forEach((gn,gi)=>{const lvl=st.data.done[gn];if(!lvl)return;
+        let ax=0,ay=0,cnt=0;for(const idx of GV[gi]){if(sz[idx]>-3){ax+=sx[idx];ay+=sy[idx];cnt++}}
+        if(!cnt)return;ax/=cnt;ay/=cnt;
+        const rad=(gn==='quads'||gn==='hams'||gn==='lats'||gn==='glutes')?W*0.24:W*0.17,A=col.ac,al=(col.light?0.2:0.3)*lvl*pul;
+        const gr=ctx.createRadialGradient(ax,ay,1,ax,ay,rad);
+        gr.addColorStop(0,'rgba('+A[0]+','+A[1]+','+A[2]+','+al.toFixed(3)+')');gr.addColorStop(1,'rgba('+A[0]+','+A[1]+','+A[2]+',0)');
+        ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ax,ay,rad,0,7);ctx.fill()});
+      ctx.globalCompositeOperation='source-over';
+    }
+    function loop(now){
+      if(st.stop||!cv.isConnected){st.stop=true;return}
+      if(document.hidden){requestAnimationFrame(loop);return}
+      if(now-st.last>=32){
+        const dt=Math.min(0.1,(now-st.last)/1000||0.033);st.last=now;
+        if(!st.drag){
+          if(st.tgt!==null){const d=Math.atan2(Math.sin(st.tgt-st.th),Math.cos(st.tgt-st.th));st.th+=d*Math.min(1,dt*6);if(Math.abs(d)<0.01)st.tgt=null}
+          else{st.idle+=dt;if(st.idle>2&&!reduce)st.vel+=(0.5-st.vel)*Math.min(1,dt*2);else st.vel*=Math.pow(0.04,dt);st.th+=st.vel*dt}
+        }
+        lastTh=st.th;draw(now);
+      }
+      requestAnimationFrame(loop)}
+    cv.addEventListener('pointerdown',e=>{st.drag=true;st.lx=e.clientX;st.vel=0;st.idle=0;st.tgt=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener('pointermove',e=>{if(!st.drag)return;const d=e.clientX-st.lx;st.lx=e.clientX;st.th+=d*0.013;st.vel=d*0.013/0.033;st.idle=0});
+    const up=()=>{st.drag=false;st.idle=0};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){st.th+=(e.key==='ArrowLeft'?-0.3:0.3);st.idle=0;st.vel=0;e.preventDefault()}});
+    st.set=d=>{st.data=d};
+    st.face=gn=>{const gi=GI[gn];let a=0,n=0;for(const v of (GV[gi]||[])){a+=Z0[v];n++}st.tgt=(n&&a/n<0)?Math.PI:0;st.idle=0;st.vel=0};
+    st.draw=()=>draw(performance.now());
+    requestAnimationFrame(loop);
+    return st;
+  }
+
+  /* ---------- WebGL: نفس المجسم بإضاءة ناعمة وعمق حقيقي ---------- */
+  let GLD=null;
+  function glData(){
+    if(GLD)return GLD;build(true);
+    const n=M.V.length,nr=new Float32Array(n*3),idx=[];
+    const tris=[];
+    M.F.forEach(f=>{const q=f.i,a=M.V[q[0]],b=M.V[q[1]],c=M.V[q[2]],d=M.V[q[3]];
+      const cx=(a[0]+b[0]+c[0]+d[0])/4-f.o[0],cy=(a[1]+b[1]+c[1]+d[1])/4-f.o[1],cz=(a[2]+b[2]+c[2]+d[2])/4-f.o[2];
+      [[q[0],q[1],q[2]],[q[0],q[2],q[3]]].forEach(t=>{if(t[0]===t[1]||t[1]===t[2]||t[0]===t[2])return;
+        const p=M.V[t[0]],u=M.V[t[1]],w=M.V[t[2]];
+        let nx=(u[1]-p[1])*(w[2]-p[2])-(u[2]-p[2])*(w[1]-p[1]),ny=(u[2]-p[2])*(w[0]-p[0])-(u[0]-p[0])*(w[2]-p[2]),nz=(u[0]-p[0])*(w[1]-p[1])-(u[1]-p[1])*(w[0]-p[0]);
+        if(nx*cx+ny*cy+nz*cz<0){const tmp=t[1];t[1]=t[2];t[2]=tmp;nx=-nx;ny=-ny;nz=-nz}
+        t.forEach(v=>{nr[v*3]+=nx;nr[v*3+1]+=ny;nr[v*3+2]+=nz});tris.push(t)})});
+    for(let i=0;i<n;i++){const l=Math.hypot(nr[i*3],nr[i*3+1],nr[i*3+2])||1;nr[i*3]/=l;nr[i*3+1]/=l;nr[i*3+2]/=l}
+    tris.forEach(t=>idx.push(t[0],t[1],t[2]));
+    const pos=new Float32Array(n*3),uv=new Float32Array(n*2),mus=new Float32Array(n),grp=new Int16Array(n).fill(-1);
+    M.V.forEach((v,i)=>{pos[i*3]=v[0];pos[i*3+1]=v[1];pos[i*3+2]=v[2];uv[i*2]=M.UV[i][0];uv[i*2+1]=M.UV[i][1]});
+    M.F.forEach(f=>f.i.forEach(v=>{if(f.g>=0){mus[v]=1;grp[v]=f.g}}));
+    // group centroids per side (for the spotlight halos)
+    const cen=GR.map(()=>({p:[0,0,0,0],n:[0,0,0,0]}));
+    cen.forEach((c,gi)=>{const a=[[0,0,0,0],[0,0,0,0]];for(let v=0;v<n;v++)if(grp[v]===gi){const k=pos[v*3]>=0?0:1;a[k][0]+=pos[v*3];a[k][1]+=pos[v*3+1];a[k][2]+=pos[v*3+2];a[k][3]++}
+      c.s=a.filter(x=>x[3]).map(x=>[x[0]/x[3],x[1]/x[3],x[2]/x[3]])});
+    GLD={n,pos,nr,uv,mus,grp,idx:new Uint16Array(idx),cen:cen.map(c=>c.s)};return GLD;
+  }
+  const VS='attribute vec3 aP;attribute vec3 aN;attribute vec2 aUV;attribute float aM;attribute vec2 aLv;uniform float uC;uniform float uS;uniform float uAsp;varying vec3 vN;varying vec2 vUV;varying float vM;varying vec2 vLv;'
+   +'void main(){vec3 p=vec3(aP.x*uC+aP.z*uS,aP.y-92.,-aP.x*uS+aP.z*uC);vN=vec3(aN.x*uC+aN.z*uS,aN.y,-aN.x*uS+aN.z*uC);vUV=aUV;vM=aM;vLv=aLv;'
+   +'float w=470.-p.z;gl_Position=vec4(p.x*4.8/uAsp,p.y*4.8,-p.z/150.*w,w);}';
+  const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+   +'varying vec3 vN;varying vec2 vUV;varying float vM;varying vec2 vLv;uniform float uPulse;uniform vec3 uHL;uniform vec3 uSkin;uniform vec3 uMus;uniform vec3 uRim;uniform float uLight;'
+   +'void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.5,.6,.65));float nl=dot(n,L);float diff=max(nl,0.);float wrap=clamp(nl*.5+.5,0.,1.);float hemi=.74+.26*n.y;'
+   +'float fres=pow(1.-clamp(n.z,0.,1.),2.4);vec3 base=mix(uSkin,uMus,vM);'
+   +'float fib=1.;float edge=1.;if(vM>.5){fib=.93+.07*sin(vUV.x*9.);fib*=.97+.03*sin(vUV.y*14.);edge=mix(.6,1.,smoothstep(.0,.55,n.z));}'
+   +'vec3 col=base*(.30*hemi+.80*diff+.20*wrap)*fib*edge;'
+   +'float sp=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),34.)*(.10+.28*vM);col+=uRim*sp;col+=uRim*fres*(uLight>.5?.10:.30)*(.4+.6*(1.-vM*.5));'
+   +'float e=clamp(vLv.x*uPulse+vLv.y*.5*(1.-vLv.x),0.,1.);'
+   +'vec3 hot=uHL*(.55+.7*diff+.15*hemi);col=mix(col,hot,e*.82)+uHL*e*(.10+.22*fres);'
+   +'gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
+  function AnatGL(cv,ho,gl){
+    const D=glData(),dpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth||300,H=cv.clientHeight||340;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    if(ho){ho.width=cv.width;ho.height=cv.height}
+    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    const buf=(arr,type)=>{const b=gl.createBuffer();gl.bindBuffer(type||gl.ARRAY_BUFFER,b);gl.bufferData(type||gl.ARRAY_BUFFER,arr,type===gl.ELEMENT_ARRAY_BUFFER?gl.STATIC_DRAW:gl.STATIC_DRAW);return b};
+    const att=(name,b,sz)=>{const l=gl.getAttribLocation(pr,name);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)};
+    att('aP',buf(D.pos),3);att('aN',buf(D.nr),3);att('aUV',buf(D.uv),2);att('aM',buf(D.mus),1);
+    const lvBuf=gl.createBuffer(),lvArr=new Float32Array(D.n*2);
+    const lvLoc=gl.getAttribLocation(pr,'aLv');gl.bindBuffer(gl.ARRAY_BUFFER,lvBuf);gl.bufferData(gl.ARRAY_BUFFER,lvArr,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(lvLoc);gl.vertexAttribPointer(lvLoc,2,gl.FLOAT,false,0,0);
+    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,D.idx,gl.STATIC_DRAW);
+    const U=n=>gl.getUniformLocation(pr,n);
+    const uC=U('uC'),uS=U('uS'),uAsp=U('uAsp'),uPulse=U('uPulse'),uHL=U('uHL'),uSkin=U('uSkin'),uMus=U('uMus'),uRim=U('uRim'),uLight=U('uLight');
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.viewport(0,0,cv.width,cv.height);
+    const hx=ho?ho.getContext('2d'):null;
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const st={th:lastTh,vel:0,drag:false,lx:0,last:0,idle:0,data:{done:{},plan:{}},stop:false,t0:performance.now(),tgt:null,gl:1};
+    let col=null,colT=-9e9;
+    function colors(){const light=isLight();
+      return light?{light:1,hl:[232,80,30],skin:[198,206,220],mus:[160,172,194],rim:[255,255,255]}:{light:0,hl:[255,112,58],skin:[58,67,86],mus:[96,111,142],rim:[160,182,224]}}
+    st.set=d=>{st.data=d;
+      for(let v=0;v<D.n;v++){const g=D.grp[v];if(g<0){lvArr[v*2]=0;lvArr[v*2+1]=0}else{const nm=GR[g];lvArr[v*2]=d.done[nm]||0;lvArr[v*2+1]=d.plan[nm]||0}}
+      gl.bindBuffer(gl.ARRAY_BUFFER,lvBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,lvArr)};
+    function draw(now){
+      if(gl.isContextLost&&gl.isContextLost())return;
+      const t=(now-st.t0)/1000;if(now-colT>1500||!col){col=colors();colT=now;if(ho)ho.style.mixBlendMode=col.light?'multiply':'screen'}
+      const c=Math.cos(st.th),s=Math.sin(st.th),pul=0.8+0.2*Math.sin(t*3.2);
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(uC,c);gl.uniform1f(uS,s);gl.uniform1f(uAsp,cv.width/cv.height);gl.uniform1f(uPulse,pul);gl.uniform1f(uLight,col.light);
+      gl.uniform3f(uHL,col.hl[0]/255,col.hl[1]/255,col.hl[2]/255);gl.uniform3f(uSkin,col.skin[0]/255,col.skin[1]/255,col.skin[2]/255);
+      gl.uniform3f(uMus,col.mus[0]/255,col.mus[1]/255,col.mus[2]/255);gl.uniform3f(uRim,col.rim[0]/255,col.rim[1]/255,col.rim[2]/255);
+      gl.drawElements(gl.TRIANGLES,D.idx.length,gl.UNSIGNED_SHORT,0);
+      if(hx)halo(t,pul,c,s);
+    }
+    function proj(p,c,s){const x=p[0]*c+p[2]*s,y=p[1]-92,z=-p[0]*s+p[2]*c,k=470/(470-z);return[cv.width/2+x*k*(cv.height/196),cv.height/2-y*k*(cv.height/196),z]}
+    function halo(t,pul,c,s){
+      hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,ho.width,ho.height);
+      const Wp=ho.width,Hp=ho.height,sc=Hp/196,light=col.light;
+      // floor spot
+      const fy=Hp/2+92*sc,fg=hx.createRadialGradient(Wp/2,fy,2,Wp/2,fy,Wp*0.4);
+      fg.addColorStop(0,light?'rgba(30,41,59,.30)':'rgba(255,112,58,.30)');fg.addColorStop(1,'rgba(0,0,0,0)');
+      hx.save();hx.translate(Wp/2,fy);hx.scale(1,.16);hx.translate(-Wp/2,-fy);hx.fillStyle=fg;hx.beginPath();hx.arc(Wp/2,fy,Wp*0.4,0,7);hx.fill();hx.restore();
+      GR.forEach((gn,gi)=>{const lv=st.data.done[gn];if(!lv)return;
+        D.cen[gi].forEach(p=>{const q=proj(p,c,s);if(q[2]<-3)return;const vis=Math.min(1,(q[2]+3)/8);
+          const rad=((gn==='quads'||gn==='hams'||gn==='lats'||gn==='glutes')?0.2:0.14)*Wp,A=col.hl,al=(light?0.26:0.34)*lv*pul*vis;
+          const gr=hx.createRadialGradient(q[0],q[1],1,q[0],q[1],rad);
+          gr.addColorStop(0,'rgba('+A[0]+','+A[1]+','+A[2]+','+al.toFixed(3)+')');gr.addColorStop(1,'rgba('+A[0]+','+A[1]+','+A[2]+',0)');
+          hx.fillStyle=gr;hx.beginPath();hx.arc(q[0],q[1],rad,0,7);hx.fill()})});
+    }
+    function loop(now){
+      if(st.stop||!cv.isConnected){st.stop=true;return}
+      if(document.hidden){requestAnimationFrame(loop);return}
+      if(now-st.last>=32){
+        const dt=Math.min(0.1,(now-st.last)/1000||0.033);st.last=now;
+        if(!st.drag){
+          if(st.tgt!==null){const d=Math.atan2(Math.sin(st.tgt-st.th),Math.cos(st.tgt-st.th));st.th+=d*Math.min(1,dt*6);if(Math.abs(d)<0.01)st.tgt=null}
+          else{st.idle+=dt;if(st.idle>2&&!reduce)st.vel+=(0.5-st.vel)*Math.min(1,dt*2);else st.vel*=Math.pow(0.04,dt);st.th+=st.vel*dt}
+        }
+        lastTh=st.th;draw(now);
+      }
+      requestAnimationFrame(loop)}
+    cv.addEventListener('pointerdown',e=>{st.drag=true;st.lx=e.clientX;st.vel=0;st.idle=0;st.tgt=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener('pointermove',e=>{if(!st.drag)return;const d=e.clientX-st.lx;st.lx=e.clientX;st.th+=d*0.013;st.vel=d*0.013/0.033;st.idle=0});
+    const up=()=>{st.drag=false;st.idle=0};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){st.th+=(e.key==='ArrowLeft'?-0.3:0.3);st.idle=0;st.vel=0;e.preventDefault()}});
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();st.stop=true});
+    st.face=gn=>{const gi=GI[gn],cs=D.cen[gi]||[];let a=0;cs.forEach(p=>a+=p[2]);st.tgt=(cs.length&&a/cs.length<0)?Math.PI:0;st.idle=0;st.vel=0};
+    st.draw=()=>draw(performance.now());
+    requestAnimationFrame(loop);
+    return st;
+  }
+  window.__anat={muOf,primOf,todayScores};
+  let inst=null;
+  function stateLine(sc){
+    const ds=dayState();
+    if(sc.doneN)return '✅ '+_('اتمرنت النهاردة');
+    if(ds==='r')return '😴 '+_('النهاردة يوم راحة');
+    if(ds==='t')return '🏋️ '+_('النهاردة يوم تمرين');
+    return '';
+  }
+  function cardHtml(){
+    const sc=todayScores();
+    const dn=GR.filter(g=>sc.done[g]),pn=GR.filter(g=>!sc.done[g]&&sc.plan[g]);
+    const chips=(arr,cls)=>arr.map(g=>'<button class="anc '+cls+'" data-act="anface" data-g="'+g+'">'+esc(_(GN[g]))+'</button>').join('');
+    const ds=dayState(),rest=ds==='r'&&!sc.doneN;
+    return '<div class="card nopdf" id="ancard"><div class="row sp" style="align-items:center;gap:8px"><b style="font-size:17px;font-weight:700;display:block">'+esc(_('عضلاتك النهاردة'))+'</b><span class="pill" style="font-size:12px">'+esc(stateLine(sc))+'</span></div>'
+     +'<div class="anwrap"><canvas id="anCanvas" tabindex="0" role="img" aria-label="'+esc(_('جسم ثلاثي الأبعاد بيوضّح العضلات اللي بتتمرن النهاردة. اسحب علشان تلفه.'))+'"></canvas><canvas id="anHalo" aria-hidden="true"></canvas></div>'
+     +'<div class="muted" style="font-size:12px;text-align:center;margin:2px 0 8px">'+esc(_('اسحب بصباعك علشان تلف الجسم'))+'</div>'
+     +(dn.length?'<div class="muted" style="font-size:12px;margin-bottom:4px">'+esc(_('اتمرّن'))+'</div><div class="ancs">'+chips(dn,'on')+'</div>':'')
+     +(pn.length&&!rest?'<div class="muted" style="font-size:12px;margin:8px 0 4px">'+esc(_('في خطة النهاردة'))+'</div><div class="ancs">'+chips(pn,'')+'</div>':'')
+     +(!dn.length&&(!pn.length||rest)?'<div class="muted" style="text-align:center;font-size:13px">'+esc(rest?_('النهاردة راحة. العضلات بترتاح وتبني.'):_('ابدأ تمرينك وهتشوف العضلات بتنوّر هنا.'))+'</div>':'')
+     +'</div>';
+  }
+  const st=document.createElement('style');st.id='ancss';
+  st.textContent='.anwrap{position:relative;height:340px;margin-top:4px}.anwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#anCanvas{touch-action:pan-y;cursor:grab}#anHalo{pointer-events:none;mix-blend-mode:screen}html[data-theme="light"] #anHalo{mix-blend-mode:multiply}.ancs{display:flex;flex-wrap:wrap;gap:6px}.anc{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;min-height:32px}.anc.on{background:#E8501E;border-color:#E8501E;color:#fff;font-weight:700}#anCanvas:focus-visible{outline:2px solid var(--flame);outline-offset:2px;border-radius:12px}';
+  document.head.appendChild(st);
+  function mount(){
+    const cv=document.getElementById('anCanvas'),ho=document.getElementById('anHalo');
+    if(!cv){if(inst){inst.stop=true;inst=null}return}
+    if(inst&&inst.cv===cv){inst.set(todayScores());inst.draw();return}
+    if(inst)inst.stop=true;inst=null;
+    let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true})||cv.getContext('experimental-webgl')}catch(e){}
+    let cv2=cv;
+    if(gl){try{inst=AnatGL(cv,ho,gl)}catch(e){inst=null;cv2=cv.cloneNode(false);cv.replaceWith(cv2);gl=null}}
+    if(!inst){if(ho)ho.remove();try{inst=AnatSW(cv2)}catch(e){inst=null;const c=document.getElementById('ancard');if(c)c.remove();return}}
+    inst.cv=cv2;inst.set(todayScores());inst.draw();
+  }
+  FX.anface=function(d){if(inst&&d.g)inst.face(d.g)};
+  {const o=vTrain;vTrain=function(){let h=o.apply(this,arguments);try{if(!isCoach())h=S.active?h+cardHtml():cardHtml()+h}catch(e){}return h}}
+  {const r0=render;render=function(){const x=r0.apply(this,arguments);try{mount()}catch(e){}return x}}
+})();
+
+/* ===== بيلد 112: كوباية المياه المتحركة (بتتملي مع كل إضافة، واحتفال صغير لما الهدف يكمل) ===== */
+(function(){
+  const reduce=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOP=142,RNG=128;                                   // أعلى/أوطى مستوى للمياه جوه الكوباية
+  const st=document.createElement('style');st.id='wcss';
+  st.textContent='.wrow{display:flex;gap:16px;align-items:center;margin-top:10px}.wcup{position:relative;width:104px;flex:0 0 auto;color:var(--fg)}.wsvg{display:block;width:104px;height:130px;overflow:visible}'
+   +'.wl{transition:transform 1.1s cubic-bezier(.22,.9,.3,1)}.wwv1{animation:wwx 3.2s linear infinite}.wwv2{animation:wwx 4.8s linear infinite reverse}'
+   +'@keyframes wwx{from{transform:translateX(0)}to{transform:translateX(-60px)}}'
+   +'.wbub{animation:wbub 3.4s ease-in infinite;opacity:0}.wbub.b2{animation-delay:1.2s}.wbub.b3{animation-delay:2.2s}'
+   +'@keyframes wbub{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-38px);opacity:0}}'
+   +'.wright{min-width:0;flex:1}.wnum{font-size:30px;font-weight:800;line-height:1.1}.wnum small{font-size:14px;font-weight:600;opacity:.7;margin-inline-start:6px}'
+   +'.wleft{font-size:13px;margin-top:4px}.wcup.wdone .wsvg{filter:drop-shadow(0 0 10px rgba(63,169,245,.75))}.wcup .wsvg{transition:filter .6s}'
+   +'.wfx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}.wfx i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:var(--c);border-radius:50%;animation:wpop 1.4s cubic-bezier(.12,.8,.3,1) forwards;animation-delay:var(--d)}'
+   +'.wfx i:nth-child(3n){border-radius:2px}.wfx i:nth-child(4n){border-radius:50% 0 50% 0}'
+   +'@keyframes wpop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}65%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 36px)) scale(1) rotate(var(--rt));opacity:0}}'
+   +'.wfx b{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px;border-radius:50%;border:3px solid #5FC4FF;animation:wring 1s ease-out forwards;opacity:0}'
+   +'@keyframes wring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}'
+   +'@media (prefers-reduced-motion:reduce){.wwv1,.wwv2,.wbub{animation:none}.wl{transition:none}.wfx{display:none}}';
+  document.head.appendChild(st);
+  let last=null;                                            // {k,v,ml} آخر مستوى اترسم
+  const lvl=(w,g)=>g>0?Math.max(0,Math.min(1,w/g)):0;
+  const ty=l=>(TOP-l*RNG).toFixed(1);
+  function cup(l0){
+    const wave='M-60 0Q-45 -5 -30 0T0 0T30 0T60 0T90 0T120 0T150 0T180 0V170H-60Z';
+    return '<svg class="wsvg" viewBox="0 0 120 150" aria-hidden="true" focusable="false"><defs>'
+     +'<clipPath id="wclip"><path d="M20 14H100L91 132Q90 142 80 142H40Q30 142 29 132Z"/></clipPath>'
+     +'<linearGradient id="wgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63C7FF"/><stop offset="1" stop-color="#1B7FE0"/></linearGradient></defs>'
+     +'<path d="M20 14H100L91 132Q90 142 80 142H40Q30 142 29 132Z" fill="currentColor" opacity=".07"/>'
+     +'<g clip-path="url(#wclip)"><g class="wl" style="transform:translateY('+ty(l0)+'px)">'
+     +'<g class="wwv2" opacity=".5"><path d="'+wave+'" fill="#45B0FF" transform="translate(-14 3)"/></g>'
+     +'<g class="wwv1"><path d="'+wave+'" fill="url(#wgr)"/></g>'
+     +'<circle class="wbub" cx="48" cy="120" r="2.4" fill="#fff"/><circle class="wbub b2" cx="70" cy="126" r="1.8" fill="#fff"/><circle class="wbub b3" cx="58" cy="132" r="2.1" fill="#fff"/>'
+     +'</g></g>'
+     +'<path d="M20 14H100L91 132Q90 142 80 142H40Q30 142 29 132Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" opacity=".6"/>'
+     +'<path d="M27 24L33 120" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>';
+  }
+  waterCard=function(full){
+    const k=dkey(),w=S.water[k]||0,g=waterGoalMl(),l=lvl(w,g);
+    const l0=(last&&last.k===k)?last.v:0,left=Math.max(0,g-w);
+    let h='<div class="card wcard"><div class="row sp"><h3 style="margin:0">'+esc(_('مياه'))+'</h3></div>'
+     +'<div class="wrow"><div class="wcup'+(w>=g?' wfull':'')+'" id="wcup" data-l="'+l.toFixed(4)+'" role="img" aria-label="'+esc(_('كوباية المياه'))+' '+Math.round(l*100)+'%">'+cup(l0)+'<div class="wfx"></div></div>'
+     +'<div class="wright"><div class="wnum num">'+fL(w)+'<small>/ '+fL(g)+' '+esc(_('لتر'))+'</small></div>'
+     +'<div class="wleft muted">'+(w>=g?'✓ '+esc(_('خلّصت هدف المياه النهاردة')):esc(_('باقي'))+' '+fL(left)+' '+esc(_('لتر')))+'</div></div></div>';
+    h+='<div class="row wrap" style="margin-top:12px">'+(full?[200,330,500,750,1000]:[250,500,1000]).map(n=>'<button class="chip" data-act="wadd" data-n="'+n+'">+ '+(n>=1000?(n/1000)+' '+esc(_('لتر')):n+' '+esc(_('مل')))+'</button>').join('')+'<button class="chip" data-act="wundo"'+(w?'':' disabled')+'>'+esc(_('تراجع'))+'</button></div>';
+    if(full)h+='<div class="row" style="margin-top:10px"><input id="wml" inputmode="numeric" placeholder="'+esc(_('كمية بالمل'))+'" aria-label="'+esc(_('كمية المياه بالمل'))+'"><button class="btn alt sm" data-act="wcustom">'+esc(_('أضف'))+'</button></div>';
+    return h+'</div>';
+  };
+  function burst(c){
+    const fx=c.querySelector('.wfx');if(!fx||reduce())return;
+    const cols=['#5FC4FF','#38E1C1','#FFD166','#FF7A59','#B28DFF','#FFFFFF'];
+    let h='<b></b>';
+    for(let i=0;i<28;i++){const a=Math.random()*Math.PI*2,d=44+Math.random()*58;
+      h+='<i style="--dx:'+(Math.cos(a)*d).toFixed(0)+'px;--dy:'+(Math.sin(a)*d-18).toFixed(0)+'px;--c:'+cols[i%cols.length]+';--s:'+(5+Math.random()*6).toFixed(1)+'px;--rt:'+(Math.random()*540|0)+'deg;--d:'+(Math.random()*0.14).toFixed(2)+'s"></i>'}
+    fx.innerHTML=h;setTimeout(()=>{if(fx.isConnected)fx.innerHTML=''},1800);
+  }
+  function post(){
+    const c=document.getElementById('wcup');if(!c){return}
+    const k=dkey(),g=waterGoalMl(),w=S.water[k]||0,l=lvl(w,g),wl=c.querySelector('.wl');
+    if(wl){void wl.getBoundingClientRect();wl.style.transform='translateY('+ty(l)+'px)';wl.style.opacity=l>0?'1':'0'}
+    const crossed=last&&last.k===k&&last.ml<g&&w>=g;
+    last={k:k,v:l,ml:w};
+    if(crossed){c.classList.add('wdone');burst(c);try{toast(_('برافو! خلّصت هدف المياه النهاردة 💧'))}catch(e){}setTimeout(()=>c.classList.remove('wdone'),2400)}
+  }
+  {const r0=render;render=function(){const x=r0.apply(this,arguments);try{post()}catch(e){}return x}}
 })();
 
 /* ================= init ================= */
