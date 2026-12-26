@@ -2618,5 +2618,12 @@ window.EN={
 "ك": "C",
 "د": "F",
 "آخر تمارين": "Recent workouts",
-"السعرات آخر 7 أيام": "Calories, last 7 days"
+"السعرات آخر 7 أيام": "Calories, last 7 days",
+"شغّل المجسم 3D": "Start 3D model",
+"بيحتاج إنترنت وبيتحمّل لما تضغط.": "Needs internet and loads only when you tap.",
+"جسم ثلاثي الأبعاد": "3D body",
+"العضلة": "Muscle",
+"أفضل التمارين": "Best exercises",
+"خريطة العضلات والتمارين": "Muscle and exercise map",
+"المجسم مش ظاهر؟ حاول تاني": "Model not showing? Try again"
 };
