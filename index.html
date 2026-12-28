@@ -3017,7 +3017,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='116';
+const APP_BUILD='117';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -9454,46 +9454,14 @@ window.__rzMotion={can:can,key:viewKey};
      +(!dn.length&&(!pn.length||rest)?'<div class="muted" style="text-align:center;font-size:13px">'+esc(rest?_('النهاردة راحة. العضلات بترتاح وتبني.'):_('ابدأ تمرينك وهتشوف العضلات بتنوّر هنا.'))+'</div>':'')
      +'</div>';
   }
-  /* ---------- أفاتار العضلات: 13 صورة بتلف 360° بنعومة، وعليها إضاءة على العضلات اللي اتمرنت ---------- */
-  const SPR='avatar-360.webp',FW=320,FH=580,AVC=4;
-  /* t = زاوية اللف، i = رقم الخانة في الملف، m = مقلوبة أفقياً، a = تعديل مكان الدراعين */
-  const AVF=[{t:0,i:0,m:0},{t:22,i:1,m:0},{t:40,i:2,m:0},{t:58,i:3,m:0},{t:90,i:4,m:0},{t:130,i:5,m:0},{t:155,i:6,m:0},{t:180,i:7,m:0},{t:205,i:8,m:0},{t:230,i:9,m:0},{t:270,i:10,m:1},{t:302,i:3,m:1},{t:330,i:11,m:0,a:.88}];
-  /* نموذج العضلات: [العضلة، زوج؟، x، y، z، rx، ry، rz، ميل، nx، nz، هامش، أقل ظهور، نصف قطر الحجب] — بيتسقط على كل زاوية */
-  const AVM=[
- ['traps',1,36,110,-6,30,12,14,16, 0,-1, 1.2,.55,60],
- ['traps',0,0,150,-20,16,28,8,0, 0,-1, .1,0,0],
- ['delts',1,75,135,0,22,27,22,0, 0,1, 9,1,80],
- ['chest',1,28,152,14,36,28,18,0, .25,1, .55,0,0],
- ['biceps',1,92,176,8,13,30,11,12, .3,1, .5,0,80],
- ['triceps',1,100,172,-8,12,30,11,12, .3,-1, .5,0,80],
- ['forearms',1,106,232,2,13,36,12,6, 0,1, 9,1,80],
- ['abs',0,0,206,30,26,38,14,0, 0,1, .45,0,0],
- ['obliques',1,38,214,14,12,28,20,0, .8,.6, .4,0,0],
- ['lats',1,40,190,-22,30,42,16,0, .5,-1, .3,0,0],
- ['lowback',0,0,224,-26,30,16,12,0, 0,-1, .35,0,0],
- ['glutes',1,24,267,-26,26,24,20,0, .2,-1, .5,0,0],
- ['quads',1,38,348,12,28,55,22,4, .3,1, .6,0,0],
- ['hams',1,35,345,-14,27,52,20,3, .3,-1, .25,0,0],
- ['calves',1,60,452,-18,17,40,16,4, .3,-1, 1.5,.55,0]
-];
-function avProject(t,ax){
-  ax=ax||1;
-  var p=t*Math.PI/180,c=Math.cos(p),s=Math.sin(p),res={};
-  AVM.forEach(function(e){
-    var g=e[0],pair=e[1],x0=e[2],y=e[3],z=e[4],rx=e[5],ry=e[6],rz=e[7],tilt=e[8],nx=e[9],nz=e[10],m=e[11],vmin=e[12],R0=e[13];
-    (pair?[-1,1]:[1]).forEach(function(sg){
-      var arm=(g==='biceps'||g==='triceps'||g==='forearms'),xx=arm?x0*ax:x0,x=pair?sg*xx:xx,cx=160+x*c+z*s,dep=z*c-x*s;
-      var v=(((pair?sg*nx:nx)*(-s)+nz*c)+m)/(1+m);
-      v=Math.max(vmin,Math.min(1,v));
-      if(R0)v*=Math.max(0,Math.min(1,1+dep/R0));
-      if(pair&&dep<0)v*=1-Math.min(1,-dep/70)*.55;
-      var wx=Math.sqrt(rx*c*rx*c+rz*s*rz*s);
-      (res[g]=res[g]||[]).push([cx,y,Math.max(wx,7),ry,(pair?-sg*tilt:tilt)*c,v]);
-    });
-  });
-  return res;
-}
-  const AVP=AVF.map(f=>avProject(f.t,f.a));
+  /* ---------- أفاتار العضلات: 8 زوايا بتلف 360° بنعومة، وعليها إضاءة على العضلات اللي اتمرنت ---------- */
+  const SPR='avatar-8.webp',FW=320,FH=580,SW=400,SH=725,AVC=4;
+  /* t = زاوية اللف، i = رقم الخانة في الملف، m = مقلوبة أفقياً (الصور 400×725 والإحداثيات المنطقية 320×580) */
+  const AVF=[{t:0,i:0,m:0},{t:45,i:1,m:0},{t:90,i:2,m:0},{t:135,i:3,m:0},{t:180,i:4,m:0},{t:225,i:3,m:1},{t:270,i:5,m:1},{t:315,i:6,m:0}];
+  /* مناطق العضلات على كل صورة: [مركز x, مركز y, نصف عرض, نصف ارتفاع, ميل بالدرجات] */
+  const AVR=[{"traps":[[125,108,28,11,-15],[195,108,28,11,15]],"delts":[[85,136,22,28,10],[235,134,22,28,-10]],"chest":[[132,152,36,28,0],[188,152,36,28,0]],"biceps":[[67,175,13,30,12],[253,175,13,30,-12]],"triceps":[[56,172,7,26,12],[264,172,7,26,-12]],"forearms":[[54,228,13,34,5],[265,228,13,34,-5]],"abs":[[160,205,27,38,0]],"obliques":[[122,215,11,28,-8],[198,215,11,28,8]],"lats":[[106,185,9,24,10],[214,185,9,24,-10]],"quads":[[122,350,28,55,4],[198,345,28,55,-4]],"calves":[[100,458,16,44,4],[222,455,16,44,-4]]},{"traps":[[130,107,26,10,-15],[190,108,20,10,20]],"delts":[[102,135,24,28,5],[208,140,14,22,-10]],"chest":[[152,145,26,24,0],[192,152,22,22,0]],"biceps":[[92,170,12,30,10],[215,185,9,22,-8]],"triceps":[[70,175,8,28,10]],"forearms":[[80,235,13,32,-11],[228,225,11,30,-12]],"abs":[[180,205,22,36,0]],"obliques":[[132,210,12,28,-8],[210,200,7,24,0]],"quads":[[136,342,28,55,14],[192,345,28,54,-10]],"calves":[[100,460,18,42,5],[190,440,18,36,0]]},{"traps":[[147,108,22,12,-20]],"delts":[[160,132,22,26,0]],"chest":[[185,155,22,24,0]],"biceps":[[160,178,9,26,-5]],"triceps":[[140,175,9,28,-5]],"forearms":[[165,240,12,38,-29]],"abs":[[192,208,13,38,0]],"obliques":[[172,215,13,26,0]],"lats":[[132,190,8,24,0]],"lowback":[[137,235,10,15,0]],"glutes":[[135,268,20,25,0]],"quads":[[172,345,22,55,3]],"hams":[[145,345,14,55,0]],"calves":[[135,445,17,38,0]]},{"traps":[[130,112,30,15,-12],[180,108,25,12,15],[135,150,14,28,0]],"delts":[[100,128,18,22,0],[205,122,24,24,0]],"lats":[[118,185,22,38,15],[170,190,32,38,-15]],"triceps":[[205,170,14,32,-10],[88,170,11,30,12]],"forearms":[[233,235,12,36,-19],[88,235,11,34,-18]],"lowback":[[150,225,18,22,0]],"glutes":[[132,266,20,22,0],[160,278,16,18,0]],"hams":[[130,345,24,52,3],[185,340,26,52,-2]],"calves":[[100,440,20,36,0],[178,440,22,36,0]]},{"traps":[[125,115,32,17,-18],[195,115,32,17,18],[160,148,16,28,0]],"delts":[[82,135,24,24,10],[238,135,24,24,-10]],"lats":[[125,190,28,42,20],[195,190,28,42,-20]],"triceps":[[65,170,15,35,28],[255,170,15,35,-28]],"forearms":[[52,232,12,36,8],[262,230,12,36,-14]],"lowback":[[160,222,30,16,0]],"glutes":[[137,267,25,22,0],[185,267,25,22,0]],"hams":[[125,345,26,52,3],[195,345,28,52,-3]],"calves":[[97,450,18,38,0],[222,445,18,38,0]]},{"traps":[[147,108,22,12,-20]],"delts":[[160,132,22,26,0]],"chest":[[185,155,22,24,0]],"biceps":[[160,178,9,26,-5]],"triceps":[[140,175,9,28,-5]],"forearms":[[165,240,12,38,-29]],"abs":[[192,208,13,38,0]],"obliques":[[172,215,13,26,0]],"lats":[[132,190,8,24,0]],"lowback":[[137,235,10,15,0]],"glutes":[[135,268,20,25,0]],"quads":[[172,345,22,55,3]],"hams":[[145,345,14,55,0]],"calves":[[135,445,17,38,0]]},{"traps":[[120,108,20,10,-15],[195,108,28,11,15]],"delts":[[102,145,14,26,0],[225,140,24,28,0]],"chest":[[128,157,22,22,0],[182,155,30,24,0]],"biceps":[[92,182,11,24,12],[232,170,12,28,-12]],"triceps":[[250,170,9,26,-8]],"forearms":[[75,245,12,30,8],[252,225,11,30,15]],"abs":[[152,210,22,34,0]],"obliques":[[115,210,9,24,0],[192,215,12,28,-10]],"quads":[[125,350,28,55,5],[190,345,28,56,-10]],"calves":[[122,450,20,42,0],[220,445,18,42,-6]]}];
+  /* مناطق كل زاوية (الصورة المقلوبة بتتقلب مناطقها كمان): [x, y, rx, ry, ميل, ظهور] */
+  const AVP=AVF.map(f=>{const o={},rg=AVR[f.i];Object.keys(rg).forEach(g=>{o[g]=rg[g].map(e=>[f.m?FW-e[0]:e[0],e[1],e[2],e[3],f.m?-e[4]:e[4],1])});return o});
   const AVI={img:null,ok:false};
   let av=null;
   const RED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -9504,7 +9472,7 @@ function avProject(t,ax){
     for(let i=0;i<AVF.length;i++)if(AVF[i].t<=th)ia=i;
     const ib=(ia+1)%AVF.length,ta=AVF[ia].t,tb=ib?AVF[ib].t:AVF[0].t+360;
     const x=((th-ta+360)%360)/(tb-ta);
-    const wd=Math.max(.4,Math.min(1,1.35-.0225*(tb-ta)));/* مسافة صغيرة بين الزاويتين = دمج متصل، كبيرة = دمج أضيق علشان ما يبانش خيال مزدوج */
+    const wd=Math.max(.5,Math.min(1,1.7-.025*(tb-ta)));/* مسافة صغيرة بين الزاويتين = دمج متصل، كبيرة = دمج أضيق علشان ما يبانش خيال مزدوج */
     return {ia:ia,ib:ib,x:x,w:smooth((x-.5)/wd+.5)};
   }
   function avLoad(){
@@ -9557,7 +9525,7 @@ function avProject(t,ax){
     function drawFr(c,f,al,S,ox,oy){
       c.save();c.globalAlpha=al;
       if(f.m){c.translate(ox+FW*S,oy);c.scale(-S,S)}else{c.translate(ox,oy);c.scale(S,S)}
-      c.drawImage(AVI.img,(f.i%AVC)*FW,Math.floor(f.i/AVC)*FH,FW,FH,0,0,FW,FH);
+      c.drawImage(AVI.img,(f.i%AVC)*SW,Math.floor(f.i/AVC)*SH,SW,SH,0,0,FW,FH);
       c.restore();
     }
     function draw(now){
@@ -9572,7 +9540,7 @@ function avProject(t,ax){
       m.beginPath();m.ellipse(W/2,fy,FW*S*.44,FW*S*.07,0,0,6.2832);m.fillStyle='rgba(0,0,0,.35)';m.fill();
       m.lineWidth=1.5*dpr;m.strokeStyle='rgba(255,255,255,.16)';m.stroke();
       const seg=avSeg(s0.th),w=seg.w,two=w>.002&&w<.998,dom=w<.5?seg.ia:seg.ib;
-      for(let i=0;i<AVF.length;i++){m.beginPath();m.arc(W/2+(i-(AVF.length-1)/2)*9*dpr,H-9*dpr,(i===dom?3.2:2)*dpr,0,6.2832);m.fillStyle=i===dom?'rgba(255,255,255,.9)':'rgba(255,255,255,.28)';m.fill()}
+      for(let i=0;i<AVF.length;i++){m.beginPath();m.arc(W/2+(i-(AVF.length-1)/2)*12*dpr,H-9*dpr,(i===dom?3.2:2)*dpr,0,6.2832);m.fillStyle=i===dom?'rgba(255,255,255,.9)':'rgba(255,255,255,.28)';m.fill()}
       if(!AVI.ok)return;
       const sc=s0.sc,sel=s0.sel,pulse=RED()?1:(.86+.14*Math.sin(now/380));
       const any=GR.some(g=>sc.done[g]||sc.plan[g]||g===sel);
@@ -9602,7 +9570,7 @@ function avProject(t,ax){
         };
         if(two){glowFor(seg.ia,1-w);glowFor(seg.ib,w)}else glowFor(dom,1);
         q.globalCompositeOperation='destination-in';drawFr(q,AVF[dom],1,S,ox,oy);q.globalCompositeOperation='source-over';
-        f.globalCompositeOperation='source-atop';f.fillStyle='rgba(6,9,15,.4)';f.fillRect(0,0,W,H);
+        f.globalCompositeOperation='source-atop';f.fillStyle='rgba(6,9,15,.26)';f.fillRect(0,0,W,H);
         f.globalCompositeOperation='screen';f.drawImage(gl,0,0);f.globalCompositeOperation='source-over';
       }
       m.drawImage(fig,0,0);
@@ -9636,7 +9604,7 @@ function avProject(t,ax){
     cv.addEventListener('pointermove',e=>{if(!s0.drag)return;const d=e.clientX-s0.lx;s0.lx=e.clientX;s0.th=((s0.th+d*.95)%360+360)%360;s0.vel=Math.max(-420,Math.min(420,d*28));s0.idle=0;s0.dirty=true});
     const up=()=>{s0.drag=false;s0.idle=0};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){s0.tgt=(((s0.th+(e.key==='ArrowLeft'?-22.5:22.5))%360)+360)%360;s0.idle=0;s0.vel=0;e.preventDefault()}});
+    cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){s0.tgt=(((s0.th+(e.key==='ArrowLeft'?-45:45))%360)+360)%360;s0.idle=0;s0.vel=0;e.preventDefault()}});
     s0.draw=()=>draw(performance.now());
     requestAnimationFrame(loop);
     return s0;

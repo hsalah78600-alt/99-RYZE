@@ -1,7 +1,7 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v116';
+const CACHE = 'hassanfit-v117';
 const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'ryze-theme.css', 'exercises.js',
-  'avatar-360.webp', 'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
+  'avatar-8.webp', 'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
