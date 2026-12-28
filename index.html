@@ -2719,7 +2719,7 @@ function accUi(){
 function adhBar(c){
   const a=(c.summary||{}).adh;if(!a||typeof a.all!=='number')return '';
   const col=a.all>=70?'var(--good,#16a34a)':a.all>=40?'var(--accent)':'var(--danger)';
-  return '<div style="margin-top:8px"><div class="row sp muted" style="font-size:12px"><span>'+_('الالتزام آخر 7 أيام')+'</span><b class="num" style="color:'+col+'">'+a.all+'%</b></div><div style="height:6px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden"><div style="width:'+a.all+'%;height:100%;background:'+col+'"></div></div></div>';
+  return '<div style="margin-top:8px"><div class="row sp muted" style="font-size:12px"><span>'+_('الالتزام آخر 7 أيام')+'</span><b class="num" style="color:'+(a.all<40?'var(--danger-t,var(--danger))':col)+'">'+a.all+'%</b></div><div style="height:6px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden"><div style="width:'+a.all+'%;height:100%;background:'+col+'"></div></div></div>';
 }
 /* ===== broadcast / reminders ===== */
 const bcToday=()=>parseKey(dkey());
@@ -3017,7 +3017,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='115';
+const APP_BUILD='116';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);

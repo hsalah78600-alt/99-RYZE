@@ -23,7 +23,7 @@ html:root:root{
 
   /* ربط التوكنز القديمة بالجديدة (علشان كل المكونات تتلوّن تلقائي) */
   --bg:var(--ryze-bg); --surface:#1D2025; --surface2:#262930; --fg:var(--ryze-text); --muted:var(--ryze-text2); --line:var(--ryze-border);
-  --accent:#E4E0D8; --accent-fg:var(--ryze-steel-ink); --flame:#C2BDB3; --ok:var(--ryze-ok); --danger:var(--ryze-danger);
+  --accent:#E4E0D8; --accent-fg:var(--ryze-steel-ink); --flame:#C2BDB3; --ok:var(--ryze-ok); --danger:var(--ryze-danger); --danger-t:#FF6B68;
   --display:var(--ryze-font); --body:var(--ryze-font);
   color-scheme:dark;
 }
@@ -237,7 +237,7 @@ html[data-theme="light"]:root:root{
   --ryze-text:#162030; --ryze-text2:#505C6E;
   --ryze-ok:#187A34; --ryze-warn:#B7791F; --ryze-danger:#C62828;
   --bg:#EBEEF3; --surface:#FFFFFF; --surface2:#E6EBF1; --fg:#162030; --muted:#505C6E; --line:rgba(22,32,48,.14);
-  --accent:#1B2330; --accent-fg:#FFFFFF; --flame:#3B4656; --ok:#187A34; --danger:#C62828;
+  --accent:#1B2330; --accent-fg:#FFFFFF; --flame:#3B4656; --ok:#187A34; --danger:#C62828; --danger-t:#C62828;
   color-scheme:light}
 html[data-theme="light"]{background:var(--ryze-canvas)}
 html[data-theme="light"] body{background:linear-gradient(180deg,#F8FAFC 0%,#EEF1F6 35%,#EBEEF3 100%);color:var(--ryze-text)}
@@ -262,7 +262,7 @@ html[data-theme="light"] .item,html[data-theme="light"] .frow{border-top-color:r
 html[data-theme="light"] body :is(.btn:not(.alt):not(.line):not(.danger):not(.ghost),.chip.on,button.rzbtn,.rzbtn){background:linear-gradient(145deg,#4B5565 0%,#1B2330 100%);color:#FFFFFF;font-weight:700;border:1px solid #1B2330;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(22,32,48,.22)}
 html[data-theme="light"] body :is(.btn:not(.alt):not(.line):not(.danger),.chip.on) :is(.eic,svg){color:#FFFFFF}
 html[data-theme="light"] body :is(.btn.alt,.btn.line){background:#FFFFFF;color:var(--ryze-text);border:1px solid rgba(22,32,48,.22);box-shadow:none}
-html[data-theme="light"] body .btn.danger{background:rgba(198,40,40,.06);color:#C62828;border-color:#C62828}
+html[data-theme="light"] body .btn.danger{background:rgba(198,40,40,.06);color:#B71C1C;border-color:#C62828}
 html[data-theme="light"] .btn.danger:active{background:rgba(198,40,40,.14)}
 html[data-theme="light"] .rest{background:var(--ryze-steel);color:#FFFFFF;box-shadow:0 8px 24px rgba(22,32,48,.28)}
 html[data-theme="light"] .rest .btn{background:#FFFFFF;color:#162030;box-shadow:none}
