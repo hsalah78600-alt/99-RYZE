@@ -260,7 +260,11 @@ const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.get
 const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEY='hassanfit.v2',KEY1='hassanfit.v1';
-const AR=(d,o)=>d.toLocaleDateString(LANG==='en'?({en:'en-US',fr:'fr-FR',es:'es-ES',de:'de-DE',tr:'tr-TR',it:'it-IT',pt:'pt-BR',ru:'ru-RU'}[UIL]||'en-US'):'ar-EG-u-nu-latn',o);
+const _ARF={};
+const AR=(d,o)=>{const loc=LANG==='en'?({en:'en-US',fr:'fr-FR',es:'es-ES',de:'de-DE',tr:'tr-TR',it:'it-IT',pt:'pt-BR',ru:'ru-RU'}[UIL]||'en-US'):'ar-EG-u-nu-latn';
+  /* نفس النتيجة بس من غير ما نبني منسّق التاريخ من الأول في كل مرة (ده كان بياخد وقت في فتح التطبيق) */
+  if(o&&(o.weekday||o.year||o.month||o.day)&&d instanceof Date&&!isNaN(d)){try{const k=loc+JSON.stringify(o);return(_ARF[k]||(_ARF[k]=new Intl.DateTimeFormat(loc,o))).format(d)}catch(e){}}
+  return d.toLocaleDateString(loc,o)};
 
 /* ================= data ================= */
 const EXS=[
@@ -314,7 +318,7 @@ const FOODS=((window.FOODDB||'')+'\n'+(window.FOODDB2||'')).split('\n').map(l=>l
   const f={cat:a[0],n:a[1],e:a[2],k:+a[3],p:+a[4],c:+a[5],f:+a[6],u:a[0]==='drk'?'ml':'g',
     s:(a[7]||'').split(',').filter(Boolean).map(x=>{const q=x.split(':');return{a:q[0],e:q[1],g:+q[2]}})};
   f.q=norm(f.n+' '+f.e);return f;
-}).filter((f,i,a)=>a.findIndex(x=>norm(x.n)===norm(f.n))===i);
+}).filter(function(f){const k=norm(f.n);if(this.has(k))return false;this.add(k);return true},new Set());
 const CATS=[['all','الكل'],['fav',_('المفضلة')],['mine',_('أصنافي')],['egy',_('أكلات مصرية')],['meat',_('لحوم')],['poul',_('دواجن')],['fish',_('أسماك ومأكولات بحرية')],['egg',_('بيض')],['dairy',_('ألبان وأجبان')],['grain',_('نشويات وخبز')],['leg',_('بقوليات')],['veg',_('خضار')],['fruit',_('فاكهة')],['nut',_('مكسرات وبذور')],['oil',_('زيوت ودهون')],['swt',_('حلويات وسناكس')],['fast',_('وجبات سريعة')],['drk',_('مشروبات')],['sup',_('مكملات')],['misc',_('صلصات وإضافات')]];
 const MEALS=['فطار','غدا','عشا','سناكس'];
 const CARDIO=[['walk',_('مشي'),3.5],['run',_('جري'),9.8],['bike',_('عجلة'),7.5],['swim',_('سباحة'),6],['rope',_('نط حبل'),11],['ell',_('إليبتيكال'),5],['hike',_('مشي صاعد'),6],['hiit','HIIT',8],['foot',_('كرة قدم'),7.5],['yoga',_('يوجا'),2.5],['rowm',_('تجديف'),7]];
@@ -3017,7 +3021,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='117';
+const APP_BUILD='118';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -6540,21 +6544,29 @@ function rzComp(){
   const kr=t.kcal>0?tot.k/t.kcal:0,kc=Math.max(0,Math.min(1,kr<=1?kr:1-(kr-1)));
   const wr=g>0?Math.min(1,w/g):0;
   return{pct:Math.round((wo+kc+wr)/3*100),wo,kc,wr,tot,t,w,g}}
+const RZR=[{r:112,k:'wo',g:'rzo'},{r:88,k:'kc',g:'rzs'},{r:64,k:'wr',g:'rzb'}];
 function rzRing(c){
-  const R=104,C0=2*Math.PI*R,p=Math.max(0,Math.min(100,c.pct));
-  return '<svg viewBox="0 0 280 280" class="rzring" role="img" aria-label="'+p+'%"><defs>'
-   +'<linearGradient id="rzst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F9FC"/><stop offset=".45" stop-color="#9AA4B2"/><stop offset=".7" stop-color="#E9EEF4"/><stop offset="1" stop-color="#7C8794"/></linearGradient>'
-   +'<radialGradient id="rzdisc" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1B222C"/><stop offset="1" stop-color="#0A0D12"/></radialGradient></defs>'
-   +'<circle class="rzc0" cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.5"/>'
-   +'<circle class="rzc1" cx="140" cy="140" r="'+R+'" fill="none" stroke="#10151C" stroke-width="30"/>'
-   +'<circle class="rzc2" cx="140" cy="140" r="'+R+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="30"/>'
-   +(p>0?'<circle class="rzc3" cx="140" cy="140" r="'+R+'" fill="none" stroke="url(#rzst)" stroke-width="24" stroke-linecap="round" stroke-dasharray="'+Math.max(2,(C0*p/100-6)).toFixed(1)+' '+C0.toFixed(1)+'" transform="rotate(-88 140 140)" style="filter:drop-shadow(0 0 7px rgba(240,246,252,.45))"/>':'')
-   +'<circle class="rzc4" cx="140" cy="140" r="82" fill="url(#rzdisc)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/></svg>'}
-function rzCallouts(c){
-  const kcal=fmt(c.tot.k)+' / '+fmt(c.t.kcal),wl=(Math.round(c.w/100)/10)+'L';
-  return '<div class="rzco rzco1"><b>'+esc(_('تمرين اليوم'))+'</b><span>('+esc(c.wo?_('مكتمل'):_('لسه'))+')</span></div>'
-   +'<div class="rzco rzco2"><b>'+esc(_('السعرات'))+'</b><span class="num">'+kcal+' '+esc(_('سعرة'))+'</span></div>'
-   +'<div class="rzco rzco3"><b>'+esc(_('الماء'))+'</b><span class="num">('+wl+')</span></div>'}
+  const p=Math.max(0,Math.min(100,c.pct));
+  let s='<svg viewBox="0 0 260 260" class="rzring" role="img" aria-label="'+p+'%"><defs>';
+  RZR.forEach(a=>{s+='<linearGradient id="'+a.g+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--'+a.g+'1)"/><stop offset="1" style="stop-color:var(--'+a.g+'2)"/></linearGradient>'});
+  s+='</defs>';
+  RZR.forEach(a=>{
+    const C0=2*Math.PI*a.r,f=Math.max(0,Math.min(1,+c[a.k]||0));
+    s+='<circle class="rzk rzk-'+a.g.slice(2)+'" cx="130" cy="130" r="'+a.r+'"/>';
+    if(f>0.001)s+='<circle class="rza" data-k="'+a.k+'" data-c="'+C0.toFixed(2)+'" data-f="'+f.toFixed(4)+'" cx="130" cy="130" r="'+a.r+'" stroke="url(#'+a.g+'g)" stroke-dasharray="'+(C0*f).toFixed(2)+' '+C0.toFixed(2)+'" transform="rotate(-90 130 130)"/>'});
+  return s+'</svg>'}
+const RZI={dumb:'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12',fire:'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',drop:'M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z'};
+function rzIc(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+RZI[n]+'"/></svg>'}
+function rzStats(c){
+  const lt=v=>(Math.round(v/100)/10)+'L';
+  const tile=(cl,ic,lbl,val,sub,f,cu)=>'<div class="rzstat rzs-'+cl+'"><div class="rzsh"><i class="rzsi">'+rzIc(ic)+'</i><span>'+esc(lbl)+'</span></div>'
+    +'<b class="num"'+(cu||'')+'>'+val+'</b><small class="num">'+(sub||'&nbsp;')+'</small><div class="rzpb"><i data-f="'+f.toFixed(4)+'" style="transform:scaleX('+f.toFixed(4)+')"></i></div></div>';
+  return '<div class="rzstats">'
+   +tile('o','dumb',_('تمرين'),esc(c.wo?_('مكتمل'):_('لسه')),'',c.wo,'')
+   +tile('s','fire',_('السعرات'),fmt(c.tot.k),'<bdi dir="ltr">/ '+fmt(c.t.kcal)+'</bdi>',c.kc,' data-pk="k" data-cu="'+Math.round(c.tot.k)+'" data-cf="n"')
+   +tile('b','drop',_('الماء'),lt(c.w),'<bdi dir="ltr">/ '+lt(c.g)+'</bdi>',c.wr,' data-pk="w" data-cu="'+Math.round(c.w)+'" data-cf="l"')
+   +'</div>'}
+function rzHello(){const h=new Date().getHours();return h>=5&&h<12?'صباح الخير':h>=17?'مساء الخير':'أهلاً بك'}
 function rzNextMeal(){
   const k=dkey(),logged=new Set(dayMeals(k).map(m=>m.meal)),main=['فطار','غدا','عشا'];
   const left=main.filter(m=>!logged.has(m));
@@ -6592,8 +6604,9 @@ FX.rzmeal=function(d){U.meal=d.v;const b=document.querySelector('#nav button[dat
   const bell=(!isCoach()&&C.profile&&C.profile.coachId)?'<button class="dbell" data-act="tab" data-v="coach" aria-label="'+esc(_('مدربي'))+'">'+(dashUnread()?'<i class="nd"></i>':'')+'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></button>':'';
   const day=AR(new Date(),{weekday:'long'});
   const top='<div id="rzTop"><div class="rzbar">'+avHtml({name:S.profile&&S.profile.name,avatar:(C.profile&&C.profile.avatar)||''},40)+bell+'</div>'
-   +'<div class="rzgreet"><div><div class="rzday">'+esc(_('اليوم'))+' - '+esc(day)+'</div><h2 class="rzname">'+esc(_('أهلاً بك'))+(nm?'، '+esc(nm):'')+'</h2></div><span class="rzpill"><b class="num">'+n+'</b> '+esc(_('يوم التزام'))+'</span></div>'
-   +'<div class="rzhero">'+rzRing(c)+'<div class="rzmid"><b class="num">'+c.pct+'%</b><span>'+esc(_('معدل الالتزام اليومي'))+'</span></div>'+rzCallouts(c)+'</div>'
+   +'<div class="rzgreet"><div><div class="rzday">'+esc(_('اليوم'))+' - '+esc(day)+'</div><h2 class="rzname'+((_(rzHello())+nm).length>14?' sm':'')+'">'+esc(_(rzHello()))+(nm?(LANG==='ar'?'، ':', ')+esc(nm):'')+'</h2></div><span class="rzpill'+(n>0?' hot':'')+'"><i class="rzfl">'+rzIc('fire')+'</i><b class="num">'+n+'</b> '+esc(_('يوم التزام'))+'</span></div>'
+   +'<div class="rzhero'+(c.pct>=100?' full':'')+'"><div class="rzglow"></div><div class="rzsweep"></div>'+rzRing(c)+'<div class="rzmid"><b class="num" data-pk="pct" data-cu="'+c.pct+'" data-cf="p">'+c.pct+'%</b><span>'+esc(_('معدل الالتزام اليومي'))+'</span></div></div>'
+   +rzStats(c)
    +rzWorkoutCard()+rzMealCard()+'</div>';
   return top+rest+'<i id="rzEnd" hidden></i>'}}
 
@@ -8576,9 +8589,14 @@ function ctx(){try{
   if(isCoach())return{role:'coach',id:U.cc.tab,k:'k:'+U.cc.tab};
   return{role:'client',id:S.tab,k:'c:'+S.tab}}catch(e){return null}}
 const ST=()=>(S.settings=S.settings||{});
-const seen=k=>{const s=ST();return !!(s.tgOff||(s.tgSeen&&s.tgSeen[k]))};
-function mark(k){const s=ST();s.tgSeen=s.tgSeen||{};if(!s.tgSeen[k]){s.tgSeen[k]=1;try{save()}catch(e){}}}
-function markOff(){const s=ST();s.tgOff=1;try{save()}catch(e){}}
+/* «اتشاف» بيتخزن في مكانين: إعدادات الحساب (بتتزامن مع الحساب) + مفتاح صغير مستقل على الجهاز.
+   المفتاح المستقل مبيتأثرش بمزامنة السحابة ولا بحفظ البيانات الكبيرة، فالشرح مش بيرجع يظهر تاني كل ما التطبيق يتفتح. */
+const DEVK='rz_tg1';
+const devGet=()=>{try{return JSON.parse(localStorage.getItem(DEVK)||'{}')||{}}catch(e){return{}}};
+const devSet=(k,v)=>{try{const d=devGet();d[k]=v;localStorage.setItem(DEVK,JSON.stringify(d))}catch(e){}};
+const seen=k=>{const s=ST(),d=devGet();return !!(s.tgOff||d.off||(s.tgSeen&&s.tgSeen[k])||d[k])};
+function mark(k){devSet(k,1);const s=ST();s.tgSeen=s.tgSeen||{};if(!s.tgSeen[k]){s.tgSeen[k]=1;try{save()}catch(e){}}}
+function markOff(){devSet('off',1);const s=ST();s.tgOff=1;try{save()}catch(e){}}
 
 /* ---------- ستايل ---------- */
 const css=document.createElement('style');
@@ -8754,8 +8772,8 @@ function viewKey(){
 function enter(){
   const m=document.getElementById('main');if(!m)return;
   const kids=[...m.children].filter(e=>!/^(STYLE|SCRIPT|I)$/.test(e.tagName)).slice(0,10);
-  kids.forEach((e,i)=>anim(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:360,delay:Math.min(i,8)*40}));
-  m.querySelectorAll('.rzc3,.dprg').forEach(c=>{const d=c.getAttribute('stroke-dasharray');if(d)anim(c,[{strokeDasharray:'0 700'},{strokeDasharray:d}],{duration:900,delay:120})});
+  kids.forEach((e,i)=>{if(e.id==='rzTop')return;anim(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:360,delay:Math.min(i,8)*40})});
+  m.querySelectorAll('.dprg').forEach(c=>{const d=c.getAttribute('stroke-dasharray');if(d)anim(c,[{strokeDasharray:'0 700'},{strokeDasharray:d}],{duration:900,delay:120})});
   const rtl=document.documentElement.dir==='rtl';
   m.querySelectorAll('.bar>i,.dtr>i').forEach(b=>{b.style.transformOrigin=rtl?'100% 50%':'0 50%';anim(b,[{transform:'scaleX(0)'},{transform:'none'}],{duration:650,delay:150})});
   const n=document.querySelector('#nav button.on svg');
@@ -8778,6 +8796,77 @@ st.textContent='@media (prefers-reduced-motion:no-preference){'
  +'@keyframes rzToast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}}';
 document.head.appendChild(st);
 window.__rzMotion={can:can,key:viewKey};
+})();
+
+/* ===== build 118: حركة الرئيسية =====
+   دخول: الحلقات الثلاث بتتملي واحدة ورا التانية، النسبة والأرقام بتعدّ لحد قيمتها، الكروت الصغيرة بتطلع بنطّة خفيفة.
+   تحديث (مثلاً بعد تسجيل ماء): الحلقة والرقم بيتحركوا من القيمة القديمة للجديدة بس، من غير ما كل حاجة تتعاد.
+   كله transform/opacity وstroke، وبيتقفل لو الجهاز مظبوط على «تقليل الحركة». */
+(function(){
+const EASE='cubic-bezier(.22,1,.36,1)',SPRING='cubic-bezier(.34,1.56,.64,1)';
+const can=()=>!!(window.__rzMotion&&window.__rzMotion.can());
+const A=(el,kf,o)=>{try{return el.animate(kf,Object.assign({easing:EASE,fill:'backwards'},o))}catch(e){return null}};
+const FF={p:v=>Math.round(v)+'%',n:v=>fmt(v),l:v=>(Math.round(v/100)/10)+'L'};
+let P=null;
+const Z=()=>({wo:0,kc:0,wr:0,pct:0,k:0,w:0});
+function cu(el,from,to,dur,delay){
+  if(!el||from===to)return;
+  const f=FF[el.dataset.cf]||FF.n;el.textContent=f(from);
+  const t0=performance.now()+delay;
+  (function step(now){
+    if(now<t0){requestAnimationFrame(step);return}
+    const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=f(from+(to-from)*e);
+    if(k<1)requestAnimationFrame(step);else el.textContent=f(to)})(performance.now())}
+function arcAnim(a,pf,f,dur,delay){
+  const C0=+a.dataset.c,from=pf>0.001?(C0*pf).toFixed(2):'0.01',to=(C0*f).toFixed(2);
+  const kf=pf>0.001?[{strokeDasharray:from+' '+C0},{strokeDasharray:to+' '+C0}]:[{strokeDasharray:'0.01 '+C0,opacity:0},{opacity:1,offset:.06},{strokeDasharray:to+' '+C0,opacity:1}];
+  A(a,kf,{duration:dur,delay:delay})}
+function homeFx(was){
+  const top=document.getElementById('rzTop');
+  if(!top){P=null;return}
+  const now=Date.now();
+  [['--p7',7000],['--p6',6000],['--p26',2600],['--p34',3400]].forEach(a=>top.style.setProperty(a[0],'-'+(now%a[1])+'ms'));
+  const cur=Z();
+  top.querySelectorAll('.rza').forEach(a=>{cur[a.dataset.k]=+a.dataset.f});
+  top.querySelectorAll('[data-pk]').forEach(e=>{cur[e.dataset.pk]=+e.dataset.cu});
+  const enter=!(was&&P),prev=enter?Z():P;
+  P=cur;
+  if(!can())return;
+  const rtl=document.documentElement.dir==='rtl',dx=rtl?14:-14;
+  const q=s=>top.querySelector(s),qa=s=>[...top.querySelectorAll(s)];
+  const arcs=qa('.rza'),tiles=qa('.rzstat');
+  if(enter){
+    const sw=q('.rzsweep');if(sw)sw.classList.add('go');
+    const bar=q('.rzbar');if(bar)A(bar,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:340});
+    const dy=q('.rzday');if(dy)A(dy,[{opacity:0,transform:'translateX('+dx+'px)'},{opacity:1,transform:'none'}],{duration:420,delay:60});
+    const nm=q('.rzname');if(nm)A(nm,[{opacity:0,transform:'translateX('+dx+'px)'},{opacity:1,transform:'none'}],{duration:480,delay:120});
+    const pl=q('.rzpill');if(pl)A(pl,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:560,delay:240,easing:SPRING});
+    qa('.rzk').forEach((k,i)=>A(k,[{opacity:0},{opacity:1}],{duration:420,delay:i*90}));
+    arcs.forEach(a=>{const i=RZR.findIndex(r=>r.k===a.dataset.k);arcAnim(a,0,+a.dataset.f,1150,200+i*150)});
+    const pc=q('.rzmid b');if(pc)cu(pc,0,cur.pct,1150,260);
+    const lb=q('.rzmid span');if(lb)A(lb,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:420,delay:620});
+    tiles.forEach((t,i)=>{
+      A(t,[{opacity:0,transform:'translateY(20px) scale(.94)'},{opacity:1,transform:'none'}],{duration:580,delay:480+i*100,easing:SPRING});
+      const v=t.querySelector('b[data-cu]');if(v)cu(v,0,+v.dataset.cu,950,560+i*100);
+      const b=t.querySelector('.rzpb i');if(b)A(b,[{transform:'scaleX(0)'},{transform:'scaleX('+b.dataset.f+')'}],{duration:900,delay:620+i*100})});
+    [['.rzwo',820],['.rzml',920]].forEach(a=>{const e=q(a[0]);if(e)A(e,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:520,delay:a[1]})});
+    qa('.rzwo .rzdot.on').forEach((d,i)=>A(d,[{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:1100+i*80,easing:SPRING}));
+    qa('.rzwo .rzln.on').forEach((d,i)=>{d.style.transformOrigin=rtl?'100% 50%':'0 50%';A(d,[{transform:'scaleX(0)'},{transform:'none'}],{duration:360,delay:1060+i*80})});
+    return}
+  /* تحديث في نفس الصفحة: بس اللي اتغيّر */
+  let moved=false;
+  arcs.forEach(a=>{const k=a.dataset.k,f=+a.dataset.f;if(Math.abs(prev[k]-f)>0.0005){arcAnim(a,prev[k],f,800,0);moved=true}});
+  tiles.forEach(t=>{
+    const v=t.querySelector('b[data-cu]'),b=t.querySelector('.rzpb i'),pk=v&&v.dataset.pk;
+    if(v&&Math.abs(prev[pk]-cur[pk])>0.5)cu(v,prev[pk],cur[pk],800,0);
+    if(b){const f=+b.dataset.f,pf=pk==='k'?prev.kc:pk==='w'?prev.wr:prev.wo;if(Math.abs(pf-f)>0.0005)A(b,[{transform:'scaleX('+pf+')'},{transform:'scaleX('+f+')'}],{duration:800})}});
+  const pc=q('.rzmid b');
+  if(pc&&prev.pct!==cur.pct){cu(pc,prev.pct,cur.pct,800,0);A(pc,[{transform:'scale(1)'},{transform:'scale(1.1)',offset:.4},{transform:'scale(1)'}],{duration:700,fill:'none',easing:'ease-out'})}
+  const hero=q('.rzhero');
+  if(hero&&prev.pct<100&&cur.pct>=100)A(hero,[{transform:'scale(1)'},{transform:'scale(1.07)',offset:.4},{transform:'scale(1)'}],{duration:800,fill:'none',easing:SPRING})}
+{const o=render;render=function(){const was=!!document.querySelector('#rzTop .rza');const r=o.apply(this,arguments);try{homeFx(was)}catch(e){}return r}}
+window.__rzHome={prev:()=>P&&Object.assign({},P)};
 })();
 
 /* كارت «إعدادات التطبيق» (الشكل واللغة) وكارت «عملاء من غير مدرب» للأدمن يفضلوا مفتوحين أول مرة علشان يتلاقوا من غير ما حد يدوّر */
@@ -9725,7 +9814,7 @@ window.__rzMotion={can:can,key:viewKey};
   function post(){
     const c=document.getElementById('wcup');if(!c){return}
     const k=dkey(),g=waterGoalMl(),w=S.water[k]||0,l=lvl(w,g),wl=c.querySelector('.wl');
-    if(wl){void wl.getBoundingClientRect();wl.style.transform='translateY('+ty(l)+'px)';wl.style.opacity=l>0?'1':'0'}
+    if(wl){const l0=(last&&last.k===k)?last.v:0;if(ty(l0)!==ty(l)){void wl.getBoundingClientRect();wl.style.transform='translateY('+ty(l)+'px)'}wl.style.opacity=l>0?'1':'0'}
     const crossed=last&&last.k===k&&last.ml<g&&w>=g;
     last={k:k,v:l,ml:w};
     if(crossed){c.classList.add('wdone');burst(c);try{toast(_('برافو! خلّصت هدف المياه النهاردة 💧'))}catch(e){}setTimeout(()=>c.classList.remove('wdone'),2400)}
