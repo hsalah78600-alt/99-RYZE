@@ -2621,5 +2621,8 @@ window.EN={
 "السعرات آخر 7 أيام": "Calories, last 7 days",
 "العضلة": "Muscle",
 "أفضل التمارين": "Best exercises",
-"خريطة العضلات والتمارين": "Muscle and exercise map"
+"خريطة العضلات والتمارين": "Muscle and exercise map",
+"أمامي": "Front",
+"خلفي": "Back",
+"جسم من الأمام ومن الخلف بيوضّح العضلات اللي بتتمرن النهاردة.": "Body from the front and the back, showing the muscles you train today."
 };
