@@ -350,11 +350,11 @@ window.exThumb=function(id){var x=byId[id];if(!x||!x.img)return '';return '<img 
 window.exAll=function(){return window.FEDB.map(function(x){return byId['fe_'+x.i]})};
 var feAll=null;
 function loadAll(){if(!feAll)feAll=fetch(RAW+'dist/exercises.json').then(function(r){if(!r.ok)throw 0;return r.json()});return feAll}
-var T={ar:{load:'جاري تحميل الشرح…',fail:'الشرح مش متاح دلوقتي. شوف الفيديو بالزرار اللي تحت.',en:'الشرح بالإنجليزي (من مصدر مجاني):',noimg:'الصورة مش متاحة. تأكد إن النت شغال.',src:'مصدر الصور: free-exercise-db (مجاني)',musc:'العضلة'},
- en:{load:'Loading instructions…',fail:'Instructions unavailable right now. Use the video button below.',en:'Instructions (free source):',noimg:'Image unavailable. Check your internet connection.',src:'Images: free-exercise-db (free)',musc:'Muscle'}};
-T.fr=Object.assign({},T.en,{load:'Chargement des instructions…',fail:'Instructions indisponibles pour le moment. Utilisez le bouton vidéo ci-dessous.',en:'Instructions en anglais (source libre) :',noimg:'Image indisponible. Vérifiez votre connexion.',src:'Images : free-exercise-db (libre)',musc:'Muscle'});
-T.es=Object.assign({},T.en,{load:'Cargando instrucciones…',fail:'Instrucciones no disponibles ahora. Usa el botón de video de abajo.',en:'Instrucciones en inglés (fuente libre):',noimg:'Imagen no disponible. Revisa tu conexión.',src:'Imágenes: free-exercise-db (libre)',musc:'Músculo'});
-T.ru=Object.assign({},T.en,{load:'Загрузка инструкции…',fail:'Инструкция сейчас недоступна. Используйте кнопку видео ниже.',en:'Инструкция на английском (свободный источник):',noimg:'Изображение недоступно. Проверьте интернет.',src:'Изображения: free-exercise-db (свободные)',musc:'Мышца'});
+var T={ar:{load:'جاري تحميل الشرح…',fail:'الشرح مش متاح دلوقتي. شوف الفيديو بالزرار اللي تحت.',en:'الشرح بالإنجليزي:',noimg:'الصورة مش متاحة. تأكد إن النت شغال.',src:'مصدر الصور: free-exercise-db (مجاني)',musc:'العضلة'},
+ en:{load:'Loading instructions…',fail:'Instructions unavailable right now. Use the video button below.',en:'Instructions (English):',noimg:'Image unavailable. Check your internet connection.',src:'Images: free-exercise-db (free)',musc:'Muscle'}};
+T.fr=Object.assign({},T.en,{load:'Chargement des instructions…',fail:'Instructions indisponibles pour le moment. Utilisez le bouton vidéo ci-dessous.',en:'Instructions en anglais :',noimg:'Image indisponible. Vérifiez votre connexion.',src:'Images : free-exercise-db (libre)',musc:'Muscle'});
+T.es=Object.assign({},T.en,{load:'Cargando instrucciones…',fail:'Instrucciones no disponibles ahora. Usa el botón de video de abajo.',en:'Instrucciones en inglés:',noimg:'Imagen no disponible. Revisa tu conexión.',src:'Imágenes: free-exercise-db (libre)',musc:'Músculo'});
+T.ru=Object.assign({},T.en,{load:'Загрузка инструкции…',fail:'Инструкция сейчас недоступна. Используйте кнопку видео ниже.',en:'Инструкция на английском:',noimg:'Изображение недоступно. Проверьте интернет.',src:'Изображения: free-exercise-db (свободные)',musc:'Мышца'});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 window.exMedia=function(x,lang){
   var t=T[lang]||(lang==='ar'?T.ar:T.en),box=document.getElementById('exanim'),st=document.getElementById('exsteps');

@@ -1852,7 +1852,6 @@ window.EN={
 "أو": "or",
 "اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني": "Permission is on but the device couldn't be registered. Refresh and try again",
 "افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل": "Open the app from its home-screen icon so notifications can work",
-"الـ service worker مش شغال. حدّث الصفحة وجرّب تاني": "The service worker isn't running. Refresh the page and try again",
 "محاولات كتير غلط. جرّب بعد {n} دقيقة": "Too many wrong attempts. Try again in {n} min",
 "تحليل InBody": "InBody analysis",
 "ارفع صورة ورقة InBody بتاعتك. مدربك بس هو اللي بيشوفها.": "Upload a photo of your InBody sheet. Only your coach can see it.",
@@ -2609,7 +2608,6 @@ window.EN={
 "روتينات محفوظة": "Saved routines",
 "مفيش تمارين متسجلة.": "No workouts logged.",
 "العميل لسه معملش مزامنة لبياناته.": "The client hasn’t synced their data yet.",
-"تعذر تحميل بيانات العميل. لو الخطأ «صلاحيات»، انشر قواعد Firebase المحدّثة (ملف firestore.rules.txt) من Firebase Console ← Rules ← Publish.": "Couldn’t load the client’s data. If the error is about permissions, publish the updated Firebase rules (firestore.rules.txt) from Firebase Console → Rules → Publish.",
 "أيام في الأسبوع": "days a week",
 "مجموعة": "sets",
 "سنة": "yrs",
@@ -2624,5 +2622,16 @@ window.EN={
 "خريطة العضلات والتمارين": "Muscle and exercise map",
 "أمامي": "Front",
 "خلفي": "Back",
-"جسم من الأمام ومن الخلف بيوضّح العضلات اللي بتتمرن النهاردة.": "Body from the front and the back, showing the muscles you train today."
+"جسم من الأمام ومن الخلف بيوضّح العضلات اللي بتتمرن النهاردة.": "Body from the front and the back, showing the muscles you train today.",
+"قايمة التمارين": "Exercise list",
+"بدّل بالتمرين ده": "Swap in this exercise",
+"اتبدّل التمرين": "Exercise swapped",
+"برنامج العميل الحالي": "Client's current program",
+"اختار أو بدّل التمارين": "Choose or swap exercises",
+"برنامج الإدارة": "99 RYZE program",
+"تعذر فتح التمارين، جرّب تاني": "Couldn't open the exercises, try again",
+"تعذر تحميل بيانات العميل. جرّب تاني.": "Couldn't load the client's data. Try again.",
+"التنبيهات مش جاهزة. حدّث الصفحة وجرّب تاني": "Notifications aren't ready. Refresh the page and try again",
+"حفظ الخطة": "Save plan",
+"{n} تمرين بالصور. للتبديل افتح العميل.": "{n} exercises with photos. To swap, open the client."
 };

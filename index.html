@@ -289,6 +289,10 @@ const EXS=[
 (window.EXLIB||[]).forEach(x=>{if(!EXS.some(e=>e.id===x.id)){let nm=_(x.n);if(LANG==='en'&&nm===x.n&&x.en)nm=x.en;EXS.push({id:x.id,n:nm,m:x.m,e:_(x.e)})}});
 (window.FEDB||[]).forEach(x=>EXS.push({id:'fe_'+x.i,n:_(x.n),m:x.m,e:_(x.e)}));
 const exLib=id=>window.exGet?window.exGet(id):null;
+function swapping(){return !!(U.swap&&U.pickMode==='cplan')}
+function doSwap(id){const w=U.swap,e=U.cc&&U.cc.edit,dy=w&&e&&e.program&&e.program.days[w.i];U.swap=null;U.modal=null;U.exBack=null;U.exi=null;U.pickDirty=0;
+  if(dy&&w.j<dy.ex.length){if(dy.ex[w.j]!==id){dy.ex[w.j]=id;const r=dy.rx&&dy.rx[w.j];if(r){r.w='';r.n=''}}try{saveDraft()}catch(x){}toast(_('اتبدّل التمرين'))}
+  renderLayer();renderCoachApp()}
 function exArr(){if(U.pickMode==='cplan'&&U.cc&&U.cc.edit)return U.cc.edit.program.days[U.pi].ex;if(U.pickMode==='routine'&&U.re)return U.re.ex;return null}
 function exMark(id){const bt=document.querySelector('#plist button[data-id="'+String(id).replace(/["\\]/g,'')+'"]');if(!bt)return;const o=bt.querySelector('b');if(o)o.remove();const n=(U.pc||{})[id]||0;if(n)bt.insertAdjacentHTML('afterbegin','<b style="color:#22c55e">✓'+(n>1?' ×'+n:'')+' </b>')}
 function exClose(){const bk=U.exBack;U.modal=bk||null;U.exBack=null;U.exi=null;renderLayer();if(bk){const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=U.exScroll||0}else if(U.pickDirty){U.pickDirty=0;render()}}
@@ -375,7 +379,7 @@ const WD=[_('الأحد'),_('الإثنين'),_('الثلاثاء'),_('الأر�
 const activePlan=()=>{const p=(C.plan&&!(C.profile&&C.profile.role==='client'&&!C.profile.coachId))?C.plan:null;return p&&window.__dayHook?window.__dayHook(p):p};
 function syncPlanProgram(){
   const pg=C.plan&&C.plan.program;
-  if(pg&&Array.isArray(pg.days)&&pg.days.length){PROGRAMS.coach={n:_('برنامج المدرب')+(pg.name?': '+wn(pg.name):''),sets:+pg.sets>0?+pg.sets:undefined,days:pg.days.map(d=>({n:wn(d.n)||_('يوم'),ex:(d.ex||[]).slice()}))}}
+  if(pg&&Array.isArray(pg.days)&&pg.days.length){PROGRAMS.coach={n:(C.profile&&C.profile.role==='client'&&!C.profile.coachId?_('برنامج الإدارة'):_('برنامج المدرب'))+(pg.name?': '+wn(pg.name):''),sets:+pg.sets>0?+pg.sets:undefined,days:pg.days.map(d=>({n:wn(d.n)||_('يوم'),ex:(d.ex||[]).slice()}))}}
   else delete PROGRAMS.coach;
   if(!PROGRAMS[S.profile.program])S.profile.program='ppl';
 }
@@ -1876,8 +1880,19 @@ function planSummary(c,d,t){
     if(bits.length)h+='<div class="muted" style="margin-top:4px">'+bits.map(esc).join('<br>')+'</div>';
     if(pl.updated)h+=_('<div class="muted" style="font-size:12px;margin-top:4px">آخر تعديل ')+ago(pl.updated)+'</div>';
   }else h+=_('<div class="muted" style="margin-top:4px">لسه ماعملتش له خطة. اضغط «تعديل الخطة» وظبط السعرات والتمارين والأكل.</div>');
-  return h+'</div>';
+  return h+'</div><button class="btn block" style="margin-bottom:12px" data-act="cexedit">🏋️ '+esc(_('اختار أو بدّل التمارين'))+'</button>';
 }
+/* البرنامج اللي العميل ماشي عليه دلوقتي، عشان المدرب يعدّل أو يبدّل منه */
+function curProgram(){const d=U.cc&&U.cc.detail,p=d&&d.T&&d.T.profile;if(!p)return null;
+  const tf=window.__rzTplOf,t=p.program==='mine'&&p.tplId&&tf&&tf(p.tplId);
+  if(t)return {name:_(t.name),sets:'',days:t.d.map(dy=>({n:_(dy[0]),ex:dy[1].map(e=>e[0]),rx:dy[1].map(e=>({s:String(e[1]),r:String(e[2])}))}))};
+  const g=PROGRAMS[p.program];
+  if(g&&p.program!=='mine'&&p.program!=='coach')return {name:g.n,sets:g.sets||'',days:g.days.map(x=>({n:x.n,ex:x.ex.slice()}))};
+  return null}
+/* كارت «نظام التمرين» مطوي لوحده عشان طويل: نفتحه لما المدرب يطلب التمارين */
+function openProgCard(scroll){const el=document.querySelector('#main #cpreset,#main [data-act="cdayadd"]');if(!el)return;
+  const c=el.closest('.card.fold');if(c){c.classList.add('open');const h=c.querySelector('.fh');if(h){U.accOpen[h.dataset.fk]=true;h.setAttribute('aria-expanded','true')}}
+  if(scroll)(c||el.closest('.card')).scrollIntoView({block:'start'})}
 function vPlanEditor(){
   const c=U.cc.sel,d=U.cc.detail,e=U.cc.edit,p=d.T.profile,auto=targets(p,null),tg=e.targets||{};
   const exN=id=>(allEx().concat(d.T.customEx||[]).find(x=>x.id===id)||{n:id}).n;
@@ -1890,11 +1905,11 @@ function vPlanEditor(){
   const pg=e.program;
   h+=_('<div class="card"><h3>نظام التمرين</h3>');
   if(!pg){
-    h+=_('<div class="muted" style="margin:4px 0 10px">ابدأ من برنامج جاهز وعدّل عليه، أو من برنامج فاضي. لو سيبته من غير برنامج العميل يفضل على برنامجه.</div><select id="cpreset" aria-label="البرنامج">')+['__empty'].concat(Object.keys(PROGRAMS).filter(k=>k!=='coach')).map(k=>'<option value="'+k+'">'+(k==='__empty'?_('برنامج فاضي'):PROGRAMS[k].n)+'</option>').join('')+_('</select><button class="btn block" style="margin-top:8px" data-act="cpreset">ابدأ البرنامج</button>');
+    h+=_('<div class="muted" style="margin:4px 0 10px">ابدأ من برنامج جاهز وعدّل عليه، أو من برنامج فاضي. لو سيبته من غير برنامج العميل يفضل على برنامجه.</div><select id="cpreset" aria-label="البرنامج">')+(curProgram()?'<option value="__cur">'+esc(_('برنامج العميل الحالي')+': '+curProgram().name)+'</option>':'')+['__empty'].concat(Object.keys(PROGRAMS).filter(k=>k!=='coach')).map(k=>'<option value="'+k+'">'+(k==='__empty'?_('برنامج فاضي'):PROGRAMS[k].n)+'</option>').join('')+_('</select><button class="btn block" style="margin-top:8px" data-act="cpreset">ابدأ البرنامج</button>');
   }else{
     h+=_('<div class="grid2"><div><label class="f" for="cf_program_name">اسم البرنامج</label><input id="cf_program_name" data-cf="program.name" value="')+esc(pg.name||'')+_('"></div><div><label class="f" for="cf_program_sets">مجموعات لكل تمرين</label><input id="cf_program_sets" inputmode="numeric" data-cf="program.sets" placeholder="3" value="')+esc(pg.sets||'')+'"></div></div>';
     pg.days.forEach((dy,i)=>{h+='<div class="card" style="margin-top:10px"><div class="row sp"><input data-cf="program.days.'+i+'.n" value="'+esc(dy.n)+_('" aria-label="اسم اليوم" style="max-width:70%"><button class="x" data-act="cdayrm" data-i="')+i+_('" aria-label="مسح اليوم">✕</button></div>')
-      +dy.ex.map((id,j)=>'<div class="item"><div class="grow">'+planExName(id,exN)+'</div><button class="x" data-act="cexup" data-i="'+i+'" data-j="'+j+'" aria-label="'+_('فوق')+'">▲</button><button class="x" data-act="cexdn" data-i="'+i+'" data-j="'+j+'" aria-label="'+_('تحت')+'">▼</button><button class="x" data-act="cexrm" data-i="'+i+'" data-j="'+j+_('" aria-label="شيل التمرين">✕</button></div>')).join('')
+      +dy.ex.map((id,j)=>'<div class="item"><div class="grow">'+planExName(id,exN)+' <button class="btn line sm" style="margin-inline-start:6px" data-act="cexsw" data-i="'+i+'" data-j="'+j+'">⇄ '+esc(_('بدّل'))+'</button></div><button class="x" data-act="cexup" data-i="'+i+'" data-j="'+j+'" aria-label="'+_('فوق')+'">▲</button><button class="x" data-act="cexdn" data-i="'+i+'" data-j="'+j+'" aria-label="'+_('تحت')+'">▼</button><button class="x" data-act="cexrm" data-i="'+i+'" data-j="'+j+_('" aria-label="شيل التمرين">✕</button></div>')).join('')
       +'<button class="btn alt sm" style="margin-top:8px" data-act="cexadd" data-i="'+i+_('">+ تمرين</button></div>')});
     h+=_('<div class="row" style="margin-top:10px"><button class="btn alt sm" data-act="cdayadd">+ يوم</button><button class="btn danger sm" data-act="cprogclear">مسح البرنامج</button></div>');
   }
@@ -2074,20 +2089,22 @@ function vSet(){
 function pickerList(q,m){
   q=(q||'').trim();
   const list=(window.__exScope?window.__exScope(allEx()):allEx()).filter(e=>(m==='الكل'||e.m===m)&&(!q||biHit([e.n,e.e,e.n2],q)));
-  return (window.__exNote?window.__exNote():'')+list.map(e=>'<div class="row" style="margin-bottom:8px"><button class="btn alt block" style="flex:1;margin:0;text-align:start" data-act="'+(exLib(e.id)?'exinfo':'pick')+'" data-id="'+esc(e.id)+'">'+(window.exThumb?exThumb(e.id):'')+((U.pc||{})[e.id]?'<b style="color:#22c55e">✓'+(U.pc[e.id]>1?' ×'+U.pc[e.id]:'')+' </b>':'')+esc(e.n)+' <span class="muted">· '+esc(_(e.m))+(e.e?' · '+esc(_(e.e)):'')+'</span></button><button class="btn line sm" data-act="pick" data-id="'+esc(e.id)+'" aria-label="'+_('أضيف التمرين')+'">+</button><button class="btn line sm" data-act="unpick" data-id="'+esc(e.id)+'" aria-label="'+_('شيل التمرين')+'">−</button></div>').join('')||_('<div class="muted">مفيش نتايج. اعمل تمرين جديد من تحت.</div>');
+  const lib=U.pickMode==='lib',sw=swapping();
+  return (window.__exNote?window.__exNote():'')+list.map(e=>'<div class="row" style="margin-bottom:8px"><button class="btn alt block" style="flex:1;margin:0;text-align:start" data-act="'+(exLib(e.id)?'exinfo':(lib?'':'pick'))+'" data-id="'+esc(e.id)+'">'+(window.exThumb?exThumb(e.id):'')+((U.pc||{})[e.id]?'<b style="color:#22c55e">✓'+(U.pc[e.id]>1?' ×'+U.pc[e.id]:'')+' </b>':'')+esc(e.n)+' <span class="muted">· '+esc(_(e.m))+(e.e?' · '+esc(_(e.e)):'')+'</span></button>'+(lib?'':sw?'<button class="btn sm" data-act="pick" data-id="'+esc(e.id)+'">⇄ '+esc(_('بدّل'))+'</button>':'<button class="btn line sm" data-act="pick" data-id="'+esc(e.id)+'" aria-label="'+_('أضيف التمرين')+'">+</button><button class="btn line sm" data-act="unpick" data-id="'+esc(e.id)+'" aria-label="'+_('شيل التمرين')+'">−</button>')+'</div>').join('')||(lib?'<div class="muted">'+esc(_('مفيش نتايج مطابقة.'))+'</div>':_('<div class="muted">مفيش نتايج. اعمل تمرين جديد من تحت.</div>'));
 }
 function renderLayer(){
   const L=$('#layer'),m=U.modal;
   if(!m){L.innerHTML='';return}
   let b='';
   if(m==='picker'){
-    b=_('<div class="row sp"><h3 style="margin:0">اختار تمرين</h3><button class="x" data-act="closemodal" aria-label="قفل">✕</button></div><input id="psearch" placeholder="دوّر على تمرين" aria-label="بحث" style="margin:10px 0" value="')+esc(U.pq)+'">'+chips([['الكل','الكل']].concat(MUSCLES.map(x=>[x,x])),U.pm,'pm')+'<div id="plist">'+pickerList(U.pq,U.pm)+'</div>'+(_('<div class="card" style="margin-top:10px"><h3>تمرين جديد</h3><div class="grid2"><input id="cxn" placeholder="اسم التمرين" aria-label="اسم التمرين"><select id="cxm" aria-label="العضلة">')+MUSCLES.map(x=>'<option value="'+x+'">'+_(x)+'</option>').join('')+_('</select></div><input id="cxn2" dir="auto" placeholder="الاسم بلغة تانية (اختياري)" aria-label="الاسم بلغة تانية" style="margin-top:8px"><button class="btn block" style="margin-top:10px" data-act="addcustomex">أضف التمرين</button></div>'));
+    b=_('<div class="row sp"><h3 style="margin:0">اختار تمرين</h3><button class="x" data-act="closemodal" aria-label="قفل">✕</button></div><input id="psearch" placeholder="دوّر على تمرين" aria-label="بحث" style="margin:10px 0" value="')+esc(U.pq)+'">'+chips([['الكل','الكل']].concat(MUSCLES.map(x=>[x,x])),U.pm,'pm')+'<div id="plist">'+pickerList(U.pq,U.pm)+'</div>'+(U.pickMode==='lib'?'':_('<div class="card" style="margin-top:10px"><h3>تمرين جديد</h3><div class="grid2"><input id="cxn" placeholder="اسم التمرين" aria-label="اسم التمرين"><select id="cxm" aria-label="العضلة">')+MUSCLES.map(x=>'<option value="'+x+'">'+_(x)+'</option>').join('')+_('</select></div><input id="cxn2" dir="auto" placeholder="الاسم بلغة تانية (اختياري)" aria-label="الاسم بلغة تانية" style="margin-top:8px"><button class="btn block" style="margin-top:10px" data-act="addcustomex">أضف التمرين</button></div>'));
+    {const h3=U.pickMode==='lib'?esc(_('قايمة التمارين')):(swapping()?esc(_('بدّل'))+': '+U.swap.name:null);if(h3!=null)b=b.replace(/(<h3 style="margin:0">)[^<]*(<\/h3>)/,(m,a,z)=>a+h3+z)}
   }else if(m==='exinfo'&&U.exi&&exLib(U.exi)){
     const x=exLib(U.exi);
     b='<div class="row sp"><h3 style="margin:0">'+esc(_(x.n))+_('</h3><button class="x" data-act="closemodal" aria-label="قفل">✕</button></div>')
      +'<div id="exanim" style="background:rgba(127,140,170,.12);border-radius:12px;margin:10px 0 4px;padding:6px"></div>'
      +'<h4 style="margin:6px 0">'+_('طريقة الأداء')+'</h4><ol id="exsteps" style="padding-inline-start:22px;margin:0 0 14px;line-height:1.9"></ol>'+(x.m==='تأهيل'?'<div class="muted" style="font-size:12px;margin:-4px 0 12px;line-height:1.7">'+esc(_('تمارين تأهيل عامة. لو عندك إصابة أو ألم حاد، استشر دكتور أو أخصائي علاج طبيعي قبل ما تبدأ.'))+'</div>':'')
-     +'<div class="grid2" style="margin-bottom:10px"><button class="btn" data-act="exadd" data-id="'+esc(x.id)+'">'+_('أضيف التمرين')+'</button><button class="btn line" data-act="exrm" data-id="'+esc(x.id)+'">'+_('أشيل التمرين')+'</button></div>'
+     +(U.pickMode==='lib'?'':swapping()?'<button class="btn block" style="margin-bottom:10px" data-act="exadd" data-id="'+esc(x.id)+'">⇄ '+esc(_('بدّل بالتمرين ده'))+'</button>':'<div class="grid2" style="margin-bottom:10px"><button class="btn" data-act="exadd" data-id="'+esc(x.id)+'">'+_('أضيف التمرين')+'</button><button class="btn line" data-act="exrm" data-id="'+esc(x.id)+'">'+_('أشيل التمرين')+'</button></div>')
      +'<a class="btn block" target="_blank" rel="noopener" style="text-align:center;text-decoration:none" href="https://www.youtube.com/results?search_query='+encodeURIComponent((x.en||x.n)+' exercise proper form tutorial male')+'">▶ '+_('شوف فيديو على يوتيوب')+'</a>';
   }else if(m==='achat'&&U.ach){
     const cc=(C.coaches||[]).find(x=>x.uid===U.ach),cl=cc?null:((C.allCl&&C.allCl.list)||[]).find(x=>x.uid===U.ach),c=cc||cl||{};
@@ -2219,11 +2236,11 @@ document.addEventListener('click',function(ev){
    case 'rdel':U.re.ex.splice(+d.i,1);U.re.name=($('#rname')&&$('#rname').value)||U.re.name;renderLayer();break;
    case 'openpick':if(U.modal==='routine'&&U.re&&$('#rname'))U.re.name=$('#rname').value;U.pickMode=d.v||'active';U.pq='';U.pc={};U.modal='picker';renderLayer();break;
    case 'exinfo':U.exBack=U.modal==='picker'?'picker':null;if(!U.exBack)U.pickMode='active';U.exScroll=(document.querySelector('.sheet')||{}).scrollTop||0;U.exi=d.id;U.modal='exinfo';renderLayer();break;
-   case 'closemodal':if(U.modal==='exinfo'){exClose();break}var wasP=U.modal==='picker';U.modal=U.pickMode==='routine'&&U.modal==='picker'&&U.re?'routine':null;renderLayer();if(wasP&&U.pickDirty){U.pickDirty=0;if(U.pickMode==='cplan'&&U.cc&&U.cc.edit)renderCoachApp();else render()}break;
+   case 'closemodal':if(U.modal==='picker')U.swap=null;if(U.modal==='exinfo'){exClose();break}var wasP=U.modal==='picker';U.modal=U.pickMode==='routine'&&U.modal==='picker'&&U.re?'routine':null;renderLayer();if(wasP&&U.pickDirty){U.pickDirty=0;if(U.pickMode==='cplan'&&U.cc&&U.cc.edit)renderCoachApp();else render()}break;
    case 'pm':U.pm=d.v;renderLayer();break;
-   case 'pick':{exAdd(d.id);exMark(d.id);toast(_('اتضاف التمرين'));break}
+   case 'pick':{if(swapping()){doSwap(d.id);break}exAdd(d.id);exMark(d.id);toast(_('اتضاف التمرين'));break}
    case 'unpick':{if(exRm(d.id)){exMark(d.id);toast(_('اتشال التمرين'))}else toast(_('التمرين مش مضاف'));break}
-   case 'exadd':{if(exAdd(d.id))toast(_('اتضاف التمرين'));exClose();break}
+   case 'exadd':{if(swapping()){doSwap(d.id);break}if(exAdd(d.id))toast(_('اتضاف التمرين'));exClose();break}
    case 'exrm':{if(exRm(d.id))toast(_('اتشال التمرين'));else toast(_('التمرين مش مضاف'));exClose();break}
    case 'addcustomex':{if(U.pickMode==='cplan'&&U.cc&&U.cc.edit&&U.cc.edit.program){addPlanEx();break}const n=$('#cxn').value.trim();if(!n){toast(_('اكتب اسم التمرين'));break}const id='cx'+uid();{const _o={id,n,n2:(($('#cxn2')||{}).value||'').trim(),m:$('#cxm').value,e:_('مخصص')};S.customEx.push(_o);autoTrObj(_o,()=>save())}save();
      if(U.pickMode==='routine'&&U.re){U.re.ex.push(id);U.modal='routine'}else if(S.active){S.active.exercises.push(newEx(id));U.modal=null}render();break}
@@ -2347,15 +2364,17 @@ document.addEventListener('click',function(ev){
    case 'regate':regate();break;
    case 'ntclear':ntRead();refreshInbox();break;
    case 'ntperm':try{Notification.requestPermission().then(async r=>{const ok=r==='granted'?await pushEnsure(true):false;toast(r!=='granted'?_('التنبيهات مش متاحة على الجهاز ده'):ok?_('التنبيهات اتفعّلت'):(pushOn()?_('اتفعّل الإذن بس تعذر تسجيل الجهاز. حدّث الصفحة وجرّب تاني'):_('افتح التطبيق من الأيقونة على الشاشة الرئيسية علشان التنبيهات تشتغل')));refreshInbox();if(S.tab==='home'||isCoach())render()})}catch(e){toast(_('التنبيهات مش متاحة على الجهاز ده'))}break;
-   case 'cplanedit':{const d0=U.cc.detail;if(!d0||!d0.T)break;const pl=normPlan(d0.plan),dr=getDraft(U.cc.sel.uid);U.cc.edit=dr?Object.assign(normPlan(null),dr.edit):pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);break}
+   case 'cexedit':case 'cplanedit':{const d0=U.cc.detail;if(!d0||!d0.T)break;const pl=normPlan(d0.plan),dr=getDraft(U.cc.sel.uid);U.cc.edit=dr?Object.assign(normPlan(null),dr.edit):pl;U.cc.fq='';U.cc.fqty='100';U.cc.fcat='all';renderCoachApp();window.scrollTo(0,0);
+      if(a==='cexedit')openProgCard(true);break}
    case 'cplancancel':if(!discardDraft())break;U.cc.edit=null;U.modal=null;renderCoachApp();window.scrollTo(0,0);break;
    case 'cplansave':saveClientPlan();break;
    case 'ctd':{const a=U.cc.edit.trainDays,i=+d.i,x=a.indexOf(i);if(x>=0)a.splice(x,1);else a.push(i);a.sort((p,q)=>p-q);renderCoachApp();break}
-   case 'cpreset':{const k=$('#cpreset').value,e=U.cc.edit;if(k==='__empty')e.program={name:'',sets:'',days:[{n:_('يوم 1'),ex:[]}]};else if(k.indexOf('tpl:')===0){const t=(C.tpls||[]).find(x=>x.id===k.slice(4));if(t)e.program=JSON.parse(JSON.stringify(t.program))}else{const pr=PROGRAMS[k];e.program={name:pr.n,sets:pr.sets||'',days:pr.days.map(x=>({n:x.n,ex:x.ex.slice()}))}}renderCoachApp();break}
+   case 'cpreset':{const k=$('#cpreset').value,e=U.cc.edit;if(k==='__cur'){const c=curProgram();if(c)e.program=c}else if(k==='__empty')e.program={name:'',sets:'',days:[{n:_('يوم 1'),ex:[]}]};else if(k.indexOf('tpl:')===0){const t=(C.tpls||[]).find(x=>x.id===k.slice(4));if(t)e.program=JSON.parse(JSON.stringify(t.program))}else{const pr=PROGRAMS[k];e.program={name:pr.n,sets:pr.sets||'',days:pr.days.map(x=>({n:x.n,ex:x.ex.slice()}))}}renderCoachApp();break}
    case 'cdayadd':{const pg=U.cc.edit.program;pg.days.push({n:_('يوم ')+(pg.days.length+1),ex:[]});renderCoachApp();break}
    case 'cdayrm':U.cc.edit.program.days.splice(+d.i,1);renderCoachApp();break;
    case 'cexrm':U.cc.edit.program.days[+d.i].ex.splice(+d.j,1);renderCoachApp();break;
-   case 'cexadd':U.pi=+d.i;U.pickMode='cplan';U.pq='';U.pm='الكل';U.modal='picker';renderLayer();break;
+   case 'cexsw':{const dy=U.cc.edit.program.days[+d.i],old=dy&&dy.ex[+d.j];if(!old)break;const x=allEx().concat((U.cc.detail.T&&U.cc.detail.T.customEx)||[]).find(y=>y.id===old);U.pi=+d.i;U.pickMode='cplan';U.pq='';U.pc={};U.pm=x&&MUSCLES.indexOf(x.m)>=0?x.m:'الكل';U.swap={i:+d.i,j:+d.j,name:planExName(old,id=>x?x.n:id)};U.modal='picker';renderLayer();break}
+    case 'cexadd':U.swap=null;U.pi=+d.i;U.pickMode='cplan';U.pq='';U.pm='الكل';U.modal='picker';renderLayer();break;
    case 'cprogclear':U.cc.edit.program=null;renderCoachApp();break;
    case 'cmeal':U.cc.meal=d.v;renderCoachApp();break;
    case 'cmdel':U.cc.edit.meals=U.cc.edit.meals.filter(x=>x.id!==d.id);renderCoachApp();break;
@@ -3021,7 +3040,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='120';
+const APP_BUILD='121';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -3755,6 +3774,7 @@ function addPlanEx(){
   const n=$('#cxn').value.trim();if(!n){toast(_('اكتب اسم التمرين'));return}
   const pg=U.cc.edit.program;pg.cx=pg.cx||[];
   const id='pc'+uid();{const _o={id,n,n2:(($('#cxn2')||{}).value||'').trim(),m:$('#cxm').value,e:_('مخصص')};pg.cx.push(_o);autoTrObj(_o,()=>{try{renderCoachApp()}catch(e){}})}
+  if(U.swap){doSwap(id);return}
   pg.days[U.pi].ex.push(id);U.modal=null;renderLayer();renderCoachApp();toast(_('اتضاف التمرين'));
 }
 (function(){
@@ -6346,7 +6366,7 @@ FX.rwtalk=async function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)
 FX.rwdone=function(d){const c=(C.clients||[]).find(x=>x.uid===d.id);if(!c)return;rwDone()[d.id]=rwEarned(c);ctSave();renderCoachApp()};
 
 /* ===== تسجيل الإشعارات المضمون (من غير أي كارت ظاهر) ===== */
-const pdReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_r,rej)=>setTimeout(()=>rej(new Error(_('الـ service worker مش شغال. حدّث الصفحة وجرّب تاني'))),4000))]);
+const pdReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_r,rej)=>setTimeout(()=>rej(new Error(_('التنبيهات مش جاهزة. حدّث الصفحة وجرّب تاني'))),4000))]);
 const pdErr=e=>String((e&&e.message)||e||'').slice(0,140);
 /* تسجيل الجهاز بشكل مضمون: الإذن موجود + الاشتراك موجود على الجهاز والسيرفر */
 let peAt=0,peBusy=null;
@@ -8437,9 +8457,25 @@ FX.solo_open=function(d){
   if(!isAdminUser())return;
   const c=((C.allCl&&C.allCl.list)||[]).find(x=>x.uid===d.id);if(!c)return;
   const me=U.sd={uid:c.uid,c,loading:true};renderCoachApp();window.scrollTo(0,0);
-  CLOUD.readChunks(c.uid).then(docs=>{const T=defState(),ok=applyChunksTo(T,docs);if(U.sd===me){me.loading=false;me.T=T;me.ok=ok}})
+  Promise.all([CLOUD.readChunks(c.uid),CLOUD.getPlan(c.uid).catch(()=>{me.planErr=1;return null})]).then(([docs,plan])=>{const T=defState(),ok=applyChunksTo(T,docs);if(U.sd===me){me.loading=false;me.T=T;me.ok=ok;me.plan=plan}})
    .catch(()=>{if(U.sd===me){me.loading=false;me.err=1}}).then(()=>{if(U.sd===me&&isAdminUser())renderCoachApp()})};
 FX.solo_back=function(){U.sd=null;renderCoachApp();window.scrollTo(0,0)};
+const soloEditing=()=>!!(U.sd&&U.cc.edit&&U.cc.sel&&U.cc.sel.uid===U.sd.uid);
+FX.solo_ex=function(){
+  const s=U.sd;if(!isAdminUser()||!s||!s.T)return;
+  if(s.planErr){toast(_('تعذر فتح التمارين، جرّب تاني'));return}
+  U.cc.sel=s.c;U.cc.detail={T:s.T,ok:s.ok,plan:s.plan||null};
+  const e=normPlan(s.plan);if(!e.program)e.program=curProgram()||{name:'',sets:'',days:[{n:_('يوم 1'),ex:[]}]};
+  U.cc.edit=e;s.e0=JSON.stringify(e);renderCoachApp();window.scrollTo(0,0);openProgCard()};
+FX.solo_ex_back=function(){
+  const s=U.sd;if(soloEditing()&&JSON.stringify(U.cc.edit)!==s.e0&&!confirm(_('هتمسح التعديلات اللي ما اتحفظتش؟')))return;
+  if(s)dropDraft(s.uid);U.cc.edit=null;U.cc.sel=null;U.cc.detail=null;U.swap=null;U.modal=null;renderCoachApp();window.scrollTo(0,0)};
+/* نفس محرر الكابتن، بس كارت التمارين لوحده */
+function vSoloEditor(){
+  const t=document.createElement('template');t.innerHTML=vPlanEditor();
+  const card=Array.from(t.content.children).find(x=>x.querySelector('#cpreset,[data-act="cdayadd"]'));
+  return '<button class="back" data-act="solo_ex_back">← '+esc(U.sd.c.name||_('عميل'))+'</button>'+(card?card.outerHTML:'')
+    +'<button class="btn block" data-act="cplansave">'+esc(_('حفظ الخطة'))+'</button>'}
 function sdProgram(p){
   const tf=window.__rzTplOf,t=p.program==='mine'&&p.tplId&&tf&&tf(p.tplId);
   if(t)return {name:_(t.name),days:t.d.map(dy=>({n:_(dy[0]),ex:dy[1].map(e=>esc(exName(e[0]))+' '+e[1]+'×'+e[2])}))};
@@ -8454,19 +8490,21 @@ function vSoloDetail(){
    +'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(_('انضم')+' '+fmtD(c.createdAt||Date.now()))+'</div></div>'
    +'<button class="btn sm" data-act="achat" data-id="'+esc(c.uid)+'">💬 '+esc(_('راسل'))+'</button></div></div>';
   if(s.loading)return h+'<div class="card" aria-busy="true"><div class="sk" style="height:14px;width:45%"></div><div class="sk" style="height:12px;margin-top:12px"></div><div class="sk" style="height:12px;width:75%;margin-top:8px"></div></div>';
-  if(s.err)return h+'<div class="card muted" style="line-height:1.8">'+esc(_('تعذر تحميل بيانات العميل. لو الخطأ «صلاحيات»، انشر قواعد Firebase المحدّثة (ملف firestore.rules.txt) من Firebase Console ← Rules ← Publish.'))+'</div>';
+  if(s.err)return h+'<div class="card muted" style="line-height:1.8">'+esc(_('تعذر تحميل بيانات العميل. جرّب تاني.'))+'</div>';
   if(!s.ok)return h+'<div class="card muted">'+esc(_('العميل لسه معملش مزامنة لبياناته.'))+'</div>';
   const T=s.T,p=T.profile,tg=targets(p,null);
   const wt=T.weights.length?T.weights[T.weights.length-1].kg:pk(p,'weight');
   h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('بيانات العميل'))+'</b><div class="muted" style="line-height:1.9">'+esc((p.sex==='m'?_('ذكر'):_('أنثى'))+' · '+pk(p,'age')+' '+_('سنة')+' · '+pk(p,'height')+' '+_('سم')+' · '+wt+' '+_('كجم')+' · '+_('الهدف')+': '+goalLabel(p))+'</div>'
    +(p.soloPlace?'<div class="muted" style="margin-top:4px">'+esc(_(p.soloPlace==='home'?'البيت':'الجيم')+(p.soloDays?' · '+p.soloDays+' '+_('أيام في الأسبوع'):''))+'</div>':'')+'</div>';
-  const pg=sdProgram(p);
+  const sp=s.plan&&s.plan.program;
+  const cxN=id=>{const x=((sp&&sp.cx)||[]).find(y=>y.id===id);return esc(x?x.n:exName(id))};
+  const pg=sp?{name:_('برنامج الإدارة')+(sp.name?': '+sp.name:''),days:sp.days.map(dy=>({n:dy.n,ex:dy.ex.map(cxN)}))}:sdProgram(p);
   h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('برنامج التمرين'))+'</b>';
   if(pg){h+='<b>'+esc(pg.name)+'</b><div style="margin-top:8px;font-size:13px;line-height:1.9">'+pg.days.map(dy=>'<div style="margin-bottom:6px"><b>'+esc(dy.n)+'</b><div class="muted">'+dy.ex.join(' · ')+'</div></div>').join('')+'</div>'}
   else h+='<div class="muted">'+esc(_('لسه ما اختارش برنامج.'))+'</div>';
   const rt=(T.routines||[]).filter(r=>r&&r.n);
   if(rt.length)h+='<div class="muted" style="margin-top:6px;font-size:12px">'+esc(_('روتينات محفوظة')+': '+rt.map(r=>r.n).join('، '))+'</div>';
-  h+='</div>';
+  h+='</div><button class="btn block" style="margin-bottom:12px" data-act="solo_ex">🏋️ '+esc(_('اختار أو بدّل التمارين'))+'</button>';
   const d=p.selfDiet,dm=(d&&d.meals)||[];
   h+='<div class="card"><b style="display:block;font-size:16px;margin-bottom:6px">'+esc(_('نظام الأكل'))+'</b>';
   if(dm.length){
@@ -8486,7 +8524,7 @@ FX.solof=d=>{const s=S0();s.f=d.v;s.n=PAGE;renderCoachApp()};
 FX.solomore=()=>{const s=S0();s.n+=PAGE;renderCoachApp()};
 FX.soloref=()=>{const s=S0();s.err=0;s.n=PAGE;C.allCl=null;renderCoachApp()};
 {const o=vAdmin;vAdmin=function(){
-  try{if(U.sd&&isAdminUser())return vSoloDetail()}catch(e){U.sd=null}
+  try{if(U.sd&&isAdminUser()){if(soloEditing())return vSoloEditor();if(U.cc.sel&&U.cc.sel.uid===U.sd.uid&&U.cc.detail)U.sd.plan=U.cc.detail.plan;return vSoloDetail()}}catch(e){U.sd=null}
   let h=o.apply(this,arguments);
   try{const k='<h2>'+_('المدربين')+'</h2>',c=soloCard();if(c){const i=h.indexOf(k);h=i>=0?h.slice(0,i)+c+h.slice(i):c+h}}catch(e){}
   return h}}
@@ -9765,6 +9803,13 @@ window.__rzHome={prev:()=>P&&Object.assign({},P)};
   }
   {const r0=render;render=function(){const x=r0.apply(this,arguments);try{post()}catch(e){}return x}}
 })();
+
+/* ===== build 121: قايمة التمارين للكابتن والأدمن ===== */
+{const o=vCoachTools;vCoachTools=function(){let h=o.apply(this,arguments);
+  try{const c='<div class="card rbcard" id="exlibcard"><div class="row sp"><div style="min-width:0"><b>'+esc(_('قايمة التمارين'))+'</b><div class="muted" style="margin-top:2px">'+esc(_('{n} تمرين بالصور. للتبديل افتح العميل.').replace('{n}',allEx().length))+'</div></div><button class="btn sm" data-act="exlib">'+esc(_('افتح'))+'</button></div></div>';
+    h=h.replace('</h2>',()=>'</h2>'+c)}catch(e){}
+  return h}}
+FX.exlib=function(){U.pickMode='lib';U.pq='';U.pm='الكل';U.pc={};U.swap=null;U.modal='picker';renderLayer()};
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});
