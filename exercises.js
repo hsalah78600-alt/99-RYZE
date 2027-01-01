@@ -346,7 +346,7 @@ var byId={};
 var FEFIX={"Band_Good_Morning_(Pull_Through)":"Band_Good_Morning_Pull_Through","Kettlebell_Halo":"","Kettlebell_Halo_With_Overhead_Extension":"","Kettlebell_Overhead_Triceps_Extension":""};
 (window.FEDB||[]).forEach(function(x){var fx=Object.prototype.hasOwnProperty.call(FEFIX,x.i)?FEFIX[x.i]:x.i;byId['fe_'+x.i]={id:'fe_'+x.i,a:(window.FEST&&window.FEST[x.i]||[])[0],b:(window.FEST&&window.FEST[x.i]||[])[1],n:x.n,en:(window.EN&&window.EN[x.n])||x.i.replace(/_/g,' '),m:x.m,e:x.e,img:fx,ik:fx||x.i,fe:1}});
 window.exGet=function(id){return byId[id]||null};
-window.exThumb=function(id){var x=byId[id];if(!x||!x.img)return '';return '<img src="'+RAW+'exercises/'+x.img+'/0.jpg" loading="lazy" alt="" width="52" height="52" style="width:52px;height:52px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-end:10px;background:#fff" onerror="this.style.visibility=\'hidden\'">'};
+window.exThumb=function(id){var x=byId[id];if(!x||!x.img)return '';return '<img src="ex/'+x.img+'/t.webp" loading="lazy" decoding="async" alt="" width="52" height="52" style="width:52px;height:52px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-end:10px;background:#fff" onerror="this.style.visibility=\'hidden\'">'};
 window.exAll=function(){return window.FEDB.map(function(x){return byId['fe_'+x.i]})};
 var feAll=null;
 function loadAll(){if(!feAll)feAll=fetch(RAW+'dist/exercises.json').then(function(r){if(!r.ok)throw 0;return r.json()});return feAll}
@@ -369,10 +369,10 @@ window.exMedia=function(x,lang){
       var im=document.createElement('img');im.alt='';im.style.cssText='display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:#fff';
       im.src=a.src;box.innerHTML='';box.appendChild(im);
       b.onload=function(){var k=0;var iv=setInterval(function(){if(!box.isConnected){clearInterval(iv);return}k^=1;im.src=k?b.src:a.src},900)};
-      b.src=RAW+'exercises/'+x.img+'/1.jpg';
+      b.src='ex/'+x.img+'/1.webp';
     };
     a.onerror=function(){if(box.isConnected)box.innerHTML='<div class="muted" style="padding:30px 10px;text-align:center">'+esc(t.noimg)+'</div>'};
-    a.src=RAW+'exercises/'+x.img+'/0.jpg';
+    a.src='ex/'+x.img+'/0.webp';
   }
   if(!st)return;
   var own=lang==='en'?x.b:x.a;

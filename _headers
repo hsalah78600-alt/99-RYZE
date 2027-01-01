@@ -17,3 +17,6 @@
 
 /manifest.webmanifest
   Cache-Control: no-cache
+
+/ex/*
+  Cache-Control: public, max-age=2592000

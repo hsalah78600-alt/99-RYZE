@@ -1,5 +1,8 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v119';
+const CACHE = 'hassanfit-v120';
+/* صور التمارين ليها مخزن لوحدها: بتفضل على الموبايل حتى بعد تحديث التطبيق */
+const IMG = 'rz-ex-v1';
+const IMG_PATH = new URL('ex/', self.location).pathname;
 const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'ryze-theme.css', 'exercises.js',
   'avatar-fb.webp', 'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
 
@@ -8,7 +11,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -22,6 +25,15 @@ self.addEventListener('fetch', e => {
   /* صور الوصفات من Pexels: المتصفح بيكاشيها لوحده. مفيش داعي نخزنها هنا (الردود المعتمة بتاكل مساحة كبيرة) */
   if (url.hostname === 'images.pexels.com') return;
   if (url.hostname.endsWith('firebaseio.com') || url.hostname.endsWith('identitytoolkit.googleapis.com')) return;
+
+  /* صور التمارين: من الكاش على طول، ومبنحفظش غير صورة سليمة (مش رد فاشل) */
+  if (url.origin === location.origin && url.pathname.startsWith(IMG_PATH)) {
+    e.respondWith(caches.open(IMG).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok && /^image\//.test(res.headers.get('content-type') || '')) e.waitUntil(c.put(req, res.clone()).catch(() => {}));
+      return res;
+    }))));
+    return;
+  }
 
   if (url.origin === location.origin) {
     /* ملفات التطبيق: من الكاش فورًا (فتح سريع) وتتحدّث في الخلفية. النسخة الجديدة بتوصل بإشعار التحديث */
