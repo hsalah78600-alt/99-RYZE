@@ -1,10 +1,10 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v122';
+const CACHE = 'hassanfit-v123';
 /* صور التمارين ليها مخزن لوحدها: بتفضل على الموبايل حتى بعد تحديث التطبيق */
 const IMG = 'rz-ex-v1';
 const IMG_PATH = new URL('ex/', self.location).pathname;
 const SHELL = ['./', 'index.html', 'cloud.js', 'firebase-config.js', 'push-config.js', 'manifest.webmanifest', 'foods.js', 'foods2.js', 'lang-en.js', 'ryze-theme.css', 'exercises.js',
-  'avatar-fb.webp', 'fm7-192.png', 'fm7-512.png', 'fm7-touch.png'];
+  'avatar-fb.webp', 'fm7-192.png', 'fm7-512.png', 'fm7-light.png', 'fm7-touch.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
