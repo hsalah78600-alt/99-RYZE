@@ -1,5 +1,5 @@
 /* Hassanfit service worker: يخلّي التطبيق يفتح بدون إنترنت، ويجيب النسخة الجديدة لما يكون في نت. */
-const CACHE = 'hassanfit-v123';
+const CACHE = 'hassanfit-v124';
 /* صور التمارين ليها مخزن لوحدها: بتفضل على الموبايل حتى بعد تحديث التطبيق */
 const IMG = 'rz-ex-v1';
 const IMG_PATH = new URL('ex/', self.location).pathname;
