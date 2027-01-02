@@ -3040,7 +3040,7 @@ setTimeout(offlineUi,0);
 window.sysUpdate=sysUpdate;window.offlineUi=offlineUi;
 
 /* ===== splash, tour, about footer, a11y ===== */
-const APP_BUILD='121';
+const APP_BUILD='122';
 (function(){const t=document.getElementById('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
   const hide=()=>{const s=document.getElementById('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),450)}};
   requestAnimationFrame(()=>setTimeout(hide,350));setTimeout(hide,3500);
@@ -9810,6 +9810,97 @@ window.__rzHome={prev:()=>P&&Object.assign({},P)};
     h=h.replace('</h2>',()=>'</h2>'+c)}catch(e){}
   return h}}
 FX.exlib=function(){U.pickMode='lib';U.pq='';U.pm='الكل';U.pc={};U.swap=null;U.modal='picker';renderLayer()};
+
+/* ===== موشن و3D خفيف لكل الشاشات (transform و opacity بس) ===== */
+{const st=document.createElement('style');st.textContent=`
+.admhero{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:22px 18px;margin-bottom:12px;border-radius:22px;color:var(--fg);
+  background:linear-gradient(135deg,var(--surface),var(--surface) 45%,var(--surface2));border:1px solid var(--line);box-shadow:0 18px 32px -20px rgba(22,32,48,.4),inset 0 1px 0 #fff}
+html[data-theme="dark"] .admhero{color:#fff;border-color:transparent;background:linear-gradient(135deg,#0d1424,#233454 55%,#101a2e);box-shadow:0 22px 40px -18px rgba(10,18,36,.75),inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-theme="dark"] .admfloor{--hg:rgba(150,180,255,.55)!important}
+.admfloor{position:absolute;left:-50%;right:-50%;bottom:-6px;height:120px;transform-origin:50% 100%;transform:perspective(220px) rotateX(58deg);opacity:.35;
+  background-image:linear-gradient(var(--hg) 1px,transparent 1px),linear-gradient(90deg,var(--hg) 1px,transparent 1px);--hg:rgba(75,85,101,.45);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.adm3d{position:relative;z-index:1;width:92px;height:92px;flex:none;perspective:420px}
+.admslab{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-26deg) rotateX(8deg)}
+.admslab i,.admslab img{position:absolute;inset:0;width:92px;height:92px;border-radius:22px}
+.admslab i{background:linear-gradient(135deg,#8c9bb8,#3a4a6b)}
+.admslab img{transform:translateZ(9px);box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.admshadow{position:absolute;left:12px;right:12px;bottom:-16px;height:12px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(6px)}
+.admtxt{position:relative;z-index:1;min-width:0}.admtxt b{display:block;font-size:21px;line-height:1.5}.admtxt span{color:var(--muted);font-size:13px}
+html[data-theme="dark"] .admtxt span{color:rgba(255,255,255,.75)}
+.admshine{position:absolute;top:-40%;bottom:-40%;width:60px;left:-90px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(75,85,101,.1),transparent)}
+html[data-theme="dark"] .admshine{background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+#rzTop .rzgreet.admhero{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 16px;padding:18px 16px;text-align:start}
+#rzTop .rzgreet.admhero>div:not(.adm3d):not(.admfloor):not(.admshine){position:relative;z-index:1;flex:1;min-width:0}
+#rzTop .rzgreet .adm3d{width:72px;height:72px}#rzTop .rzgreet .admslab i,#rzTop .rzgreet .admslab img{width:72px;height:72px;border-radius:18px}
+#rzTop .rzgreet .rzpill{position:relative;z-index:1}#rzTop .rzgreet .rzpill:not(.hot){color:var(--muted);opacity:1}
+html[data-theme="dark"] #rzTop .rzgreet .rzpill:not(.hot){color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2)}#rzTop .rzgreet .rzname,#rzTop .rzgreet .rzday{color:inherit}
+body.rz-3d #main .card{box-shadow:0 1px 2px rgba(15,23,42,.07),0 8px 14px -6px rgba(15,23,42,.16),0 22px 34px -20px rgba(15,23,42,.34)}
+body.rz-3d #main .stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 rgba(15,23,42,.14),0 10px 16px -8px rgba(15,23,42,.35)}
+@media (prefers-reduced-motion:no-preference){
+@keyframes admIn{from{opacity:0;transform:perspective(900px) translateY(46px) rotateX(-34deg) scale(.9)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes admFlip{from{opacity:0;transform:perspective(500px) rotateY(95deg) translateZ(-40px)}to{opacity:1;transform:none}}
+@keyframes admSpin{from{transform:rotateY(-34deg) rotateX(10deg)}to{transform:rotateY(34deg) rotateX(-6deg)}}
+@keyframes admFloat{from{transform:translateY(3px)}to{transform:translateY(-7px)}}
+@keyframes admShadow{from{transform:scaleX(1);opacity:.9}to{transform:scaleX(.72);opacity:.45}}
+@keyframes admFloor{from{transform:perspective(220px) rotateX(58deg) translateY(0)}to{transform:perspective(220px) rotateX(58deg) translateY(28px)}}
+@keyframes admShine{0%,55%{left:-90px}100%{left:120%}}
+body.rz-fx #main.pg{animation:none}
+body.rz-3d #main>.admfx{animation:admIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transform-origin:50% 0}
+body.rz-3d #main>.admfx .stat{animation:admFlip .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 120ms + var(--k,0)*70ms)}
+body.rz-3d #main>.card{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
+body.rz-3d #main>.card.admtilt,body.rz-3d #main>.admhero.admtilt{transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.975)}
+.admhero{transition:transform .22s}
+.admslab{animation:admSpin 3.2s ease-in-out infinite alternate}.adm3d{animation:admFloat 2.4s ease-in-out infinite alternate}
+.admshadow{animation:admShadow 2.4s ease-in-out infinite alternate}.admfloor{animation:admFloor 1.6s linear infinite}.admshine{animation:admShine 4s ease-in-out infinite}
+}`;document.head.appendChild(st);
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen=new Map();let view='',since=0;
+function count(b,at){const raw=b.textContent.trim();if(b.dataset.cu!==undefined||!/^[0-9]{1,6}$/.test(raw)||+raw<2)return;const n=+raw,t0=at+350;if(performance.now()>t0+900)return;b.textContent='0';
+  const step=t=>{if(!b.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/900));b.textContent=String(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const logged=()=>!!(C.user&&C.profile);
+/* التمرين الشغّال من غير حركات: بتشتّت وإنت بتسجّل */
+const busy=()=>!isCoach()&&!!S.active&&S.tab==='train';
+function run(){
+  const on=logged();document.body.classList.toggle('rz-3d',on&&!busy());
+  const m=document.getElementById('main');if(!on||!m||calm()||busy()||m.querySelector('#chatbox,.chat')){document.body.classList.remove('rz-fx');return}
+  document.body.classList.add('rz-fx');
+  const v=(isCoach()?[U.cc.tab,U.cc.sel&&U.cc.sel.uid,!!U.cc.edit,U.sd&&U.sd.uid]:[S.tab,S.sub]).join('|');
+  const now=performance.now();if(v!==view){view=v;since=now;seen.clear()}
+  let i=0;const used={};
+  Array.from(m.children).forEach(el=>{
+    if(el.id==='rzTop'||el.tagName==='I')return;
+    const h=el.querySelector('h2,h3,b');let k=el.tagName+el.id+el.className.replace(/ ?(fold|open|hascp|admfx|admtilt)/g,'')+((h&&h.textContent)||el.textContent).replace(/[0-9]+/g,'').trim().slice(0,24);
+    used[k]=(used[k]||0)+1;k+=used[k];
+    /* الصفحة ممكن تترسم تاني والحركة شغالة (البيانات بتوصل): بنكمّل من نفس النقطة */
+    let r=seen.get(k);
+    if(!r){if(now-since>1500)return;r={t:now,d:Math.min(i++,6)*70};seen.set(k,r)}
+    const left=r.d+900-(now-r.t);if(left<=0||el.classList.contains('admfx'))return;
+    el.style.setProperty('--d',(r.d-(now-r.t))+'ms');el.classList.add('admfx');
+    el.querySelectorAll('.stat').forEach((x,j)=>x.style.setProperty('--k',j%4));
+    el.querySelectorAll('.stat b').forEach(x=>count(x,r.t));
+    setTimeout(()=>el.classList.remove('admfx'),left)});
+}
+const mo=new MutationObserver(run),m0=document.getElementById('main');if(m0)mo.observe(m0,{childList:true});
+{const o=renderCoachApp;renderCoachApp=function(){const x=o.apply(this,arguments);try{run()}catch(e){}return x}}
+{const o=render;render=function(){const x=o.apply(this,arguments);try{run()}catch(e){}return x}}
+/* أي لمسة بتقفل نافذة الدخول: التحديث اللي بعدها ما يتحركش */
+document.addEventListener('pointerdown',()=>{since=-1e9},{passive:true,capture:true});
+/* ميل 3D للكارت ناحية صباعك */
+let tilted=null;const drop=()=>{if(tilted){tilted.classList.remove('admtilt');tilted=null}};
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rz-3d')||calm()||!e.target.closest||e.target.closest('button,a,input,select,textarea,label,summary,img,canvas,svg,[data-act],.fh'))return;
+  const c=e.target.closest('#main>.card,#main>.admhero');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.setProperty('--rx',(-y*(r.height>300?5:11))+'deg');c.style.setProperty('--ry',(x*11)+'deg');drop();tilted=c;c.classList.add('admtilt')},{passive:true});
+['pointerup','pointercancel','scroll'].forEach(n=>addEventListener(n,()=>setTimeout(drop,n==='pointerup'?160:0),{passive:true,capture:true}));
+/* لوحة علوية 3D: الأدمن في «المدربين»، الكابتن في «العملاء»، والعميل مكان الترحيب في الرئيسية */
+const coin=()=>'<div class="admfloor"></div><div class="admshine"></div><div class="adm3d"><div class="admshadow"></div><div class="admslab">'
+  +[-9,-6,-3,0,3,6].map(z=>'<i style="transform:translateZ('+z+'px)"></i>').join('')+'<img src="fm7-512.png" alt=""></div></div>';
+const hero=sub=>{const name=(C.profile&&C.profile.name)||'',date=new Date().toLocaleDateString(document.documentElement.lang||'ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  return '<div class="admhero">'+coin()+'<div class="admtxt"><b>'+esc(_('أهلاً يا {n}').replace('{n}',name))+'</b><span>'+esc(sub+' · '+date)+'</span></div></div>'};
+{const o=vAdmin;vAdmin=function(){const h=o.apply(this,arguments);if(U.sd||!isAdminUser())return h;return hero(_('لوحة الأدمن'))+h}}
+{const o=vClients;vClients=function(){return hero(_('لوحة الكابتن'))+o.apply(this,arguments)}}
+{const o=dashHtml;dashHtml=function(){return o.apply(this,arguments).replace('<div class="rzgreet">',()=>'<div class="rzgreet admhero">'+coin())}}
+}
 
 /* ================= init ================= */
 $('#today').textContent=AR(new Date(),{weekday:'long',day:'numeric',month:'long'});

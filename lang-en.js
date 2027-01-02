@@ -2633,5 +2633,8 @@ window.EN={
 "تعذر تحميل بيانات العميل. جرّب تاني.": "Couldn't load the client's data. Try again.",
 "التنبيهات مش جاهزة. حدّث الصفحة وجرّب تاني": "Notifications aren't ready. Refresh the page and try again",
 "حفظ الخطة": "Save plan",
-"{n} تمرين بالصور. للتبديل افتح العميل.": "{n} exercises with photos. To swap, open the client."
+"{n} تمرين بالصور. للتبديل افتح العميل.": "{n} exercises with photos. To swap, open the client.",
+"أهلاً يا {n}": "Welcome, {n}",
+"لوحة الأدمن": "Admin dashboard",
+"لوحة الكابتن": "Coach dashboard"
 };
